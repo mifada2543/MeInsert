@@ -69,9 +69,9 @@ try {
   await page.getByRole('button', { name: 'Turn off Experimental Mode' }).click();
   assert.equal(await page.evaluate(() => localStorage.getItem('meinsert:experiments')), null);
   assert.equal(await trigger.isVisible(), false);
-  await context.close();
+  console.log('PASS: original AAC extraction, selected track packet hashes, and experiment controls');
 } finally {
-  if (!process.env.MEINSERT_CDP_ENDPOINT) await browser?.close();
+  await browser?.close();
   await new Promise((resolve) => server.close(resolve));
   await rm(temp, { recursive: true, force: true });
 }
