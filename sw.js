@@ -6,7 +6,7 @@
 
 
 
-const CACHE_VERSION = 'meinsert-v75';
+const CACHE_VERSION = 'meinsert-v78';
 const ENGINE_VERSION = 'meinsert-engine-v5';
 const LEGACY_SHELL_VERSION = 'meinsert-v51';
 const BROTLI_WASM_PATH = './assets/vendor/exiftool-wasm/zeroperl-522d094a89cc.wasm.br';
@@ -50,6 +50,9 @@ const SHELL_URLS = [
   './assets/js/core/integrity.js',
   './assets/js/core/media-cut.js',
   './assets/js/core/media-kind.js',
+  './assets/js/core/experiments.js',
+  './assets/js/ui/audio-extract.js',
+  './assets/js/workers/audio-extract-worker.js',
   './assets/js/core/mp3-cut.js',
   './assets/js/core/id3-passthrough.js',
   './assets/js/core/media-proof.js',
@@ -144,6 +147,12 @@ const SHELL_URLS = [
 ];
 const KNOWN_OPTIONAL_URLS = Object.freeze([
   './assets/vendor/mediabunny.mjs',
+  './assets/vendor/mediabunny-flac-encoder.mjs',
+  './assets/vendor/mediabunny-flac-worker.mjs',
+  './assets/vendor/mediabunny-aac-encoder.mjs',
+  './assets/vendor/mediabunny-aac-worker.mjs',
+  './assets/vendor/mediabunny-mp3-encoder.mjs',
+  './assets/vendor/mediabunny-mp3-worker.mjs',
   './assets/js/workers/media.worker.js',
   './assets/js/formats/mp3.js',
   './assets/js/formats/flac.js',

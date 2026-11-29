@@ -136,6 +136,7 @@ export class BatchSaveFlow {
     }
     this.els.batchZipBtn.disabled = this.applying || !this.items.some(zipEligible);
     this.batchCleanAction?.sync?.();
+    this.batchToolsAction?.sync();
     const noItems = this.items.length === 0;
     this.els.batchReportJsonBtn.disabled = noItems;
     this.els.batchReportCsvBtn.disabled = noItems;

@@ -1,6 +1,6 @@
 {
   "name": "meinsert",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "private": true,
   "license": "SEE LICENSE IN LICENSE",
   "description": "Insert and edit file metadata locally in your browser.",
@@ -50,6 +50,9 @@
   "devDependencies": {
     "@colorhythm/exiftool-wasm": "1.0.5",
     "@eslint/js": "^9.39.5",
+    "@mediabunny/aac-encoder": "1.65.0",
+    "@mediabunny/flac-encoder": "1.65.0",
+    "@mediabunny/mp3-encoder": "1.65.0",
     "binaryen": "125.0.0",
     "brotli": "2.1.0",
     "browser-id3-writer": "6.4.0",

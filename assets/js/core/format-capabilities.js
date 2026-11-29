@@ -61,9 +61,15 @@ export const OFFLINE_FEATURES = [
   {
     id: 'audio',
     labelKey: 'ui.offlineFeatureAudio',
-    bytes: 835_857,
+    bytes: 2_442_357,
     urls: [
       './assets/vendor/mediabunny.mjs',
+      './assets/vendor/mediabunny-flac-encoder.mjs',
+      './assets/vendor/mediabunny-flac-worker.mjs',
+      './assets/vendor/mediabunny-aac-encoder.mjs',
+      './assets/vendor/mediabunny-aac-worker.mjs',
+      './assets/vendor/mediabunny-mp3-encoder.mjs',
+      './assets/vendor/mediabunny-mp3-worker.mjs',
       './assets/js/workers/media.worker.js',
       './assets/js/formats/mp3.js',
       './assets/js/formats/flac.js',
@@ -81,7 +87,7 @@ export const OFFLINE_FEATURES = [
   {
     id: 'image',
     labelKey: 'ui.offlineFeatureImage',
-    bytes: 1_185_140 + exiftoolBuild.brotliBytes,
+    bytes: 2_791_640 + exiftoolBuild.brotliBytes,
     urls: [
       './assets/vendor/exiftool-wasm/index.js',
       './assets/vendor/brotli-decode.mjs',
@@ -92,6 +98,12 @@ export const OFFLINE_FEATURES = [
       './assets/js/formats/mp4.js',
       './assets/js/engines/exiftool.js',
       './assets/vendor/mediabunny.mjs',
+      './assets/vendor/mediabunny-flac-encoder.mjs',
+      './assets/vendor/mediabunny-flac-worker.mjs',
+      './assets/vendor/mediabunny-aac-encoder.mjs',
+      './assets/vendor/mediabunny-aac-worker.mjs',
+      './assets/vendor/mediabunny-mp3-encoder.mjs',
+      './assets/vendor/mediabunny-mp3-worker.mjs',
       './assets/js/core/id3-passthrough.js',
       './assets/js/core/mp3-cut.js',
     ],

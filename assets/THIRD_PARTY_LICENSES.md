@@ -23,6 +23,11 @@ sponsorship is implied.
 | ExifTool | 13.60 | Perl Artistic License or GPL | Metadata engine (runs inside the wrapper) |
 | zeroperl | — | MIT | Perl-in-WASM runtime |
 | mediabunny | 1.65.0 | MPL-2.0 | Audio/video demux and mux |
+| @mediabunny/flac-encoder | 1.65.0 | MPL-2.0 | Optional FLAC encoder |
+| libFLAC | Via @mediabunny/flac-encoder | BSD-3-Clause | FLAC encoding in WASM |
+| @mediabunny/mp3-encoder / @mediabunny/aac-encoder | 1.65.0 | MPL-2.0 | Optional encoder adapters |
+| LAME | 3.100 | LGPL-2.0-or-later | MP3 encoding in WASM |
+| FFmpeg (libavcodec AAC encoder) | `60a2818f76dcd1fee3155b1791304af104a0fc1b` | LGPL-2.1-or-later | AAC-LC encoding in WASM |
 | pdf-lib | 1.17.1 | MIT | PDF metadata |
 | brotli | 2.1.0 | MIT (package) and Apache-2.0 (decoder sources) | Brotli decoding on static hosts |
 | base64-js | 1.5.1 | MIT | Embedded Brotli dictionary decoding |
@@ -31,6 +36,19 @@ sponsorship is implied.
 | MEeL (adapted source) | commit `95e4937` | MeInsert Source-Available License v1.0 | Lyrics/subtitle editor |
 
 The sections below are the authoritative entries.
+
+## @mediabunny/flac-encoder and libFLAC
+
+- **Source**: [Mediabunny FLAC encoder v1.65.0](https://github.com/Vanilagy/mediabunny/tree/v1.65.0/packages/flac-encoder), also published as npm `@mediabunny/flac-encoder@1.65.0`. [libFLAC source](https://github.com/xiph/flac).
+- **Build**: `scripts/vendor.mjs` builds the upstream encoder and exposes its existing worker as a same-origin module. The worker uses the libFLAC WASM from the upstream package.
+- **Licenses**: `licenses/mediabunny-flac-encoder-LICENSE` and `licenses/libflac-COPYING.Xiph`.
+
+## @mediabunny/mp3-encoder, @mediabunny/aac-encoder, LAME, and FFmpeg
+
+- **Adapter source and build instructions**: [MP3 encoder v1.65.0](https://github.com/Vanilagy/mediabunny/tree/v1.65.0/packages/mp3-encoder) and [AAC encoder v1.65.0](https://github.com/Vanilagy/mediabunny/tree/v1.65.0/packages/aac-encoder). Both are pinned in `package-lock.json`.
+- **Codec sources**: [LAME 3.100](https://sourceforge.net/projects/lame/files/lame/3.100/lame-3.100.tar.gz) and [FFmpeg 60a2818f76](https://github.com/FFmpeg/FFmpeg/tree/60a2818f76dcd1fee3155b1791304af104a0fc1b). The upstream README files give the corresponding bridge sources, exact build commands, and WASM provenance.
+- **Bundling and replacement**: `scripts/vendor.mjs` packages the upstream adapters and Emscripten modules into same-origin workers. To use a rebuilt compatible codec, replace the corresponding `dist/modules/build/{lame,aac}.js` in its installed adapter and run `npm run vendor -- --reuse-engine`.
+- **Licenses**: `licenses/mediabunny-mp3-encoder-LICENSE`, `licenses/mediabunny-aac-encoder-LICENSE`, `licenses/lame-{LICENSE,COPYING}`, `licenses/ffmpeg-LICENSE.md`, and `licenses/ffmpeg-COPYING.LGPLv2.1`.
 
 ## IBM Plex (Sans, Sans Condensed, Mono)
 - **License**: SIL Open Font License 1.1 (see `assets/fonts/OFL.txt`)

@@ -34,6 +34,7 @@ const allSuites = [
   'change-history',
   'gps-tab',
   'v2-roadmap',
+  'audio-extract',
 ];
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 function option(name) {

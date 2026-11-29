@@ -29,10 +29,11 @@ import { initScrollReveal } from './ui/scroll-reveal.js';
 import { initMobileMenu } from './ui/mobile-menu.js';
 import './ui/offline-settings.js';
 import { mountTimedTextButton } from './ui/timed-text-editor.js';
+import { mountAudioExtract } from './ui/audio-extract.js';
 import { mountCutButton } from './ui/media-cut-editor.js';
 import { mountChangeHistory } from './ui/change-history.js';
 import { openPresets, toolButton } from './ui/presets.js';
-import { presetPatch } from './core/metadata-presets.js';
+import { fieldsForPreset, presetPatch } from './core/metadata-presets.js';
 import { asString } from './core/tag-utils.js';
 initLanguage();
 registerServiceWorker();
@@ -170,6 +171,7 @@ function boot() {
       if (state.status !== 'ready' || state.processing || state.adapter?.meta?.readOnly) return;
       openPresets({
         getValues: () => collectChanges(state).payload.set,
+        fields: () => fieldsForPreset(state.adapter, state.detection),
         apply(preset) {
           const patch = presetPatch(preset, state.adapter, state.detection);
           if (!Object.keys(patch).length) return false;
@@ -185,9 +187,11 @@ function boot() {
           return true;
         },
       });
-    });
+    }, 'tag');
     presetButton.id = 'metadataPresetsBtn';
-    qs('#actionOptions')?.append(presetButton);
+    const panel = qs('#actionOptions');
+    qs('.workspace-top', els.workspace)?.insertBefore(presetButton, qs('#readStatus'));
+    mountAudioExtract(state, panel);
     dock.attach();
     renderTabs(ctx);
     syncActionBar(els, state);

@@ -18,6 +18,15 @@ mengikuti [Semantic Versioning](https://semver.org/lang/id/).
 - [1.4.0 — 2026-11-21](#140--2026-11-21)
 - [1.3.0 — 2026-11-18](#130--2026-11-18)
 
+## [2.1.0]
+
+### Added
+
+- Lima ketukan pada versi di halaman Tentang membuka sakelar Mode Eksperimen di Pengaturan Offline. Sakelar bisa diaktifkan lagi kapan saja setelah ritual pertama.
+- Ekstrak Audio memilih track video dan menyalinnya ke kontainer audio yang kompatibel secara default. Opsi transcode mengikuti dukungan browser. File audio di Single memakai alur yang sama, dengan penjelasan untuk konversi lossy ke FLAC.
+- Ekspor audio menambahkan MP3 (LAME) untuk kompatibilitas dan AAC-LC dalam M4A, dengan encoder WASM lokal sebagai fallback saat browser belum mendukung codec itu.
+- Preset metadata tampil di area editor Single dan Batch, dengan panduan impor dan pratinjau isi sebelum diterapkan.
+
 ## [2.0.0] — 2026-11-27
 
 - Preset metadata lokal untuk Single dan Batch, dengan impor/ekspor JSON,

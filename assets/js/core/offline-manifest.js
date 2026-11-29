@@ -69,6 +69,12 @@ export function optionalUrls(profile) {
 }
 const SHARED_OPTIONAL_BYTES = new Map([
   ['./assets/vendor/mediabunny.mjs', 722_897],
+  ['./assets/vendor/mediabunny-flac-encoder.mjs', 4_006],
+  ['./assets/vendor/mediabunny-flac-worker.mjs', 269_026],
+  ['./assets/vendor/mediabunny-aac-encoder.mjs', 8_200],
+  ['./assets/vendor/mediabunny-aac-worker.mjs', 932_780],
+  ['./assets/vendor/mediabunny-mp3-encoder.mjs', 5_728],
+  ['./assets/vendor/mediabunny-mp3-worker.mjs', 386_760],
   ['./assets/vendor/fflate.mjs', 90_922],
   ['./assets/js/core/id3-passthrough.js', 9_611],
   ['./assets/js/core/mp3-cut.js', 6_031],

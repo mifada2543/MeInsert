@@ -335,6 +335,21 @@ try {
     await page.locator('#cutCancel').click();
     await page.waitForFunction(() => document.getElementById('cutDialog')?.open === false, null, { timeout: 30_000 });
     console.log('PASS: (e2) offline cut opens from the engine cache after a fresh reload');
+    await page.evaluate(() => localStorage.setItem('meinsert:experiments', '1'));
+    await page.reload({ waitUntil: 'domcontentloaded' });
+    await page.locator('#fileInput').setInputFiles(MP3_FIXTURE);
+    await page.locator('#transcodeAudio').click();
+    const transcode = page.locator('.metadata-tools-dialog');
+    for (const [codec, extension] of [['flac', 'flac'], ['aac', 'm4a']]) {
+      await transcode.locator('select').nth(1).selectOption(codec);
+      const file = page.waitForEvent('download');
+      await transcode.locator('.metadata-tools-actions button').click();
+      assert.ok((await file).suggestedFilename().endsWith(`.${extension}`));
+    }
+    await transcode.locator('.metadata-tools-close').click();
+    assertSameOriginOnly(requests, baseOrigin, 'offline FLAC export');
+    await assertNoUserFilesCached(page, 'offline FLAC export');
+    console.log('PASS: (e3) offline export transcodes MP3 to FLAC and AAC with the cached encoders');
     await context.setOffline(false);
     await page.evaluate((key) => localStorage.removeItem(key), PROFILE_KEY);
     await page.reload({ waitUntil: 'domcontentloaded', timeout: 60_000 });

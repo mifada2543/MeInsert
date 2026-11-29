@@ -19,6 +19,14 @@ const copies = [
   ['@colorhythm/exiftool-wasm/LICENSE', 'licenses/exiftool-wasm-LICENSE'],
   ['mediabunny/dist/bundles/mediabunny.min.mjs', 'mediabunny.mjs'],
   ['mediabunny/LICENSE', 'licenses/mediabunny-LICENSE'],
+  ['@mediabunny/flac-encoder/LICENSE', 'licenses/mediabunny-flac-encoder-LICENSE'],
+  ['@mediabunny/flac-encoder/licenses/libflac/COPYING.Xiph', 'licenses/libflac-COPYING.Xiph'],
+  ['@mediabunny/mp3-encoder/LICENSE', 'licenses/mediabunny-mp3-encoder-LICENSE'],
+  ['@mediabunny/mp3-encoder/licenses/lame/LICENSE', 'licenses/lame-LICENSE'],
+  ['@mediabunny/mp3-encoder/licenses/lame/COPYING', 'licenses/lame-COPYING'],
+  ['@mediabunny/aac-encoder/LICENSE', 'licenses/mediabunny-aac-encoder-LICENSE'],
+  ['@mediabunny/aac-encoder/licenses/ffmpeg/LICENSE.md', 'licenses/ffmpeg-LICENSE.md'],
+  ['@mediabunny/aac-encoder/licenses/ffmpeg/COPYING.LGPLv2.1', 'licenses/ffmpeg-COPYING.LGPLv2.1'],
   ['pdf-lib/dist/pdf-lib.esm.min.js', 'pdf-lib.esm.js'],
   ['pdf-lib/LICENSE.md', 'licenses/pdf-lib-LICENSE.md'],
   ['browser-id3-writer/dist/browser-id3-writer.mjs', 'browser-id3-writer.mjs'],
@@ -52,6 +60,52 @@ const decoder = (await readFile(decoderPath, 'utf8'))
   .replaceAll(licenseHeader, '')
   .replaceAll(decoderBanner, '');
 await writeFile(decoderPath, licenseHeader + decoderBanner + decoder);
+
+// Keep the upstream encoder's worker same-origin and reuse the existing Mediabunny instance.
+const encoderBuild = { absWorkingDir: root, bundle: true, minify: true, platform: 'browser', format: 'esm', legalComments: 'inline' };
+for (const [codec, wasmModule] of [['flac', 'flac'], ['mp3', 'lame'], ['aac', 'aac']]) {
+  const encoderPackage = join(nm, '@mediabunny', `${codec}-encoder`);
+  await build({
+    ...encoderBuild,
+    entryPoints: [join(encoderPackage, 'src', 'index.ts')],
+    outfile: join(vendor, `mediabunny-${codec}-encoder.mjs`),
+    plugins: [{
+      name: 'local-encoder-worker',
+      setup(builder) {
+        // Published encoder sources reference shared modules shipped by the core package.
+        builder.onResolve({ filter: /\/shared\/(aac|mp3)-misc$/ }, ({ path }) => ({
+          path: join(nm, 'mediabunny', 'dist', 'modules', 'shared', `${path.split('/').at(-1)}.js`),
+        }));
+        builder.onResolve({ filter: /^mediabunny$/ }, () => ({ path: './mediabunny.mjs', external: true }));
+        builder.onResolve({ filter: /^\.\/encode\.worker$/ }, () => ({ path: 'worker', namespace: 'local-encoder' }));
+        builder.onLoad({ filter: /.*/, namespace: 'local-encoder' }, () => ({
+          contents: `export default () => new Worker(new URL('./mediabunny-${codec}-worker.mjs', import.meta.url), { type: 'module' });`,
+        }));
+      },
+    }],
+  });
+  await build({
+    ...encoderBuild,
+    entryPoints: [join(encoderPackage, 'src', 'encode.worker.ts')],
+    outfile: join(vendor, `mediabunny-${codec}-worker.mjs`),
+    plugins: [{
+      name: 'packaged-encoder-wasm',
+      setup(builder) {
+        builder.onResolve({ filter: /^\.\.\/build\/\w+$/ }, () => ({
+          path: wasmModule, namespace: 'packaged-encoder-wasm',
+        }));
+        builder.onLoad({ filter: /.*/, namespace: 'packaged-encoder-wasm' }, async () => {
+          const source = await readFile(join(encoderPackage, 'dist', 'modules', 'build', `${wasmModule}.js`), 'utf8');
+          return {
+            contents: source
+              .replace('Object.defineProperty(exports, "__esModule", { value: true });', '')
+              .replace('exports.default = Module;', 'export default Module;'),
+          };
+        });
+      },
+    }],
+  });
+}
 
 if (!process.argv.includes('--reuse-engine')) {
   const wasmDir = join(nm, '@colorhythm', 'exiftool-wasm', 'dist', 'esm');

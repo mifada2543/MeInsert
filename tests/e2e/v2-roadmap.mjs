@@ -24,9 +24,12 @@ try {
   await page.locator('#field-title').fill('Draft control 123');
   await page.getByRole('button', { name: 'Metadata presets' }).click();
   let dialog = page.getByRole('dialog');
+  await dialog.getByText('How to read and use presets').click();
+  await dialog.getByText(/Review the field names and values/).waitFor();
   await dialog.getByLabel('New preset name').fill('Example');
   await dialog.getByRole('button', { name: 'Save draft as preset' }).click();
   await dialog.getByText('Preset saved on this device.').waitFor();
+  await dialog.locator('.preset-preview dd').filter({ hasText: 'Draft control 123' }).waitFor();
   const exportResult = page.waitForEvent('download');
   await dialog.getByRole('button', { name: 'Export JSON' }).click();
   const exported = JSON.parse(await readFile(await (await exportResult).path(), 'utf8'));
@@ -34,6 +37,10 @@ try {
   await dialog.getByRole('button', { name: 'Close', exact: true }).click();
   await page.locator('#field-title').fill('Another title');
   await page.getByRole('button', { name: 'Metadata presets' }).click();
+  await dialog.getByLabel('Import JSON').setInputFiles({
+    name: 'preset.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(exported)),
+  });
+  await dialog.getByText('Preset saved on this device.').waitFor();
   await dialog.getByRole('button', { name: 'Apply to draft' }).click();
   assert.equal(await page.locator('#field-title').inputValue(), 'Draft control 123');
   await page.locator('#undoBtn').click();

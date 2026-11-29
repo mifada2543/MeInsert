@@ -78,6 +78,7 @@ body[data-page="single"] {
   .side-column {
     grid-template-columns: 1fr;
   }
+  #workspace .workspace-top { flex-wrap: wrap; gap: .5rem; }
   .workspace-status {
     font-size: 9.5px;
   }

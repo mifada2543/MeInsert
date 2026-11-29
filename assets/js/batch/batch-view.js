@@ -95,7 +95,7 @@ export class BatchController {
     this.bind();
     this.setMode('single');
     initBatchActionBar();
-    mountBatchTools(this, qs('#batchOptions'));
+    this.batchToolsAction = mountBatchTools(this, qs('#batchOptions'));
   }
   bind() {
     const { els } = this;

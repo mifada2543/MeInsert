@@ -4,7 +4,9 @@
 // Settings panel for the optional engine cache. The shell precache stays small;
 import { bindText, bindTranslation, t } from '../i18n/index.js';
 import { clear, el, formatBytes } from './dom.js';
+import { icon } from './icons.js';
 import { showToast } from './toast.js';
+import { EXPERIMENTS_CHANGED, EXPERIMENTS_KEY, experimentsEnabled, experimentsUnlocked, setExperiments } from '../core/experiments.js';
 import { ENGINE_VERSION } from '../core/build.js';
 import { featureFor, features } from '../core/format-capabilities.js';
 import {
@@ -360,7 +362,7 @@ function buildDialog() {
     className: 'offline-settings__close icon-button',
     type: 'button',
     on: { click: () => requestClose() },
-  }, '\u00d7');
+  }, icon('x'));
   bindTranslation(closeBtn, 'aria-label', () => t('ui.close'));
   const note = el('p', { className: 'offline-settings__note', hidden: true });
   bindText(note, () => t('ui.offlineSaveDataNote'));
@@ -420,6 +422,24 @@ function buildDialog() {
     progressText,
     el('span', { className: 'offline-settings__bar', 'aria-hidden': 'true' }, fill),
   );
+  const experimentSwitch = el('input', {
+    type: 'checkbox',
+    role: 'switch',
+    'aria-labelledby': 'experimentsLabel',
+    'aria-describedby': 'experimentsHint',
+    on: { change: () => {
+      if (!setExperiments(experimentSwitch.checked)) showToast(t('extract.sessionSetting'), 'info');
+    } },
+  });
+  const experimentLabel = el('strong', { id: 'experimentsLabel' });
+  const experimentHint = el('small', { id: 'experimentsHint' });
+  bindText(experimentLabel, () => t('extract.settingsLabel'));
+  bindText(experimentHint, () => t('extract.settingsHint'));
+  const experimentRow = el('label', { className: 'offline-settings__experiment', hidden: true },
+    el('span', {}, experimentLabel, experimentHint),
+    el('span', { className: 'experiment-switch' }, experimentSwitch,
+      el('span', { className: 'experiment-switch-track', 'aria-hidden': 'true' })),
+  );
   const clearBtn = el('button', {
     className: 'button ghost offline-settings__clear',
     type: 'button',
@@ -460,7 +480,7 @@ function buildDialog() {
     'aria-modal': 'false',
   }, el('div', { className: 'offline-settings__panel' },
     el('header', { className: 'offline-settings__head' }, title, closeBtn),
-    el('div', { className: 'offline-settings__body' }, note, modes, featureList, status, progress),
+    el('div', { className: 'offline-settings__body' }, note, modes, featureList, experimentRow, status, progress),
     el('footer', { className: 'offline-settings__actions' }, clearBtn, cancelBtn, retryBtn, downloadBtn, downloadAllBtn),
   ));
   dialog.addEventListener('close', () => {
@@ -478,8 +498,12 @@ function buildDialog() {
   document.body.append(dialog);
   refs = {
     closeBtn, note, modeInputs, featureInputs, featureStatuses, featureList, estimate, status, progress,
-    progressText, fill, clearBtn, cancelBtn, retryBtn, downloadBtn, downloadAllBtn,
+    progressText, fill, experimentRow, experimentSwitch, clearBtn, cancelBtn, retryBtn, downloadBtn, downloadAllBtn,
   };
+  window.addEventListener(EXPERIMENTS_CHANGED, render);
+  window.addEventListener('storage', (event) => {
+    if (event.key === EXPERIMENTS_KEY || event.key === null) render();
+  });
   return dialog;
 }
 function render() {
@@ -503,6 +527,8 @@ function render() {
   for (const { node, feature } of refs.featureStatuses.values()) {
     node.textContent = t(featureReady(feature) ? 'ui.offlineFeatureReady' : 'ui.offlineFeatureNotReady');
   }
+  refs.experimentRow.hidden = !experimentsUnlocked();
+  refs.experimentSwitch.checked = experimentsEnabled();
   refs.clearBtn.disabled = download.active;
   refs.cancelBtn.hidden = !download.active;
   refs.retryBtn.hidden = download.active || !TERMINAL_STATES.has(download.state);
@@ -552,6 +578,13 @@ export function initOfflineSettings() {
       download.jobId = '';
     });
     document.addEventListener('keydown', onGlobalKeydown);
+    let beganOutside = false;
+    const outside = (target) => dialog?.open && !dialog.contains(target) && !trigger?.contains(target);
+    document.addEventListener('pointerdown', (event) => { beganOutside = outside(event.target); }, true);
+    document.addEventListener('click', (event) => {
+      if (beganOutside && outside(event.target)) requestClose();
+      beganOutside = false;
+    }, true);
     hydrateCacheState();
     const sw = globalThis.navigator?.serviceWorker;
     if (sw) {

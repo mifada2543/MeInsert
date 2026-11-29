@@ -128,6 +128,8 @@ export function syncActionBar(els, state) {
   setEditingNavigation(singleEditing(state, count));
   setReloadUnsafe('editor-dirty', state.processing || count > 0);
   const canSave = state.processing || (ready && count > 0);
+  const presetButton = els.workspace?.querySelector('#metadataPresetsBtn');
+  if (presetButton) presetButton.disabled = readOnly || !ready || state.processing;
 
   bindTranslation(els.dirtyState, 'textContent', () => (readOnly
     ? t('ui.rawVideoReadOnly')

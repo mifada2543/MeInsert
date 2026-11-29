@@ -109,19 +109,22 @@ export function mountBatchTools(controller, container) {
   const whenReady = (action) => () => {
     if (!controller.busy() && readyItems(controller).length) action();
   };
+  const presetButton = toolButton('presets.title', whenReady(() => openPresets({
+    getValues() {
+      const [first] = readyItems(controller);
+      return first ? controller.collectGroupPayload(first).payload.set : {};
+    },
+    fields: () => readyItems(controller).flatMap(fieldsFor),
+    apply(preset) {
+      return applyPatches(controller, readyItems(controller).map((item) => [
+        item, presetPatch(preset, item.adapter, item.detection),
+      ]));
+    },
+    batch: true,
+  })), 'tag');
+  presetButton.disabled = true;
+  document.querySelector('.batch-head-actions')?.prepend(presetButton);
   container?.append(
-    toolButton('presets.title', whenReady(() => openPresets({
-      getValues() {
-        const [first] = readyItems(controller);
-        const values = controller.collectGroupPayload(first).payload.set;
-        return values;
-      },
-      apply(preset) {
-        return applyPatches(controller, readyItems(controller).map((item) => [
-          item, presetPatch(preset, item.adapter, item.detection),
-        ]));
-      },
-    }))),
     toolButton('batchTools.replace', whenReady(() => openReplace(controller))),
     toolButton('batchTools.number', whenReady(() => openTracks(controller))),
     toolButton('gpsFuzz.title', whenReady(() => openGpsFuzz((radius) => applyPatches(controller,
@@ -130,4 +133,5 @@ export function mountBatchTools(controller, container) {
         return [item, patch.fields, patch.rawRemove];
       }))))),
   );
+  return { sync: () => { presetButton.disabled = controller.busy() || !readyItems(controller).length; } };
 }
