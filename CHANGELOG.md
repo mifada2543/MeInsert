@@ -18,6 +18,13 @@ mengikuti [Semantic Versioning](https://semver.org/lang/id/).
 - [1.4.0 — 2026-11-21](#140--2026-11-21)
 - [1.3.0 — 2026-11-18](#130--2026-11-18)
 
+## [2.1.0]
+
+### Added
+
+- Mode Eksperimen diaktifkan dengan lima ketukan pada versi di halaman Tentang dan dapat dimatikan lewat Pengaturan Offline.
+- Ekstrak Audio Asli menyalin satu track AAC dari video MP4/MKV ke M4A di perangkat, lalu memverifikasi paket audio sebelum mengunduh hasil.
+
 ## [2.0.0] — 2026-11-27
 
 - Preset metadata lokal untuk Single dan Batch, dengan impor/ekspor JSON,

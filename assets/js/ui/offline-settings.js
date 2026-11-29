@@ -5,6 +5,7 @@
 import { bindText, bindTranslation, t } from '../i18n/index.js';
 import { clear, el, formatBytes } from './dom.js';
 import { showToast } from './toast.js';
+import { EXPERIMENTS_CHANGED, EXPERIMENTS_KEY, experimentsEnabled, setExperiments } from '../core/experiments.js';
 import { ENGINE_VERSION } from '../core/build.js';
 import { featureFor, features } from '../core/format-capabilities.js';
 import {
@@ -420,6 +421,17 @@ function buildDialog() {
     progressText,
     el('span', { className: 'offline-settings__bar', 'aria-hidden': 'true' }, fill),
   );
+  const disableExperiments = el('button', {
+    className: 'button ghost',
+    type: 'button',
+    hidden: true,
+    on: { click: () => {
+      setExperiments(false);
+      closeBtn.focus();
+      showToast(t('extract.disabled'), 'success');
+    } },
+  });
+  bindText(disableExperiments, () => t('extract.disable'));
   const clearBtn = el('button', {
     className: 'button ghost offline-settings__clear',
     type: 'button',
@@ -461,7 +473,7 @@ function buildDialog() {
   }, el('div', { className: 'offline-settings__panel' },
     el('header', { className: 'offline-settings__head' }, title, closeBtn),
     el('div', { className: 'offline-settings__body' }, note, modes, featureList, status, progress),
-    el('footer', { className: 'offline-settings__actions' }, clearBtn, cancelBtn, retryBtn, downloadBtn, downloadAllBtn),
+    el('footer', { className: 'offline-settings__actions' }, disableExperiments, clearBtn, cancelBtn, retryBtn, downloadBtn, downloadAllBtn),
   ));
   dialog.addEventListener('close', () => {
     cancelClose();
@@ -478,8 +490,12 @@ function buildDialog() {
   document.body.append(dialog);
   refs = {
     closeBtn, note, modeInputs, featureInputs, featureStatuses, featureList, estimate, status, progress,
-    progressText, fill, clearBtn, cancelBtn, retryBtn, downloadBtn, downloadAllBtn,
+    progressText, fill, disableExperiments, clearBtn, cancelBtn, retryBtn, downloadBtn, downloadAllBtn,
   };
+  window.addEventListener(EXPERIMENTS_CHANGED, render);
+  window.addEventListener('storage', (event) => {
+    if (event.key === EXPERIMENTS_KEY || event.key === null) render();
+  });
   return dialog;
 }
 function render() {
@@ -503,6 +519,7 @@ function render() {
   for (const { node, feature } of refs.featureStatuses.values()) {
     node.textContent = t(featureReady(feature) ? 'ui.offlineFeatureReady' : 'ui.offlineFeatureNotReady');
   }
+  refs.disableExperiments.hidden = !experimentsEnabled();
   refs.clearBtn.disabled = download.active;
   refs.cancelBtn.hidden = !download.active;
   refs.retryBtn.hidden = download.active || !TERMINAL_STATES.has(download.state);

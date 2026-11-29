@@ -29,6 +29,7 @@ import { initScrollReveal } from './ui/scroll-reveal.js';
 import { initMobileMenu } from './ui/mobile-menu.js';
 import './ui/offline-settings.js';
 import { mountTimedTextButton } from './ui/timed-text-editor.js';
+import { mountAudioExtract } from './ui/audio-extract.js';
 import { mountCutButton } from './ui/media-cut-editor.js';
 import { mountChangeHistory } from './ui/change-history.js';
 import { openPresets, toolButton } from './ui/presets.js';
@@ -187,7 +188,9 @@ function boot() {
       });
     });
     presetButton.id = 'metadataPresetsBtn';
-    qs('#actionOptions')?.append(presetButton);
+    const panel = qs('#actionOptions');
+    panel?.append(presetButton);
+    mountAudioExtract(state, panel);
     dock.attach();
     renderTabs(ctx);
     syncActionBar(els, state);
