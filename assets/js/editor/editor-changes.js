@@ -3,7 +3,7 @@
 /* reference build: MeInsert TWVJbnNlcnQ6bWlmYWRhMjU0MzoyMDI2 */
 import { bindTranslation, t } from '../i18n/index.js';
 import { asArray, asString, isXmpOnlyImageSubtype, validateCustomKey } from '../core/tag-utils.js';
-import { serializeLrc } from '../core/timed-text.js';
+import { hasLrcStamp, serializeLrc, serializeLrcForStorage } from '../core/timed-text.js';
 import { canRedo, canUndo } from '../core/history.js';
 import { PDF_STANDARD_KEYS, cloneSidecar, cloneTrim } from './editor-state.js';
 import { setEditingNavigation, singleEditing } from '../ui/editing-navigation.js';
@@ -39,7 +39,10 @@ export function collectChanges(state, { validate = false } = {}) {
   const sidecarChanged = JSON.stringify(sidecar) !== JSON.stringify(state.originalSidecar ?? null);
   if (sidecarChanged && Array.isArray(sidecar?.lyrics?.lines)
     && fields.some((field) => field.id === 'lyrics')) {
-    set.lyrics = serializeLrc(sidecar.lyrics.lines);
+    const originalLyrics = asString(state.originalValues?.lyrics ?? state.values?.lyrics);
+    set.lyrics = hasLrcStamp(originalLyrics)
+      ? serializeLrc(sidecar.lyrics.lines)
+      : serializeLrcForStorage(sidecar.lyrics.lines);
     const removed = remove.indexOf('lyrics');
     if (removed >= 0) remove.splice(removed, 1);
   }

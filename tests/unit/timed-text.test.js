@@ -10,6 +10,7 @@ import {
   normalizeCueStyle,
   parseLrc,
   serializeLrc,
+  serializeLrcForStorage,
   parseSrt,
   parseVtt,
   serializeVtt,
@@ -25,6 +26,22 @@ test('parseLrc strips BOM, handles CRLF and ignores metadata', () => {
       { time: 62500, text: 'Baris dua' },
     ],
   });
+});
+test('parseLrc accepts timestamps without a fraction and mixed with centiseconds', () => {
+  const input = '[00:01] first\n[00:01.25] second\n';
+  assert.deepEqual(parseLrc(input).lines, [
+    { time: 1000, text: 'first' },
+    { time: 1250, text: 'second' },
+  ]);
+});
+test('serializeLrcForStorage keeps untimed lines plain and timestamps only timed lines', () => {
+  const lines = [
+    { time: 0, text: 'baris polos satu' },
+    { time: 0, text: 'baris polos dua' },
+    { time: 1250, text: 'baris waktu' },
+  ];
+  assert.equal(serializeLrcForStorage(lines), 'baris polos satu\nbaris polos dua\n[00:01.25] baris waktu');
+  assert.equal(serializeLrcForStorage([{ time: 0, text: 'satu' }]), 'satu');
 });
 test('parseLrc duplicates a line for every leading timestamp and sorts by time', () => {
   const input = '[00:12.34][00:15.00] refrain\n[00:10.00] intro\n[00:12.34]再次\n';

@@ -6,23 +6,33 @@ import { AppError } from '../core/errors.js';
 import { applyCoverImages, coverFromTags, scrubPrimaryCoverRaw } from '../core/image-utils.js';
 import { commentPictures, editPictures, flacPictures, pictureBase64, repairFlacMetadata } from './vorbis-pictures.js';
 import { rewriteOggCommentBlob } from '../core/ogg-comment.js';
-import { parseLrc, serializeLrc } from '../core/timed-text.js';
+import { parseLrc, serializeLrcForStorage } from '../core/timed-text.js';
 import { conversionCutOptions, expectedCutDuration, mediaRangeProof } from '../core/media-cut.js';
 
 // A single LRC timestamp such as [00:12.34] or [01:02:03.004]. The plain
 // LYRICS field stays the raw text; the sidecar only carries parsed lines.
-const LRC_STAMP_RE = /\[\d{1,3}:\d{2}(?::\d{2})?[.,:]\d{1,3}\]/;
+const LRC_STAMP_RE = /\[\d{1,3}:\d{2}(?::\d{2})?(?:[.,:]\d{1,3})?\]/;
 
-function sidecarFromLyrics(text) {
-  const raw = asString(text);
-  if (!LRC_STAMP_RE.test(raw)) return null;
+export function lyricsFromTags(tags) {
+  const raw = tags?.raw || {};
+  return asString(tags?.lyrics ?? raw.LYRICS) || asString(raw.UNSYNCEDLYRICS);
+}
+export function sidecarFromLyrics(text) {
+  const raw = asString(text).replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n');
+  if (!raw) return null;
+  if (!LRC_STAMP_RE.test(raw)) {
+    const lines = raw.split('\n')
+      .filter((line) => line.trim())
+      .map((line) => ({ time: 0, text: line }));
+    return lines.length ? { lyrics: { lang: 'id', lines }, subtitles: null } : null;
+  }
   const lines = parseLrc(raw).lines;
   return lines.length ? { lyrics: { lang: 'id', lines }, subtitles: null } : null;
 }
 export const KNOWN_RAW = new Set([
   'vendor', 'ENCODER', 'TITLE', 'ARTIST', 'ALBUM', 'ALBUMARTIST', 'DATE',
   'GENRE', 'TRACKNUMBER', 'TRACKTOTAL', 'DISCNUMBER', 'DISCTOTAL',
-  'COMPOSER', 'COMMENT', 'COPYRIGHT', 'LYRICS', 'DESCRIPTION',
+  'COMPOSER', 'COMMENT', 'COPYRIGHT', 'LYRICS', 'UNSYNCEDLYRICS', 'DESCRIPTION',
 ]);
 export function toFields(tags) {
   const raw = tags.raw || {};
@@ -41,7 +51,7 @@ export function toFields(tags) {
     comment: asString(tags.comment ?? raw.COMMENT),
     copyright: asString(raw.COPYRIGHT),
     software: asString(raw.ENCODER),
-    lyrics: asString(tags.lyrics ?? raw.LYRICS),
+    lyrics: lyricsFromTags(tags),
   };
 }
 export function customFrom(tags) {
@@ -129,7 +139,7 @@ export async function writeVorbis(file, payload, options, report, config) {
   const sidecarLines = payload?.sidecar?.lyrics?.lines;
   const hasSidecarLyrics = Array.isArray(sidecarLines) && sidecarLines.length > 0;
   const effectiveSet = hasSidecarLyrics && set.lyrics == null
-    ? { ...set, lyrics: serializeLrc(sidecarLines) }
+    ? { ...set, lyrics: serializeLrcForStorage(sidecarLines) }
     : set;
   const remove = new Set(payload?.remove || []);
   report({ stage: 'Membaca tag lama…', pct: 12 });
@@ -314,7 +324,8 @@ export async function writeVorbis(file, payload, options, report, config) {
     conversion = await Conversion.init({
       input,
       output,
-      tags: merged,
+      // The FLAC muxer prefers normalized fields over matching raw comments.
+      tags: isFlac ? { raw } : merged,
       ...(trim
         ? conversionCutOptions(trim, config.copy || {})
         : { copy: { mode: 'forced', ...(config.copy || {}) } }),

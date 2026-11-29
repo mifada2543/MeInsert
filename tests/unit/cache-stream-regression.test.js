@@ -209,3 +209,58 @@ test('migrating the v4 cache reloads only changed document adapters and preserve
   assert.deepEqual(requests, []);
 });
 
+test('migrating v5 refreshes the Vorbis adapter and reuses the cached media engine', async () => {
+  const scope = 'https://test.local/';
+  const adapter = new URL('assets/js/formats/vorbis-common.js', scope).href;
+  const library = new URL('assets/vendor/mediabunny.mjs', scope).href;
+  const previous = 'meinsert-engine-v5';
+  const legacy = new Map([[adapter, new Response('stale adapter')], [library, new Response('media library')]]);
+  const current = new Map();
+  const fetched = [];
+  const cache = (entries) => ({
+    match: async (key) => entries.get(typeof key === 'string' ? key : key.url)?.clone(),
+    keys: async () => [...entries.keys()].map((url) => ({ url })),
+    put: async (key, response) => entries.set(typeof key === 'string' ? key : key.url, response),
+    delete: async (key) => entries.delete(key),
+  });
+  const context = vm.createContext({
+    URL, Response, Headers, ReadableStream, AbortController, setTimeout, clearTimeout,
+    caches: { keys: async () => [previous], open: async (name) => cache(name === previous ? legacy : current) },
+    self: { registration: { scope }, location: { origin: 'https://test.local' }, addEventListener() {} },
+    fetch: async (url) => { fetched.push(url); return new Response('fixed adapter'); },
+  });
+  vm.runInContext(source + '\nthis.migrate = migratePreviousEngineCache;', context);
+  await context.migrate();
+  assert.deepEqual(fetched, [adapter]);
+  assert.equal(await current.get(adapter).text(), 'fixed adapter');
+  assert.equal(await current.get(library).text(), 'media library');
+  assert.equal(current.get(library).headers.get('x-meinsert-engine-version'), ENGINE_VERSION);
+});
+
+test('migrating v6 refreshes the Vorbis adapter and reuses the cached media engine', async () => {
+  const scope = 'https://test.local/';
+  const adapter = new URL('assets/js/formats/vorbis-common.js', scope).href;
+  const library = new URL('assets/vendor/mediabunny.mjs', scope).href;
+  const previous = 'meinsert-engine-v6';
+  const legacy = new Map([[adapter, new Response('stale adapter')], [library, new Response('media library')]]);
+  const current = new Map();
+  const fetched = [];
+  const cache = (entries) => ({
+    match: async (key) => entries.get(typeof key === 'string' ? key : key.url)?.clone(),
+    keys: async () => [...entries.keys()].map((url) => ({ url })),
+    put: async (key, response) => entries.set(typeof key === 'string' ? key : key.url, response),
+    delete: async (key) => entries.delete(key),
+  });
+  const context = vm.createContext({
+    URL, Response, Headers, ReadableStream, AbortController, setTimeout, clearTimeout,
+    caches: { keys: async () => [previous], open: async (name) => cache(name === previous ? legacy : current) },
+    self: { registration: { scope }, location: { origin: 'https://test.local' }, addEventListener() {} },
+    fetch: async (url) => { fetched.push(url); return new Response('fixed adapter'); },
+  });
+  vm.runInContext(source + '\nthis.migrate = migratePreviousEngineCache;', context);
+  await context.migrate();
+  assert.deepEqual(fetched, [adapter]);
+  assert.equal(await current.get(adapter).text(), 'fixed adapter');
+  assert.equal(await current.get(library).text(), 'media library');
+  assert.equal(current.get(library).headers.get('x-meinsert-engine-version'), ENGINE_VERSION);
+});

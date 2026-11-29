@@ -61,7 +61,7 @@ export const OFFLINE_FEATURES = [
   {
     id: 'audio',
     labelKey: 'ui.offlineFeatureAudio',
-    bytes: 2_442_357,
+    bytes: 2_442_910,
     urls: [
       './assets/vendor/mediabunny.mjs',
       './assets/vendor/mediabunny-flac-encoder.mjs',

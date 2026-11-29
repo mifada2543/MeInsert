@@ -21,7 +21,9 @@ import {
   parseLrc,
   parseSrt,
   parseVtt,
+  hasLrcStamp,
   serializeLrc,
+  serializeLrcForStorage,
   serializeVtt,
 } from '../core/timed-text.js';
 const EXIT_MS = 160;
@@ -1386,7 +1388,9 @@ export function mountTimedTextButton({ container, ctx } = {}) {
         beginChange(editorState.history, 'sidecar', t('ui.changeHistorySidecar'));
         setSidecar(editorState, next);
         if (next?.lyrics && Array.isArray(next.lyrics.lines)) {
-          editorState.values.lyrics = serializeLrc(next.lyrics.lines);
+          editorState.values.lyrics = hasLrcStamp(editorState.originalValues?.lyrics)
+            ? serializeLrc(next.lyrics.lines)
+            : serializeLrcForStorage(next.lyrics.lines);
         }
         endChange(editorState.history);
         syncActionBar(ctx.els, editorState);

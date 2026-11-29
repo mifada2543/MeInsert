@@ -8,9 +8,11 @@
  * Modified for MeInsert: plain JS ESM, ms-based state, no PHP/DOM/global deps,
  * watermark added. */
 const TS_PATTERN = '\\d{1,3}:\\d{2}(?::\\d{2})?[.,:]\\d{1,3}';
-const LRC_TAG_RE = new RegExp(`\\[(${TS_PATTERN})\\]`, 'g');
+const LRC_TS_PATTERN = '\\d{1,3}:\\d{2}(?::\\d{2})?(?:[.,:]\\d{1,3})?';
+const LRC_TAG_RE = new RegExp(`\\[(${LRC_TS_PATTERN})\\]`, 'g');
+const LRC_ANY_RE = new RegExp(`\\[(${LRC_TS_PATTERN})\\]`);
 const TIMING_RE = new RegExp(`^(${TS_PATTERN})\\s*-->\\s*(${TS_PATTERN})(.*)$`);
-const TS_TOKEN_RE = /^(\d{1,3}):(\d{2})(?::(\d{2}))?[.,:](\d{1,3})$/;
+const TS_TOKEN_RE = /^(\d{1,3}):(\d{2})(?::(\d{2}))?(?:[.,:](\d{1,3}))?$/;
 const NUMERIC_ID_RE = /^\d+$/;
 const VTT_BLOCK_RE = /^(NOTE|STYLE|REGION)(?:\s|$)/;
 const ARROW_GLYPH_RE = /-*[\u2192\u21A6\u21D2\u25B6\u27A4\u2794\u279C\u279D\u279E\u27F6\u27F9]\s*/g;
@@ -31,7 +33,7 @@ function normalizeArrows(text) {
 function tokenToMs(token) {
   const match = TS_TOKEN_RE.exec(token);
   if (!match) return 0;
-  const fraction = parseInt(match[4].padEnd(3, '0'), 10);
+  const fraction = match[4] ? parseInt(match[4].padEnd(3, '0'), 10) : 0;
   if (match[3] !== undefined) {
     return Number(match[1]) * 3600000 + Number(match[2]) * 60000 + Number(match[3]) * 1000 + fraction;
   }
@@ -70,6 +72,9 @@ export function parseLrc(text) {
   lines.sort((a, b) => a.time - b.time);
   return { lines };
 }
+export function hasLrcStamp(text) {
+  return LRC_ANY_RE.test(prettyText(text));
+}
 export function serializeLrc(lines) {
   if (!Array.isArray(lines)) return '';
   const out = [];
@@ -80,6 +85,24 @@ export function serializeLrc(lines) {
     const seconds = Math.floor((time % 60000) / 1000);
     const centiseconds = Math.floor((time % 1000) / 10);
     out.push(`[${pad(minutes, 2)}:${pad(seconds, 2)}.${pad(centiseconds, 2)}] ${prettyText(line.text)}`);
+  }
+  return out.join('\n');
+}
+export function serializeLrcForStorage(lines) {
+  if (!Array.isArray(lines)) return '';
+  const out = [];
+  for (const line of lines) {
+    if (!line || typeof line !== 'object') continue;
+    const time = toMs(line.time);
+    const text = prettyText(line.text);
+    if (!time) {
+      out.push(text);
+      continue;
+    }
+    const minutes = Math.floor(time / 60000);
+    const seconds = Math.floor((time % 60000) / 1000);
+    const centiseconds = Math.floor((time % 1000) / 10);
+    out.push(`[${pad(minutes, 2)}:${pad(seconds, 2)}.${pad(centiseconds, 2)}] ${text}`);
   }
   return out.join('\n');
 }
