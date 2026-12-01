@@ -65,7 +65,7 @@ try {
   await closeSettings();
   assert.equal(await trigger.isVisible(), false);
   await page.goto(`${base}/about.html`);
-  const version = page.getByRole('button', { name: 'v2.1.0', exact: true });
+  const version = page.getByRole('button', { name: 'v2.1.1', exact: true });
   for (let tap = 0; tap < 4; tap += 1) await version.click();
   assert.equal(await page.evaluate(() => localStorage.getItem('meinsert:experiments')), null);
   await version.click();
