@@ -10,6 +10,8 @@ mengikuti [Semantic Versioning](https://semver.org/lang/id/).
 
 ## Daftar isi
 
+- [2.1.1 — 2026-12-01](#211--2026-12-01)
+- [2.1.0](#210)
 - [2.0.0 — 2026-11-27](#200--2026-11-27)
 - [Perbaikan sejak 1.6.0](#perbaikan-sejak-160)
 - [1.6.0 — 2026-11-22](#160--2026-11-22)
@@ -17,6 +19,27 @@ mengikuti [Semantic Versioning](https://semver.org/lang/id/).
 - [1.4.1 — 2026-11-21](#141--2026-11-21)
 - [1.4.0 — 2026-11-21](#140--2026-11-21)
 - [1.3.0 — 2026-11-18](#130--2026-11-18)
+
+## [2.1.1] — 2026-12-01
+
+### Fixed
+
+- Lirik FLAC dari Musicolet terbaca: `LYRICS` dipakai sebagai sumber utama dan
+  `UNSYNCEDLYRICS` sebagai fallback. Timestamp `[00:01]` dan `[00:01.25]` sama-sama
+  dikenali sebagai lirik sinkron; teks polos tetap tampil apa adanya tanpa timestamp
+  otomatis. Tag `DATE`/`TRACKNUMBER` dan paket audio tetap utuh saat file disimpan.
+- Pembacaan metadata gambar menerima koordinat XMP ringkas (`6,12.528S`), pasangan
+  koordinat kontainer, serta nilai numerik bertanda `+`. Tag yang kosong atau rusak
+  jatuh ke alternatif berikutnya; rating `0` dan kata kunci berulang tidak hilang.
+  Prioritas EXIF/XMP/IPTC mengikuti format, cermin IPTC ditulis konsisten, dan
+  verifikasi hasil baca ulang tetap berjalan.
+
+### Changed
+
+- Cache shell/engine naik ke `meinsert-v81` / `meinsert-engine-v8`; migrasi engine
+  menyegarkan adapter gambar tanpa membuang bundel media yang masih valid.
+- Mapping field gambar disederhanakan dengan helper fallback altitude dan `Set`
+  untuk kunci koordinat kontainer, tanpa mengubah perilaku yang sudah diuji.
 
 ## [2.1.0]
 

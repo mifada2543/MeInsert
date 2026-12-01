@@ -230,3 +230,17 @@ test('IPTC mirror writes preserve list values, removal precedence and custom ove
   }
   assert.equal(Object.hasOwn(buildTagMap({ set }, 'png'), 'IPTC:Keywords'), false);
 });
+
+test('image reader keeps plus-signed numeric tag values', () => {
+  const fields = mapTags({
+    'Xmp.xmp.Rating': '+4',
+    'XMP-xmp:Rating': '',
+    'GPS:GPSAltitude': '+12.5 m',
+    'GPS:GPSAltitudeRef': 'Above Sea Level',
+    'GPS:GPSLatitude': '+6 deg 12 31.68',
+    'GPS:GPSLatitudeRef': 'N',
+  }, 'jpeg');
+  assert.equal(fields.rating, '4');
+  assert.equal(fields.gpsAltitude, '12.5');
+  assert.equal(fields.gpsLatitude, '6.2088');
+});

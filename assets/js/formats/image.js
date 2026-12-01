@@ -147,9 +147,11 @@ const CAMERA_XMP_READ = {
   dateTaken: preferReadTag('XMP-exif:DateTimeOriginal', READ_MAP.dateTaken),
 };
 const CONTAINER_GPS_KEYS = ['Keys:GPSCoordinates', 'ItemList:GPSCoordinates', 'UserData:GPSCoordinates', 'QuickTime:GPSCoordinates'];
+const CONTAINER_GPS_KEY_SET = new Set(CONTAINER_GPS_KEYS);
 const GPS_NUMBER = '[+-]?(?:\\d+(?:\\.\\d+)?|\\.\\d+)';
 const GPS_DECIMAL = new RegExp(`^(${GPS_NUMBER})\\s*°?$`);
 const GPS_INPUT = new RegExp(`^${GPS_NUMBER}$`);
+const TAG_NUMBER_RE = /[+-]?(?:\d+(?:\.\d+)?|\.\d+)/;
 function gpsDecimal(value, ref, axis) {
   const text = asString(value).trim();
   const suffix = text.match(/(NORTH|SOUTH|EAST|WEST|[NSEW])$/i);
@@ -199,7 +201,7 @@ function containerCoordinates(tags) {
   return null;
 }
 function tagNumber(text) {
-  return Number(text.match(/-?\d+(?:\.\d+)?/)?.[0]);
+  return Number(asString(text).match(TAG_NUMBER_RE)?.[0]);
 }
 function gpsNumber(value) {
   const number = tagNumber(asString(value));
@@ -235,6 +237,20 @@ function altitudeFromTags(value, ref) {
   const below = reference === '1' || /below\s+sea\s+level/i.test(label);
   const above = reference === '0' || /above\s+sea\s+level/i.test(label);
   return String(below ? -Math.abs(number) : above ? Math.abs(number) : number);
+}
+function altitudeFromKeys(tags, keys) {
+  for (const key of keys) {
+    const raw = tags[key];
+    if (raw == null || raw === '') continue;
+    const ref = key.startsWith('Composite:')
+      ? tags['Composite:GPSAltitudeRef']
+      : key.startsWith('XMP-')
+        ? tags['XMP-exif:GPSAltitudeRef']
+        : pick(tags, GPS_ALT_REF);
+    const value = altitudeFromTags(raw, ref);
+    if (value.trim()) return value;
+  }
+  return '';
 }
 function coordinateXmp(number, negative, positive) {
   return `${toDms(number)} ${number < 0 ? negative : positive}`;
@@ -274,11 +290,8 @@ export function mapTags(tags, subtype) {
     else if (id === 'keywords') out[id] = firstUsableTag(tags, keys, asArray, []);
     else if (id === 'gpsLatitude') out[id] = coordinateFromTags(tags, keys, GPS_LAT_REF, 'latitude');
     else if (id === 'gpsLongitude') out[id] = coordinateFromTags(tags, keys, GPS_LON_REF, 'longitude');
-    else if (id === 'gpsAltitude') {
-      out[id] = firstUsableTag(tags, keys, (value, key) => altitudeFromTags(value,
-        key.startsWith('Composite:') ? tags['Composite:GPSAltitudeRef']
-          : key.startsWith('XMP-') ? tags['XMP-exif:GPSAltitudeRef'] : pick(tags, GPS_ALT_REF)));
-    } else if (id === 'rating') out[id] = firstUsableTag(tags, keys, gpsNumber);
+    else if (id === 'gpsAltitude') out[id] = altitudeFromKeys(tags, keys);
+    else if (id === 'rating') out[id] = firstUsableTag(tags, keys, gpsNumber);
     else out[id] = firstUsableTag(tags, keys, asString);
   }
   if (out.gpsLatitude === '' && out.gpsLongitude === '') {
@@ -302,7 +315,7 @@ const RAW_GROUPS = /^(XMP|EXIF|GPS|IFD0|ExifIFD|IPTC|ICC_Profile|PNG|RIFF|Photos
 export function collectRaw(tags) {
   const rows = [];
   for (const [key, value] of Object.entries(tags)) {
-    if (!RAW_GROUPS.test(key) && !CONTAINER_GPS_KEYS.includes(key)) continue;
+    if (!RAW_GROUPS.test(key) && !CONTAINER_GPS_KEY_SET.has(key)) continue;
     if (binaryLike(value)) continue;
     const text = rawValue(value);
     if (!text) continue;
