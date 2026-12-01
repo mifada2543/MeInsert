@@ -87,7 +87,7 @@ export const OFFLINE_FEATURES = [
   {
     id: 'image',
     labelKey: 'ui.offlineFeatureImage',
-    bytes: 2_791_640 + exiftoolBuild.brotliBytes,
+    bytes: 2_792_930 + exiftoolBuild.brotliBytes,
     urls: [
       './assets/vendor/exiftool-wasm/index.js',
       './assets/vendor/brotli-decode.mjs',

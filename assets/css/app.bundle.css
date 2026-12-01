@@ -308,7 +308,6 @@ html.theme-anim body,html.theme-anim body * {
   transition: background-color 450ms ease, border-color 450ms ease, box-shadow 450ms ease, color 450ms ease !important;
 }
 
-/* MeInsert · components/icon.css — wadah ikon SVG. */
 .icon {
   display: inline-flex;
   align-items: center;
@@ -754,7 +753,6 @@ body[data-page="single"] {
   to { opacity: 1; }
 }
 
-/* MeInsert · components/editor.css — kartu editor: tab, panel, skeleton loading. */
 .editor-card {
   position: relative;
   min-width: 0;
@@ -921,7 +919,6 @@ body[data-page="single"] {
   }
 }
 
-/* MeInsert · components/form.css — form metadata: seksi, field, kolom kustom. */
 .form-section + .form-section {
   margin-top: 28px;
   padding-top: 24px;
@@ -1158,7 +1155,6 @@ body[data-page="single"] {
   }
 }
 
-/* MeInsert · components/cover.css — blok cover/thumbnail. */
 .cover-block {
   margin-top: 28px;
   padding-top: 24px;
@@ -1262,7 +1258,6 @@ body[data-page="single"] {
   }
 }
 
-/* MeInsert · components/action-bar.css — bar aksi (nama output, tombol simpan) + progress. */
 .action-bar {
   position: relative;
   z-index: 8;
@@ -2197,7 +2192,6 @@ body[data-page="single"] {
   }
 }
 
-/* MeInsert · components/side-notes.css — catatan pendukung di bawah editor. */
 .side-notes {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
@@ -2251,7 +2245,6 @@ body[data-page="single"] {
   }
 }
 
-/* MeInsert · components/result.css — kartu hasil + tombol unduh. */
 .result-card {
   position: relative;
   display: grid;
@@ -2426,7 +2419,6 @@ body[data-page="single"] {
   }
 }
 
-/* MeInsert · components/states.css — empty state + error card. */
 .empty-state {
   display: grid;
   place-items: center;
@@ -2514,7 +2506,6 @@ body[data-page="single"] {
   overflow: auto;
 }
 
-/* MeInsert · components/raw-table.css — tab raw: pencarian + tabel tag (jadi kartu vertikal di mobile). */
 .raw-toolbar {
   display: flex;
   align-items: center;
@@ -2672,7 +2663,6 @@ body[data-page="single"] {
   }
 }
 
-/* MeInsert · components/toast.css — toast notifikasi. */
 .toast-region {
   position: fixed;
   right: 20px;
@@ -2760,7 +2750,6 @@ body[data-page="single"] {
   }
 }
 
-/* MeInsert · components/dialog.css — dialog konfirmasi destruktif (peringatan pergi). */
 .confirm-backdrop {
   position: fixed;
   inset: 0;
@@ -3039,7 +3028,6 @@ body[data-page="single"] {
   border-bottom: 1px solid var(--line);
 }
 
-/* MeInsert · components/review.css — dialog pemeriksaan perubahan sebelum write. */
 .review-backdrop {
   position: fixed;
   inset: 0;
@@ -5086,7 +5074,6 @@ h1 {
   .policy-prose { font-size: 14px; }
 }
 
-/* MeInsert · components/lightbox.css — perbesar gambar: tombol pemicu, overlay, zoom/pan. */
 .preview-zoom,.cover-zoom,.batch-preview-zoom,.batch-preview-cover-zoom {
   display: block;
   width: 100%;
@@ -5367,7 +5354,6 @@ h1 {
   .header-actions { gap: 4px; }
 }
 
-/* Indikator ringan saat mesin metadata (WASM) pertama kali dimuat. */
 .engine-loading {
   position: fixed;
   z-index: 60;
@@ -5617,7 +5603,6 @@ h1 {
   color: var(--ink);
 }
 
-/* Body / scrolling. */
 .clean-body {
   display: flex;
   flex-direction: column;
@@ -5636,7 +5621,6 @@ h1 {
   text-transform: uppercase;
 }
 
-/* Profile radios. */
 .clean-profiles {
   display: grid;
   gap: 8px;
@@ -5687,7 +5671,6 @@ h1 {
   line-height: 1.4;
 }
 
-/* Custom categories. */
 .clean-custom[hidden] {
   display: none;
 }
@@ -5722,7 +5705,6 @@ h1 {
   outline-offset: 1px;
 }
 
-/* Before → after summary. */
 .clean-summary-body {
   display: flex;
   flex-direction: column;
@@ -5816,7 +5798,6 @@ h1 {
   color: var(--accent-text);
 }
 
-/* Sensitive / kept blocks. */
 .clean-block-title {
   margin: 0 0 6px;
   color: var(--ink-soft);
@@ -5913,7 +5894,6 @@ h1 {
   color: var(--muted);
 }
 
-/* Footer. */
 .clean-foot {
   display: flex;
   flex-wrap: wrap;
@@ -7186,7 +7166,6 @@ h1 {
   white-space: nowrap;
 }
 
-/* Tabs */
 .timed-text__tabs {
   position: sticky;
   top: 0;
@@ -7213,7 +7192,6 @@ h1 {
   color: var(--brand);
 }
 
-/* Body + rows */
 .timed-text__body {
   flex: 1 1 auto;
   min-height: 0;
@@ -7375,7 +7353,6 @@ h1 {
   color: var(--danger);
 }
 
-/* Appearance / preference panel */
 .timed-text__editor-pane {
   display: flex;
   flex-direction: column;
@@ -7574,7 +7551,6 @@ h1 {
   color: var(--brand);
 }
 
-/* Sticky action bar */
 .timed-text__actions {
   position: sticky;
   bottom: 0;
@@ -8344,7 +8320,6 @@ h1 {
   }
 }
 
-/* Hamburger menu for small screens. */
 .menu-toggle {
   display: none;
 }

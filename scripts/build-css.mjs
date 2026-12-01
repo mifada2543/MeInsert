@@ -27,7 +27,6 @@ async function readCss(file) {
   const source = await readFile(file, 'utf8');
   return source.split(/\r?\n/).filter((line) => !WATERMARK_LINES.has(line.trim())).join('\n');
 }
-/** Resolve an @import target relative to the importing file. */
 function resolveImport(fromFile, spec) {
   return resolve(dirname(fromFile), spec);
 }

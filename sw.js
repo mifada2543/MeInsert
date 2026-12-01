@@ -6,8 +6,8 @@
 
 
 
-const CACHE_VERSION = 'meinsert-v80';
-const ENGINE_VERSION = 'meinsert-engine-v7';
+const CACHE_VERSION = 'meinsert-v81';
+const ENGINE_VERSION = 'meinsert-engine-v8';
 const LEGACY_SHELL_VERSION = 'meinsert-v51';
 const BROTLI_WASM_PATH = './assets/vendor/exiftool-wasm/zeroperl-522d094a89cc.wasm.br';
 const BROTLI_WASM_BYTES = 3638320;
@@ -248,7 +248,7 @@ self.addEventListener('install', (event) => {
 });
 async function migratePreviousEngineCache() {
   const keys = await caches.keys();
-  const previous = ['meinsert-engine-v6', 'meinsert-engine-v5', 'meinsert-engine-v4', 'meinsert-engine-v3'].find((key) => keys.includes(key));
+  const previous = ['meinsert-engine-v7', 'meinsert-engine-v6', 'meinsert-engine-v5', 'meinsert-engine-v4', 'meinsert-engine-v3'].find((key) => keys.includes(key));
   if (!previous) return;
   const legacyV3 = previous === 'meinsert-engine-v3';
   const legacy = await caches.open(previous);
@@ -258,8 +258,9 @@ async function migratePreviousEngineCache() {
   const allowed = optionalPathSet();
   const scope = self.registration.scope;
   const brotliHref = new URL(BROTLI_WASM_PATH, scope).href;
-  const changedPaths = ['./assets/js/formats/vorbis-common.js'];
-  if (previous !== 'meinsert-engine-v6' && previous !== 'meinsert-engine-v5') {
+  const changedPaths = ['./assets/js/formats/image.js'];
+  if (previous !== 'meinsert-engine-v7') changedPaths.push('./assets/js/formats/vorbis-common.js');
+  if (legacyV3 || previous === 'meinsert-engine-v4') {
     changedPaths.push('./assets/js/formats/epub.js', './assets/js/formats/svg.js');
   }
   const changedAssets = new Set(changedPaths.map((path) => new URL(path, scope).href));

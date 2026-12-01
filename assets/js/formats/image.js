@@ -112,7 +112,7 @@ const READ_MAP = {
   make: ['EXIF:Make', 'IFD0:Make', 'XMP-tiff:Make'],
   model: ['EXIF:Model', 'IFD0:Model', 'XMP-tiff:Model'],
   lens: ['EXIF:LensModel', 'ExifIFD:LensModel', 'XMP-aux:Lens'],
-  dateTaken: ['EXIF:DateTimeOriginal', 'ExifIFD:DateTimeOriginal', 'XMP-exif:DateTimeOriginal'],
+  dateTaken: ['EXIF:DateTimeOriginal', 'ExifIFD:DateTimeOriginal', 'XMP-exif:DateTimeOriginal', 'XMP-photoshop:DateCreated', 'IPTC:DateCreated'],
   gpsLatitude: ['GPS:GPSLatitude', 'EXIF:GPSLatitude', 'ExifIFD:GPSLatitude', 'XMP-exif:GPSLatitude', 'Composite:GPSLatitude'],
   gpsLongitude: ['GPS:GPSLongitude', 'EXIF:GPSLongitude', 'ExifIFD:GPSLongitude', 'XMP-exif:GPSLongitude', 'Composite:GPSLongitude'],
   gpsAltitude: ['GPS:GPSAltitude', 'EXIF:GPSAltitude', 'XMP-exif:GPSAltitude', 'Composite:GPSAltitude'],
@@ -127,51 +127,87 @@ const READ_MAP = {
   identifier: ['XMP-dc:Identifier', 'IPTC:ObjectName'],
   location: ['XMP-iptcCore:Location', 'IPTC:Location'],
 };
+const READ_FIELDS = Object.entries(READ_MAP);
 const GPS_LAT_REF = ['GPS:GPSLatitudeRef', 'EXIF:GPSLatitudeRef', 'ExifIFD:GPSLatitudeRef', 'Composite:GPSLatitudeRef'];
 const GPS_LON_REF = ['GPS:GPSLongitudeRef', 'EXIF:GPSLongitudeRef', 'ExifIFD:GPSLongitudeRef', 'Composite:GPSLongitudeRef'];
 const GPS_ALT_REF = ['GPS:GPSAltitudeRef', 'EXIF:GPSAltitudeRef', 'ExifIFD:GPSAltitudeRef', 'XMP-exif:GPSAltitudeRef'];
+function preferReadTag(preferred, keys) {
+  return [preferred, ...keys.filter((key) => key !== preferred)];
+}
 const GPS_XMP_READ = {
-  gpsLatitude: ['XMP-exif:GPSLatitude', ...READ_MAP.gpsLatitude],
-  gpsLongitude: ['XMP-exif:GPSLongitude', ...READ_MAP.gpsLongitude],
-  gpsAltitude: ['XMP-exif:GPSAltitude', ...READ_MAP.gpsAltitude],
-  gpsDate: ['XMP-exif:GPSDateTime', ...READ_MAP.gpsDate],
+  gpsLatitude: preferReadTag('XMP-exif:GPSLatitude', READ_MAP.gpsLatitude),
+  gpsLongitude: preferReadTag('XMP-exif:GPSLongitude', READ_MAP.gpsLongitude),
+  gpsAltitude: preferReadTag('XMP-exif:GPSAltitude', READ_MAP.gpsAltitude),
+  gpsDate: preferReadTag('XMP-exif:GPSDateTime', READ_MAP.gpsDate),
 };
 const CAMERA_XMP_READ = {
   make: ['XMP-tiff:Make', 'EXIF:Make', 'IFD0:Make'],
   model: ['XMP-tiff:Model', 'EXIF:Model', 'IFD0:Model'],
   lens: ['XMP-aux:Lens', 'EXIF:LensModel', 'ExifIFD:LensModel'],
-  dateTaken: ['XMP-exif:DateTimeOriginal', 'EXIF:DateTimeOriginal', 'ExifIFD:DateTimeOriginal'],
+  dateTaken: preferReadTag('XMP-exif:DateTimeOriginal', READ_MAP.dateTaken),
 };
-function gpsDecimal(value, ref) {
+const CONTAINER_GPS_KEYS = ['Keys:GPSCoordinates', 'ItemList:GPSCoordinates', 'UserData:GPSCoordinates', 'QuickTime:GPSCoordinates'];
+const GPS_NUMBER = '[+-]?(?:\\d+(?:\\.\\d+)?|\\.\\d+)';
+const GPS_DECIMAL = new RegExp(`^(${GPS_NUMBER})\\s*°?$`);
+const GPS_INPUT = new RegExp(`^${GPS_NUMBER}$`);
+function gpsDecimal(value, ref, axis) {
   const text = asString(value).trim();
-  if (!text) return '';
-  let degrees;
-  const dms = text.match(/(-?\d+(?:\.\d+)?)\s*(?:deg|°)\s*(\d+(?:\.\d+)?)\s*['’]?\s*(\d+(?:\.\d+)?)\s*["”]?/i);
-  if (dms) {
-    degrees = Number(dms[1]) + Number(dms[2]) / 60 + Number(dms[3]) / 3600;
-    if (dms[1].startsWith('-')) degrees = -degrees;
-  } else {
-    const number = text.match(/-?\d+(?:\.\d+)?/);
-    if (!number) return '';
-    degrees = Number(number[0]);
+  const suffix = text.match(/(NORTH|SOUTH|EAST|WEST|[NSEW])$/i);
+  const coordinate = suffix ? text.slice(0, suffix.index).trim() : text;
+  const parts = coordinate.match(/^([+-]?\d+(?:\.\d+)?)\s*(?:deg|°|,)\s*(\d+(?:\.\d+)?)(?:(?:\s*['’′,]\s*|\s+)(\d+(?:\.\d+)?)\s*["”″]?)?\s*['’′]?$/i)
+    || coordinate.match(GPS_DECIMAL);
+  if (!parts) return '';
+  const minutes = Number(parts[2] || 0);
+  const seconds = Number(parts[3] || 0);
+  if (minutes >= 60 || seconds >= 60) return '';
+  const magnitude = Math.abs(Number(parts[1])) + minutes / 60 + seconds / 3600;
+  if (!Number.isFinite(magnitude) || magnitude > (axis === 'latitude' ? 90 : 180)) return '';
+  const hemisphere = suffix?.[1] || asString(ref).trim().match(/^(?:NORTH|SOUTH|EAST|WEST|[NSEW])$/i)?.[0];
+  const direction = hemisphere?.[0].toUpperCase();
+  if (direction && !(axis === 'latitude' ? 'NS' : 'EW').includes(direction)) return '';
+  const negative = direction ? direction === 'S' || direction === 'W' : parts[1].startsWith('-');
+  return String(Number((negative ? -magnitude : magnitude).toFixed(6)));
+}
+
+function coordinateFromTags(tags, keys, refs, axis) {
+  for (const key of keys) {
+    const value = tags[key];
+    if (value == null || value === '') continue;
+    let ref = '';
+    // XMP and Composite coordinates already encode their hemisphere.
+    if (!key.startsWith('XMP-') && !key.startsWith('Composite:')) {
+      ref = tags[`${key}Ref`];
+      if (ref == null || ref === '') ref = pick(tags, refs);
+    }
+    const parsed = gpsDecimal(value, ref, axis);
+    if (parsed !== '') return parsed;
   }
-  if (!Number.isFinite(degrees)) return '';
-  const suffix = text.trim().match(/(?:\s|[°"”'’])([NSEW])\s*$/i)
-    || text.trim().match(/\b(NORTH|SOUTH|EAST|WEST)\s*$/i);
-  const direction = (suffix?.[1] || asString(ref)).trim().toUpperCase();
-  if (['S', 'SOUTH', 'W', 'WEST'].includes(direction)) degrees = -Math.abs(degrees);
-  else if (['N', 'NORTH', 'E', 'EAST'].includes(direction)) degrees = Math.abs(degrees);
-  return String(Number(degrees.toFixed(6)));
+  return '';
+}
+
+function containerCoordinates(tags) {
+  for (const key of CONTAINER_GPS_KEYS) {
+    const text = asString(tags[key]).trim();
+    if (!text) continue;
+    const iso = text.match(/^([+-]\d{2}(?:\.\d+)?)([+-]\d{3}(?:\.\d+)?)(?:[+-]\d+(?:\.\d+)?)?\/?$/);
+    const [lat, lon] = iso ? [iso[1], iso[2]] : text.split(/\s*,\s*/, 2);
+    if (!lon) continue;
+    const latitude = gpsDecimal(lat, '', 'latitude');
+    const longitude = gpsDecimal(lon, '', 'longitude');
+    if (latitude !== '' && longitude !== '') return { latitude, longitude };
+  }
+  return null;
+}
+function tagNumber(text) {
+  return Number(text.match(/-?\d+(?:\.\d+)?/)?.[0]);
 }
 function gpsNumber(value) {
-  const match = asString(value).match(/-?\d+(?:\.\d+)?/);
-  if (!match) return '';
-  const number = Number(match[0]);
+  const number = tagNumber(asString(value));
   return Number.isFinite(number) ? String(number) : '';
 }
 function gpsInput(value, id, max = Infinity) {
   const text = asString(value).trim();
-  if (!/^[+-]?(?:\d+(?:\.\d+)?|\.\d+)$/.test(text)) {
+  if (!GPS_INPUT.test(text)) {
     throw new AppError('INVALID_GPS', t('ui.invalidGpsValue', { v0: id }));
   }
   const number = Number(text);
@@ -191,15 +227,13 @@ function toDms(number) {
   return `${degrees} deg ${minutes}' ${seconds}"`;
 }
 function altitudeFromTags(value, ref) {
-  const parsed = gpsNumber(value);
-  if (!parsed) return '';
-  const number = Number(parsed);
-  const reference = asString(ref).trim().toLowerCase();
-  const combined = asString(value).toLowerCase();
-  const below = reference === '1' || /below\s+sea\s+level/.test(reference)
-    || (!reference && /below\s+sea\s+level/.test(combined));
-  const above = reference === '0' || /above\s+sea\s+level/.test(reference)
-    || (!reference && /above\s+sea\s+level/.test(combined));
+  const text = asString(value);
+  const number = tagNumber(text);
+  if (!Number.isFinite(number)) return '';
+  const reference = asString(ref).trim();
+  const label = reference || text;
+  const below = reference === '1' || /below\s+sea\s+level/i.test(label);
+  const above = reference === '0' || /above\s+sea\s+level/i.test(label);
   return String(below ? -Math.abs(number) : above ? Math.abs(number) : number);
 }
 function coordinateXmp(number, negative, positive) {
@@ -209,10 +243,6 @@ function toGpsDate(value) {
   const date = toDateInput(value);
   return date ? date.replace(/-/g, ':') : '';
 }
-const NEW_FIELD_IDS = [
-  'gpsLatitude', 'gpsLongitude', 'gpsAltitude', 'gpsDate', 'credit', 'source',
-  'captionWriter', 'jobTitle', 'copyrightOwner', 'rating', 'label', 'identifier', 'location',
-];
 const WRITE_ALIASES = {
   'XMP-iptcCore:Source': 'XMP-photoshop:Source',
   'XMP-iptcCore:AuthorsPosition': 'XMP-photoshop:AuthorsPosition',
@@ -220,33 +250,43 @@ const WRITE_ALIASES = {
   'Xmp.xmp.Rating': 'XMP-xmp:Rating',
   'Xmp.xmp.Label': 'XMP-xmp:Label',
 };
-function supportedFields(subtype) {
-  const fields = ['title', 'creator', 'description', 'keywords', 'rights', 'date', 'software', ...NEW_FIELD_IDS];
-  if (!xmpOnly(subtype)) fields.push('comment');
-  fields.push('make', 'model', 'lens', 'dateTaken');
-  return new Set(fields);
-}
 function withSafeName(file, extension) {
   const ext = extension || 'jpg';
   return new File([file], `input.${ext}`, { type: file.type || meta.mime });
 }
+function firstUsableTag(tags, keys, normalize, empty = '') {
+  for (const key of keys) {
+    const raw = tags[key];
+    if (raw == null || raw === '') continue;
+    const value = normalize(raw, key);
+    if (Array.isArray(value) ? value.length : value.trim()) return value;
+  }
+  return empty;
+}
 export function mapTags(tags, subtype) {
-  const supported = supportedFields(subtype);
   const xmp = xmpOnly(subtype);
   const out = {};
-  for (const [id, baseKeys] of Object.entries(READ_MAP)) {
-    if (!supported.has(id)) continue;
+  for (const [id, baseKeys] of READ_FIELDS) {
+    if (xmp && id === 'comment') continue;
     const keys = xmp && CAMERA_XMP_READ[id] ? CAMERA_XMP_READ[id]
       : xmp && GPS_XMP_READ[id] ? GPS_XMP_READ[id] : baseKeys;
-    const value = pick(tags, keys);
-    if (id === 'date' || id === 'dateTaken' || id === 'gpsDate') out[id] = toDateInput(value);
-    else if (id === 'keywords') out[id] = asArray(value);
-    else if (id === 'gpsLatitude') out[id] = gpsDecimal(value, xmp && tags['XMP-exif:GPSLatitude'] ? '' : pick(tags, GPS_LAT_REF));
-    else if (id === 'gpsLongitude') out[id] = gpsDecimal(value, xmp && tags['XMP-exif:GPSLongitude'] ? '' : pick(tags, GPS_LON_REF));
-    else if (id === 'gpsAltitude') out[id] = altitudeFromTags(value, xmp && tags['XMP-exif:GPSAltitude']
-      ? tags['XMP-exif:GPSAltitudeRef'] : pick(tags, GPS_ALT_REF));
-    else if (id === 'rating') out[id] = gpsNumber(value);
-    else out[id] = asString(value);
+    if (id === 'date' || id === 'dateTaken' || id === 'gpsDate') out[id] = firstUsableTag(tags, keys, toDateInput);
+    else if (id === 'keywords') out[id] = firstUsableTag(tags, keys, asArray, []);
+    else if (id === 'gpsLatitude') out[id] = coordinateFromTags(tags, keys, GPS_LAT_REF, 'latitude');
+    else if (id === 'gpsLongitude') out[id] = coordinateFromTags(tags, keys, GPS_LON_REF, 'longitude');
+    else if (id === 'gpsAltitude') {
+      out[id] = firstUsableTag(tags, keys, (value, key) => altitudeFromTags(value,
+        key.startsWith('Composite:') ? tags['Composite:GPSAltitudeRef']
+          : key.startsWith('XMP-') ? tags['XMP-exif:GPSAltitudeRef'] : pick(tags, GPS_ALT_REF)));
+    } else if (id === 'rating') out[id] = firstUsableTag(tags, keys, gpsNumber);
+    else out[id] = firstUsableTag(tags, keys, asString);
+  }
+  if (out.gpsLatitude === '' && out.gpsLongitude === '') {
+    const pair = containerCoordinates(tags);
+    if (pair) {
+      out.gpsLatitude = pair.latitude;
+      out.gpsLongitude = pair.longitude;
+    }
   }
   return out;
 }
@@ -262,7 +302,7 @@ const RAW_GROUPS = /^(XMP|EXIF|GPS|IFD0|ExifIFD|IPTC|ICC_Profile|PNG|RIFF|Photos
 export function collectRaw(tags) {
   const rows = [];
   for (const [key, value] of Object.entries(tags)) {
-    if (!RAW_GROUPS.test(key)) continue;
+    if (!RAW_GROUPS.test(key) && !CONTAINER_GPS_KEYS.includes(key)) continue;
     if (binaryLike(value)) continue;
     const text = rawValue(value);
     if (!text) continue;
@@ -306,9 +346,8 @@ export function buildTagMap(payload, subtype) {
     identifier: ['XMP-dc:Identifier'],
     location: ['XMP-iptcCore:Location'],
   };
-  const supported = supportedFields(subtype);
   for (const [id, keys] of Object.entries(map)) {
-    if (!supported.has(id)) continue;
+    if (xmp && id === 'comment') continue;
     if (remove.has(id)) {
       clear(keys);
       continue;
@@ -338,23 +377,16 @@ export function buildTagMap(payload, subtype) {
       add(keys[0], gpsNumber(value));
     } else if (id === 'gpsDate') {
       add(keys[0], toGpsDate(value));
-    } else if (id === 'creator' || id === 'description') {
-      add(keys[0], asString(value));
-      if (keys[1]) add(keys[1], asString(value));
     } else {
-      add(keys[0], asString(value));
-      if (keys[1]) add(keys[1], asString(value));
+      const text = asString(value);
+      for (const key of keys) add(key, text);
     }
   }
   if (subtype === 'jpeg' || subtype === 'tiff') {
-    if (remove.has('keywords')) add('IPTC:Keywords', '');
-    else if ('keywords' in set) add('IPTC:Keywords', asArray(set.keywords));
-    if (remove.has('creator')) add('IPTC:By-line', '');
-    else if ('creator' in set) add('IPTC:By-line', asString(set.creator));
-    if (remove.has('description')) add('IPTC:Caption-Abstract', '');
-    else if ('description' in set) add('IPTC:Caption-Abstract', asString(set.description));
-    if (remove.has('rights')) add('IPTC:CopyrightNotice', '');
-    else if ('rights' in set) add('IPTC:CopyrightNotice', asString(set.rights));
+    add('IPTC:Keywords', tags['XMP-dc:Subject']);
+    add('IPTC:By-line', tags['XMP-dc:Creator']);
+    add('IPTC:Caption-Abstract', tags['XMP-dc:Description']);
+    add('IPTC:CopyrightNotice', tags['XMP-dc:Rights']);
   }
   for (const item of payload?.custom || []) {
     const key = asString(item?.key).trim();
@@ -425,16 +457,16 @@ export async function write(file, payload, options = {}, report = () => {}) {
 }
 function verify(payload, after, subtype) {
   const warnings = [];
-  const supported = supportedFields(subtype);
+  const xmp = xmpOnly(subtype);
   for (const [id, value] of Object.entries(payload?.set || {})) {
-    if (!supported.has(id)) continue;
+    if (!Object.hasOwn(READ_MAP, id) || (xmp && id === 'comment')) continue;
     if (!(id in after)) continue;
     if (!sameValue(value, after[id])) {
       warnings.push(`Field "${id}" tidak terbaca kembali persis seperti yang diminta.`);
     }
   }
   for (const id of payload?.remove || []) {
-    if (!supported.has(id)) continue;
+    if (!Object.hasOwn(READ_MAP, id) || (xmp && id === 'comment')) continue;
     if (after[id] && asString(after[id]).trim()) {
       warnings.push(`Field "${id}" belum sepenuhnya terhapus.`);
     }

@@ -1,7 +1,6 @@
 /* MeInsert — Edit metadata file tanpa upload, 100% di browser. */
 /* Copyright (C) 2026 mifada2543 — MeInsert Source-Available License v1.0 (see LICENSE) — Source: https://github.com/mifada2543/meinsert */
 /* reference build: MeInsert TWVJbnNlcnQ6bWlmYWRhMjU0MzoyMDI2 */
-/* Bar aksi kompak di layar kecil: satu baris utama + panel Opsi yang bisa dibuka. */
 import { bindTranslation, t } from '../i18n/index.js';
 import { el, qs } from './dom.js';
 import { icon } from './icons.js';

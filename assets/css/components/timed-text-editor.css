@@ -490,7 +490,6 @@
   white-space: nowrap;
 }
 
-/* Tabs */
 .timed-text__tabs {
   position: sticky;
   top: 0;
@@ -517,7 +516,6 @@
   color: var(--brand);
 }
 
-/* Body + rows */
 .timed-text__body {
   flex: 1 1 auto;
   min-height: 0;
@@ -679,7 +677,6 @@
   color: var(--danger);
 }
 
-/* Appearance / preference panel */
 .timed-text__editor-pane {
   display: flex;
   flex-direction: column;
@@ -878,7 +875,6 @@
   color: var(--brand);
 }
 
-/* Sticky action bar */
 .timed-text__actions {
   position: sticky;
   bottom: 0;

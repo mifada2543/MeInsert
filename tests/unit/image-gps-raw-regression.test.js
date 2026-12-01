@@ -119,3 +119,114 @@ test('collectChanges reports XMP-only custom tag errors before save', () => {
   assert.ok(result.errors.includes(t('ui.unsupportedTagWrite', { v0: 'EXIF:Artist' })));
   assert.ok(result.errors.includes(t('ui.unsupportedTagRemove', { v0: 'GPS:GPSLatitude' })));
 });
+
+test('GPS reader handles compact XMP and skips malformed coordinates', () => {
+  const fields = mapTags({
+    'GPS:GPSLatitude': 'not available',
+    'GPS:GPSLatitudeRef': 'North',
+    'XMP-exif:GPSLatitude': '6,12.528S',
+    'XMP-exif:GPSLongitude': '106,50,44.16E',
+  }, 'jpeg');
+  assert.equal(fields.gpsLatitude, '-6.2088');
+  assert.equal(fields.gpsLongitude, '106.8456');
+  assert.equal(mapTags({ 'GPS:GPSLatitude': '0' }, 'jpeg').gpsLatitude, '0');
+});
+
+test('GPS reader recognizes container coordinate pairs when individual tags are unavailable', () => {
+  for (const coords of ['-06.2088+106.8456+0012.3/', '6 deg 12\' 31.68" S, 106 deg 50\' 44.16" E, 12.3 m Above Sea Level']) {
+    const fields = mapTags({ 'UserData:GPSCoordinates': coords }, 'heic');
+    assert.equal(fields.gpsLatitude, '-6.2088');
+    assert.equal(fields.gpsLongitude, '106.8456');
+  }
+  assert.equal(mapTags({ 'Keys:GPSCoordinates': '-96.2088+106.8456/' }, 'heic').gpsLatitude, '');
+});
+
+test('image reader exposes GPS in a real AVIF with a container location atom', async () => {
+  const box = (type, bytes) => {
+    const header = Buffer.alloc(8);
+    header.writeUInt32BE(header.length + bytes.length);
+    header.write(type, 4, 'latin1');
+    return Buffer.concat([header, bytes]);
+  };
+  const coords = Buffer.from('-06.2088+106.8456+0012.3/');
+  const header = Buffer.alloc(4);
+  header.writeUInt16BE(coords.length);
+  header.writeUInt16BE(0x15c7, 2);
+  const movie = box('moov', box('udta', box('©xyz', Buffer.concat([header, coords]))));
+  const photo = new File([readFileSync('tests/fixtures/v2-sample.avif'), movie], 'location.avif');
+  const result = await read(photo, { extension: 'avif', subtype: 'avif' });
+  assert.equal(result.fields.gpsLatitude, '-6.2088');
+  assert.equal(result.fields.gpsLongitude, '106.8456');
+  assert.ok(result.raw.some(({ tag }) => tag === 'UserData:GPSCoordinates'));
+});
+
+test('image metadata falls back when the preferred tag is blank or unusable', async () => {
+  const fields = mapTags({
+    'XMP-dc:Creator': ['   '],
+    'IFD0:Artist': 'EXIF author',
+    'XMP-dc:Subject': ['   '],
+    'IPTC:Keywords': ['portrait', 'outdoors'],
+    'ExifIFD:DateTimeOriginal': '0000:00:00 00:00:00',
+    'XMP-exif:DateTimeOriginal': '2026:11:30 10:30:00',
+    'GPS:GPSAltitude': 'unavailable',
+    'GPS:GPSAltitudeRef': 'Above Sea Level',
+    'XMP-exif:GPSAltitude': '12.5 m',
+    'XMP-exif:GPSAltitudeRef': 'Below Sea Level',
+    'Xmp.xmp.Rating': 'unrated',
+    'XMP-xmp:Rating': '0',
+  }, 'jpeg');
+  assert.equal(fields.creator, 'EXIF author');
+  assert.deepEqual(fields.keywords, ['portrait', 'outdoors']);
+  assert.equal(fields.dateTaken, '2026-11-30');
+  assert.equal(fields.gpsAltitude, '-12.5');
+  assert.equal(fields.rating, '0');
+  const bytes = await writeTags(fixture(), { 'EXIF:DateTimeOriginal': '', 'XMP-exif:DateTimeOriginal': '', 'IPTC:DateCreated': '2026:11:29' });
+  const result = await read(new File([bytes], 'date.jpg'), jpeg);
+  assert.equal(result.fields.dateTaken, '2026-11-29');
+});
+
+test('image field aliases retain format-specific priority, repeated values and zero', () => {
+  const tags = {
+    'XMP-dc:Creator': ['first', 'second'],
+    'IFD0:Artist': 'Fallback',
+    'XMP-dc:Subject': null,
+    'IPTC:Keywords': ['repeat', '', ' repeat ', 'two, words'],
+    'GPS:GPSLatitude': '6 deg 12 31.68',
+    'GPS:GPSLatitudeRef': 'South',
+    'XMP-exif:GPSLatitude': '0',
+    'GPS:GPSLongitude': '105,60W',
+    'XMP-exif:GPSLongitude': '106E',
+    'Keys:GPSCoordinates': '+01.0+010.0/',
+    'GPS:GPSAltitude': '',
+    'XMP-exif:GPSAltitude': 0,
+    'XMP-exif:GPSAltitudeRef': 1,
+    'Xmp.xmp.Rating': 0,
+    'XMP-xmp:Rating': 4,
+  };
+  const exif = mapTags(tags, 'jpeg');
+  const xmp = mapTags(tags, 'png');
+  assert.equal(exif.creator, 'first, second');
+  assert.deepEqual(exif.keywords, ['repeat', 'repeat', 'two, words']);
+  assert.equal(exif.gpsLatitude, '-6.2088');
+  assert.equal(exif.gpsLongitude, '106');
+  assert.equal(exif.gpsAltitude, '0');
+  assert.equal(exif.rating, '0');
+  assert.equal(xmp.gpsLatitude, '0');
+  assert.equal(xmp.gpsLongitude, '106');
+  assert.equal(Object.hasOwn(xmp, 'comment'), false);
+  assert.equal(mapTags({ 'GPS:GPSLatitude': '6N', 'Keys:GPSCoordinates': '+01.0+010.0/' }, 'heic').gpsLongitude, '');
+});
+
+test('IPTC mirror writes preserve list values, removal precedence and custom overrides', () => {
+  const set = { creator: ['first', 'second'], keywords: ['one', 'one', 'two, words'], description: 'ignored' };
+  const payload = { set, remove: ['description'], custom: [{ key: 'XMP-dc:Creator', value: 'override' }] };
+  for (const subtype of ['jpeg', 'tiff']) {
+    const tags = buildTagMap(payload, subtype);
+    assert.equal(tags['XMP-dc:Creator'], 'override');
+    assert.equal(tags['EXIF:Artist'], 'first, second');
+    assert.equal(tags['IPTC:By-line'], 'first, second');
+    assert.deepEqual(tags['IPTC:Keywords'], ['one', 'one', 'two, words']);
+    assert.equal(tags['IPTC:Caption-Abstract'], '');
+  }
+  assert.equal(Object.hasOwn(buildTagMap({ set }, 'png'), 'IPTC:Keywords'), false);
+});

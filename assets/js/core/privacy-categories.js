@@ -1,7 +1,6 @@
 /* MeInsert — Edit metadata file tanpa upload, 100% di browser. */
 /* Copyright (C) 2026 mifada2543 — MeInsert Source-Available License v1.0 (see LICENSE) — Source: https://github.com/mifada2543/meinsert */
 /* reference build: MeInsert TWVJbnNlcnQ6bWlmYWRhMjU0MzoyMDI2 */
-/* Kategori metadata sensitif untuk fitur "Bersihkan Metadata" */
 import { isXmpOnlyImageSubtype } from './tag-utils.js';
 export const CLEAN_CATEGORIES = ['location', 'device', 'identity', 'software', 'thumbnail', 'history'];
 export const CLEAN_PROFILE_CATEGORIES = {
