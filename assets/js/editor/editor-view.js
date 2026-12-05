@@ -27,7 +27,8 @@ const NO_BROWSER_PREVIEW = new Set(['heic', 'dng', 'cr2', 'cr3', 'nef', 'arw', '
 export function previewUrlFor(file, detection) {
   if (!file || !detection) return null;
   if (detection.id === 'rawVideo' || NO_BROWSER_PREVIEW.has(detection.subtype)) return null;
-  const previewable = ['image', 'pdf', 'mp3', 'flac', 'ogg', 'mp4', 'mkv'];
+  if (detection.id === 'pdf') return URL.createObjectURL(file.slice(0, file.size, 'application/pdf'));
+  const previewable = ['image', 'mp3', 'flac', 'ogg', 'mp4', 'mkv'];
   return previewable.includes(detection.id) ? URL.createObjectURL(file) : null;
 }
 export function revokePreview(state) {

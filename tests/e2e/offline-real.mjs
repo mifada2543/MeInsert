@@ -211,6 +211,9 @@ async function openSettings(page) {
       module.initOfflineSettings();
     });
   }
+  if (await page.evaluate(() => Boolean(document.getElementById('offlineSettingsDialog')?.open))) {
+    await page.evaluate(() => document.getElementById('offlineSettingsDialog').close());
+  }
   await page.locator('#settingsBtn').click();
   await page.waitForFunction(() => document.getElementById('offlineSettingsDialog')?.open === true, null, { timeout: 30_000 });
 }

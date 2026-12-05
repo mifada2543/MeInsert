@@ -68,6 +68,10 @@ const mount = () => page.evaluate(async () => {
   return Boolean(document.getElementById('settingsBtn'));
 });
 const openDialog = async () => {
+  if (await page.evaluate(() => Boolean(document.getElementById('offlineSettingsDialog')?.open))) {
+    await page.keyboard.press('Escape');
+    await page.waitForFunction(() => document.getElementById('offlineSettingsDialog')?.open === false);
+  }
   await page.locator('#settingsBtn').click();
   await page.waitForFunction(() => document.getElementById('offlineSettingsDialog')?.open === true);
 };
@@ -102,6 +106,11 @@ try {
   assert.equal(await page.locator('#offlineFeature-pdf').count(), 1);
   assert.equal(await page.locator('#offlineFeature-office').count(), 1);
   console.log('PASS: dialog opens with role=dialog, translated title, three radio modes, four feature checkboxes and a frugal default profile');
+  await page.locator('#settingsBtn').click();
+  await page.waitForFunction(() => document.querySelector('.offline-settings__backdrop')?.hidden === true);
+  assert.equal(await page.locator('#settingsBtn').getAttribute('aria-expanded'), 'false');
+  await openDialog();
+  console.log('PASS: gear toggles the dialog closed and reopened with backdrop state in sync');
   await page.locator('#offlineMode-all').click();
   const saved = await readProfile();
   assert.equal(saved.mode, 'all');

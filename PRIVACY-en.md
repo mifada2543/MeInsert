@@ -82,8 +82,18 @@ files**. Analytics is not a requirement for search engine crawling or indexing.
 
 ## 4. Browser storage and local copies
 
-- `localStorage` stores preferences including theme and language
-  (`meinsert-theme`, `meinsert-language`), not metadata-file contents.
+- `localStorage` stores preferences including theme, language, and subtitle style.
+- After you turn on **Save drafts on this device** in the lyrics or subtitles
+  editor, further changes automatically save text, timestamps, and associated
+  styles for the song or video to `localStorage`. The option starts off.
+  Saved drafts can survive closing the browser. Turning the option off stops
+  automatic saving and restoration. **Delete all drafts** removes all lyrics
+  and subtitle drafts, including drafts from older versions, and turns the
+  option off. Text in the open editor stays in the dialog.
+- Metadata presets you save or import can contain metadata values such as
+  creator names and copyright. Presets remain in `localStorage` until deleted
+  in the presets menu or by clearing site data. If the browser denies storage,
+  presets are only available in page memory.
 - `localStorage` also stores a single timestamp under the `meinsert.policyAck`
   key to remember that the policy notice was acknowledged, valid for 30 days.
   It is **only a local acknowledgment timestamp** — not analytics, not

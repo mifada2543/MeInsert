@@ -14,7 +14,7 @@ Tanpa server. Tanpa upload. Tanpa akun.
 [Demo langsung](https://meinsert.my.id/) · [Editor satu file](https://meinsert.my.id/single.html) · [Mode batch](https://meinsert.my.id/batch.html) · [Dokumentasi](#dokumentasi-lanjutan)
 
 [![CI](https://github.com/mifada2543/meinsert/actions/workflows/ci.yml/badge.svg)](https://github.com/mifada2543/meinsert/actions/workflows/ci.yml)
-[![Versi](https://img.shields.io/badge/version-v2.1.1-blue?style=flat-square)](./package.json)
+[![Versi](https://img.shields.io/badge/version-v2.1.2-blue?style=flat-square)](./package.json)
 [![Lisensi](https://img.shields.io/badge/Lisensi-Source_Available-orange?style=flat-square)](./LICENSE)
 [![Client-side](https://img.shields.io/badge/100%25-client--side-lightgrey?style=flat-square)](#cara-memverifikasi-klaim-lokal)
 [![PWA](https://img.shields.io/badge/PWA-offline--ready-7B3FF2?style=flat-square)](https://meinsert.my.id/)
@@ -204,6 +204,8 @@ Klik **Simpan**, tinjau seluruh perubahan, lalu konfirmasi. Hasil dibaca ulang d
 
 - **Tema gelap/terang** — ikut sistem atau manual, tanpa flicker saat memuat.
 - **Pratinjau PDF** — tampilan inline memakai `<iframe>` sandbox. Jika pratinjau inline kosong, tautan **Buka di tab baru** tetap tersedia untuk membuka berkas di luar halaman.
+- **Chip format & kartu unggah** — arahkan kursor ke chip format untuk melihat kategori penggunaannya; ringkasan di kartu unggah Single dan Batch memakai gaya chip yang sama.
+- **Panel Pengaturan** — klik gear untuk membuka, klik lagi untuk menutup. Halaman di luar card sedikit blur dan gear berputar saat panel aktif.
 - **Pratinjau media kontinu** — mengganti thumbnail atau membatalkan perubahan tidak menghentikan pratinjau audio/video.
 - **Pratinjau beranimasi** — buka/tutup halus, tidak menghentikan putar media, dan menghormati pengaturan pengurangan gerak di sistem.
 - **Nyaman di layar kecil** — tombol tema, bahasa, dan pengaturan masuk ke menu ☰ (berubah menjadi ✕ saat terbuka); tombol aksi utama tetap terlihat, pengaturan lain ada di panel **Opsi**.

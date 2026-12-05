@@ -892,6 +892,19 @@
   color: var(--muted);
   font-size: 11px;
 }
+.timed-text__draft-controls {
+  display: flex;
+  flex: 1 0 100%;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  font-size: 11px;
+}
+.timed-text__draft-controls label {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
 .timed-text__draft {
   color: var(--accent-text);
   font-size: 10.5px;

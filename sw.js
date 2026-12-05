@@ -1,12 +1,7 @@
 /* MeInsert — Edit metadata file tanpa upload, 100% di browser. */
 /* Copyright (C) 2026 mifada2543 — MeInsert Source-Available License v1.0 (see LICENSE) — Source: https://github.com/mifada2543/meinsert */
 /* reference build: MeInsert TWVJbnNlcnQ6bWlmYWRhMjU0MzoyMDI2 */
-
-
-
-
-
-const CACHE_VERSION = 'meinsert-v81';
+const CACHE_VERSION = 'meinsert-v83';
 const ENGINE_VERSION = 'meinsert-engine-v8';
 const LEGACY_SHELL_VERSION = 'meinsert-v51';
 const BROTLI_WASM_PATH = './assets/vendor/exiftool-wasm/zeroperl-522d094a89cc.wasm.br';

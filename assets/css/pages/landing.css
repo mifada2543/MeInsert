@@ -256,17 +256,12 @@ h1 {
 }
 .drop-formats {
   display: flex;
-  gap: 6px;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
   margin-top: 20px;
 }
-.drop-formats span {
-  padding: 5px 9px;
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  color: var(--muted);
-  font-size: 10px;
-  font-weight: 600;
-}
+.chip-dot.feature { background: var(--brand); }
 .drop-footnote {
   display: flex;
   align-items: center;

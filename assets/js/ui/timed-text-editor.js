@@ -29,6 +29,8 @@ import {
 const EXIT_MS = 160;
 const EXIT_SAFETY_MS = EXIT_MS + 100;
 const TOLERANCE_MS = 150;
+const DRAFT_PREFIX = 'meinsert-timed-text-draft-v1-';
+const DRAFT_PREFERENCE_KEY = 'meinsert-timed-text-keep-drafts';
 const STYLE_STORAGE_KEY = 'meinsert-timed-text-style-v1';
 const VIDEO_EXTS = new Set(['mp4', 'webm', 'mov', 'm4v', 'ogv', 'ogm', 'mkv', 'avi']);
 const AUDIO_EXTS = new Set(['mp3', 'flac', 'ogg', 'oga', 'opus', 'm4a', 'aac', 'wav']);
@@ -108,9 +110,46 @@ function draftKey() {
     hash ^= raw.charCodeAt(index);
     hash = Math.imul(hash, 16777619);
   }
-  return `meinsert-timed-text-draft-v1-${(hash >>> 0).toString(36)}`;
+  return `${DRAFT_PREFIX}${(hash >>> 0).toString(36)}`;
+}
+function draftsEnabled() {
+  try {
+    return globalThis.localStorage.getItem(DRAFT_PREFERENCE_KEY) === '1';
+  } catch { return false; }
+}
+function syncDraftControls() {
+  refs.keepDrafts.checked = draftsEnabled();
+  if (!refs.keepDrafts.checked) cancelDraftSave();
+  updateDraftLabel();
+}
+function setDraftPreference(enabled) {
+  try {
+    if (enabled) globalThis.localStorage.setItem(DRAFT_PREFERENCE_KEY, '1');
+    else globalThis.localStorage.removeItem(DRAFT_PREFERENCE_KEY);
+  } catch {
+    refs.draftError.hidden = false;
+    syncDraftControls();
+    return;
+  }
+  refs.draftError.hidden = true;
+  syncDraftControls();
+}
+function deleteAllDrafts() {
+  if (!globalThis.confirm(t('ui.timedTextConfirmDeleteDrafts'))) return;
+  cancelDraftSave();
+  try {
+    const storage = globalThis.localStorage;
+    storage.removeItem(DRAFT_PREFERENCE_KEY);
+    for (let index = storage.length - 1; index >= 0; index -= 1) {
+      const key = storage.key(index);
+      if (key?.startsWith(DRAFT_PREFIX)) storage.removeItem(key);
+    }
+    refs.draftError.hidden = true;
+  } catch { refs.draftError.hidden = false; }
+  syncDraftControls();
 }
 function readDraft() {
+  if (!state || !draftsEnabled()) return null;
   try {
     const raw = globalThis.localStorage?.getItem(draftKey());
     if (!raw) return null;
@@ -123,25 +162,28 @@ function updateDraftLabel() {
   refs.draftLabel.hidden = !readDraft();
 }
 function writeDraft() {
-  if (!state) return;
+  if (!state || !draftsEnabled()) return;
   try {
-    globalThis.localStorage?.setItem(draftKey(), JSON.stringify({ savedAt: Date.now(), data: state.data }));
+    globalThis.localStorage.setItem(draftKey(), JSON.stringify({ savedAt: Date.now(), data: state.data }));
+    refs.draftError.hidden = true;
     updateDraftLabel();
-  } catch { /* storage is optional */ }
+  } catch { refs.draftError.hidden = false; }
+}
+function cancelDraftSave() {
+  clearTimeout(draftTimer);
+  draftTimer = 0;
 }
 function scheduleDraftSave() {
-  clearTimeout(draftTimer);
-  draftTimer = setTimeout(() => { draftTimer = 0; writeDraft(); }, 220);
+  cancelDraftSave();
+  if (draftsEnabled()) draftTimer = setTimeout(() => { draftTimer = 0; writeDraft(); }, 220);
 }
 function flushDraftSave() {
   if (!draftTimer) return;
-  clearTimeout(draftTimer);
-  draftTimer = 0;
+  cancelDraftSave();
   writeDraft();
 }
 function clearDraft() {
-  clearTimeout(draftTimer);
-  draftTimer = 0;
+  cancelDraftSave();
   try { globalThis.localStorage?.removeItem(draftKey()); } catch { /* storage is optional */ }
   updateDraftLabel();
 }
@@ -661,6 +703,26 @@ function buildDialog() {
   const draftLabel = el('small', { className: 'timed-text__draft' });
   bindText(draftLabel, () => t('ui.timedTextDraftSaved'));
   draftLabel.hidden = true;
+  const keepDrafts = el('input', {
+    id: 'timedTextKeepDrafts',
+    type: 'checkbox',
+    on: { change: () => setDraftPreference(keepDrafts.checked) },
+  });
+  const deleteDrafts = el('button', {
+    id: 'timedTextDeleteDrafts',
+    className: 'timed-text__btn',
+    type: 'button',
+    textContent: translated(() => t('ui.timedTextDeleteDrafts')),
+    on: { click: deleteAllDrafts },
+  });
+  const draftError = el('small', {
+    role: 'status',
+    hidden: true,
+    textContent: translated(() => t('ui.timedTextDraftStorageError')),
+  });
+  const draftControls = el('div', { className: 'timed-text__draft-controls' },
+    el('label', {}, keepDrafts, translated(() => t('ui.timedTextKeepDrafts'))),
+    deleteDrafts, draftLabel, draftError);
   const credit = el('p', { className: 'timed-text__credit' });
   bindText(credit, () => t('ui.timedTextCredit'));
   const saveLabel = el('span', { className: 'timed-text__btn-label' });
@@ -673,7 +735,7 @@ function buildDialog() {
   bindText(saveLabel, () => t(state?.styleMode ? 'ui.timedTextSavePreference' : 'ui.timedTextSave'));
   const actions = el('footer', { className: 'timed-text__actions' },
     el('div', { className: 'timed-text__actions-left' },
-      importBtn, fileInput, exportVttBtn, exportLrcBtn, embedNote, draftLabel),
+      importBtn, fileInput, exportVttBtn, exportLrcBtn, embedNote, draftControls),
     saveBtn,
     credit,
   );
@@ -699,6 +761,9 @@ function buildDialog() {
   document.body.append(dialog);
   document.addEventListener('fullscreenchange', onFullscreenChange);
   window.addEventListener('resize', updateRotateHint);
+  window.addEventListener('storage', (event) => {
+    if (state && (event.key === DRAFT_PREFERENCE_KEY || event.key === null)) syncDraftControls();
+  });
   refs = {
     title, modeBadge, closeBtn, rotateHint, screen, player, videoFrame, karaoke, fullscreenBtn, compactBtn,
     styleBtnLyrics, styleBtnSubtitles, stylePanel, styleBackdrop: dialog.querySelector('.timed-text__style-backdrop'), saveLabel, body,
@@ -706,7 +771,7 @@ function buildDialog() {
     tabs, tablist, panels: { lyrics: lyricsPanel, subtitles: subtitlesPanel },
     rows: { lyrics: lyricsRows, subtitles: subtitlesRows },
     addLineBtn, addCueBtn, showBtn, fileInput,
-    exportVttBtn, exportLrcBtn, embedNote, draftLabel, credit, saveBtn,
+    exportVttBtn, exportLrcBtn, embedNote, draftLabel, keepDrafts, draftError, credit, saveBtn,
   };
   return dialog;
 }
@@ -1333,7 +1398,8 @@ export function openTimedTextEditor({ file, sidecar, onApply } = {}) {
   renderKaraoke();
   applyStylePreview();
   bindShowLabel();
-  updateDraftLabel();
+  refs.draftError.hidden = true;
+  syncDraftControls();
   updateRotateHint();
   updatePlayer();
   if (!listening) {

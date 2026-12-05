@@ -29,9 +29,18 @@ export async function getBrowser() {
   return new Proxy(browser, {
     get(target, prop, receiver) {
       if (prop === 'newContext') {
-        return async (...args) => {
-          const context = await target.newContext(...args);
+        return async ({ serviceWorkers, ...options } = {}) => {
+          const blocked = serviceWorkers === 'block';
+          const context = await target.newContext({ ...options, serviceWorkers: blocked ? 'allow' : serviceWorkers });
           contexts.add(context);
+          if (blocked) {
+            // Playwright's default blocker reads navigator.serviceWorker in sandboxed PDF frames.
+            await context.addInitScript(() => {
+              if (globalThis.origin === 'null') return;
+              const workers = navigator.serviceWorker;
+              if (workers) workers.register = async () => undefined;
+            });
+          }
           return context;
         };
       }

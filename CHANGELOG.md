@@ -10,7 +10,7 @@ mengikuti [Semantic Versioning](https://semver.org/lang/id/).
 
 ## Daftar isi
 
-- [Unreleased](#unreleased)
+- [2.1.2 — 2026-12-05](#212--2026-12-05)
 - [2.1.1 — 2026-12-01](#211--2026-12-01)
 - [2.1.0](#210)
 - [2.0.0 — 2026-11-27](#200--2026-11-27)
@@ -21,26 +21,56 @@ mengikuti [Semantic Versioning](https://semver.org/lang/id/).
 - [1.4.0 — 2026-11-21](#140--2026-11-21)
 - [1.3.0 — 2026-11-18](#130--2026-11-18)
 
-## [Unreleased]
+## [2.1.2] — 2026-12-05
 
-### Documentation
+### Added
 
-- README ID/EN dan kedua bagian `docs/security.md` diselaraskan dengan perilaku
-  editor: penyimpanan draf lirik/subtitle mati secara default dan hanya berjalan
-  setelah pengguna memilih **Simpan draf di perangkat ini**; mematikan opsi
-  menghentikan simpan dan pulih otomatis; **Hapus semua draf** menghapus draf lama
-  dan baru, lalu mematikan opsi. Preset metadata yang disimpan dapat memuat nilai
-  metadata lokal seperti nama kreator dan hak cipta.
-- Bagian CSP `docs/security.md` kini menyebut enam halaman (termasuk
-  `about.html`), membedakan meta CSP dari konfigurasi hosting di `_headers` dan
-  `.htaccess`, serta hasil pengecekan respons produksi 2026-12-05: header HTTP CSP
-  di `meinsert.my.id` hanya `frame-ancestors 'none'`. Tidak ada klaim bahwa
-  kebijakan header repo sudah aktif di produksi tanpa pengecekan ulang.
-- Dokumentasi PDF dan WASM disesuaikan: pratinjau inline memakai `<iframe>`
-  sandbox dengan tautan **Buka di tab baru** bila tampilan kosong; verifikasi
-  SHA-256 ExifTool memerlukan Web Crypto dan tidak lagi memakai fallback
-  `WebAssembly.validate`. `docs/ARCHITECTURE.md` ikut diperbarui.
-- Perubahan ini hanya dokumentasi; perilaku aplikasi tidak diubah.
+- Panel **Penyimpanan & Offline** dapat ditutup dengan menekan gear yang sama
+  yang membukanya. Saat panel terbuka, halaman di luar card diberi blur tipis
+  (`backdrop-filter: blur(3px)`) dan gear berputar sekali; animasi mengikuti
+  `prefers-reduced-motion`.
+- Tombol gear Pengaturan kini juga muncul di `about.html`, sehingga navbar halaman
+  Tentang identik dengan halaman lain.
+- Tooltip chip format ditambahkan dalam dua bahasa: *"Format ini biasa digunakan
+  di …"* / *"Commonly used for …"*, mengikuti kategori gambar, PDF, audio, video,
+  atau dokumen.
+
+### Changed
+
+- Versi naik ke **2.1.2** pada `package.json`, lock file, badge README ID/EN,
+  tombol versi di `about.html`, dan ekspektasi E2E. Cache shell naik ke
+  `meinsert-v83`; manifest SRI diperbarui.
+- DropCard di `single.html` dan `batch.html` memakai satu desain chip yang sama
+  dengan chip kapabilitas format: dot warna grup pada Single, dot `feature` pada
+  Batch, serta tata letak `flex-wrap` yang rata tengah.
+- Penyimpanan draf lirik/subtitle bersifat opt-in: aktif setelah memilih
+  **Simpan draf di perangkat ini**. Mematikan opsi menghentikan simpan dan pulih
+  otomatis; **Hapus semua draf** menghapus draf lama dan baru lalu mematikan opsi.
+- `_headers` dan `.htaccess` menyetel header keamanan yang sama, termasuk CSP
+  lengkap dengan `frame-ancestors`, `Permissions-Policy`, HSTS, `nosniff`, dan
+  `Referrer-Policy`. Audit E2E memeriksa enam halaman HTML, termasuk `about.html`.
+- Pratinjau PDF memakai `<iframe>` sandbox dan menyediakan **Buka di tab baru**
+  bila tampilan inline kosong. Verifikasi SHA-256 ExifTool kini wajib memakai Web
+  Crypto; tanpa `crypto.subtle` unduhan engine gagal tanpa fallback
+  `WebAssembly.validate`.
+- Dokumentasi (`README` ID/EN, `docs/security.md`, `docs/ARCHITECTURE.md`,
+  `docs/deployment.md`, `PRIVACY`, dan halaman kebijakan hasil generate)
+  diselaraskan dengan perilaku di atas.
+
+### Fixed
+
+- Terjemahan ID untuk tautan dukungan diperbaiki dari `Lihat dukungan &amp;
+  keterbatasan` menjadi `Lihat dukungan & keterbatasan`.
+- Navbar `about.html` tidak lagi kehilangan tombol Pengaturan.
+- Skenario E2E Pengaturan dan offline disesuaikan dengan perilaku toggle gear,
+  sehingga klik berulang tidak lagi dianggap selalu membuka panel.
+
+### Verifikasi
+
+- 526 unit test, ESLint, `git diff --check`, `check:css`, `check:sri`,
+  `check:assets`, dan `check:policies`.
+- E2E: `offline-settings`, `offline-real`, `about`, `security`, `i18n`, dan
+  `smoke`, plus audit browser untuk tooltip, toggle, dan kesamaan desain chip.
 
 ## [2.1.1] — 2026-12-01
 

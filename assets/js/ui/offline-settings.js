@@ -16,7 +16,7 @@ import {
   optionalUrls,
   setProfile,
 } from '../core/offline-manifest.js';
-const PAGES = new Set(['home', 'single', 'batch']);
+const PAGES = new Set(['home', 'single', 'batch', 'about']);
 const MODE_KEYS = { frugal: 'Habit', selected: 'Selected', all: 'All' };
 const EXIT_MS = 160;
 const EXIT_SAFETY_MS = EXIT_MS + 100;
@@ -25,6 +25,7 @@ const TERMINAL_STATES = new Set(['cached', 'failed', 'cancelled']);
 const ENGINE_HEADER = 'x-meinsert-engine-version';
 let trigger = null;
 let dialog = null;
+let backdrop = null;
 let refs = null;
 let draft = null;
 let listening = false;
@@ -483,7 +484,9 @@ function buildDialog() {
     el('div', { className: 'offline-settings__body' }, note, modes, featureList, experimentRow, status, progress),
     el('footer', { className: 'offline-settings__actions' }, clearBtn, cancelBtn, retryBtn, downloadBtn, downloadAllBtn),
   ));
+  backdrop = el('div', { className: 'offline-settings__backdrop', hidden: true });
   dialog.addEventListener('close', () => {
+    backdrop.hidden = true;
     cancelClose();
     if (download.active && download.jobId) {
       postToSw({ type: 'CANCEL_OPTIONAL', jobId: download.jobId, version: ENGINE_VERSION });
@@ -495,7 +498,7 @@ function buildDialog() {
     trigger?.setAttribute('aria-expanded', 'false');
     lastFocused?.focus?.();
   });
-  document.body.append(dialog);
+  document.body.append(backdrop, dialog);
   refs = {
     closeBtn, note, modeInputs, featureInputs, featureStatuses, featureList, estimate, status, progress,
     progressText, fill, experimentRow, experimentSwitch, clearBtn, cancelBtn, retryBtn, downloadBtn, downloadAllBtn,
@@ -603,7 +606,12 @@ export function initOfflineSettings() {
     type: 'button',
     'aria-haspopup': 'dialog',
     'aria-expanded': 'false',
-    on: { click: () => openOfflineSettings() },
+    on: {
+      click: () => {
+        if (dialog?.open && !dialog.classList.contains('is-closing')) requestClose();
+        else openOfflineSettings();
+      },
+    },
   });
   bindTranslation(trigger, 'aria-label', () => t('ui.settings'));
   bindTranslation(trigger, 'title', () => t('ui.settings'));
@@ -626,6 +634,7 @@ export function openOfflineSettings() {
     return;
   }
   instance.show();
+  backdrop.hidden = false;
   trigger?.setAttribute('aria-expanded', 'true');
   const first = refs.modeInputs[saveDataEnabled() ? 'frugal' : draft.mode] || refs.closeBtn;
   first.focus();

@@ -5,10 +5,10 @@ import assert from 'node:assert/strict';
 import { getBrowser } from './harness.mjs';
 import { createStaticServer } from './server.mjs';
 import { join } from 'node:path';
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 const root = fileURLToPath(new URL('../..', import.meta.url));
-const pages = ['index.html', 'single.html', 'batch.html', 'privacy.html', 'Terms.html'];
+const pages = ['index.html', 'single.html', 'batch.html', 'about.html', 'privacy.html', 'Terms.html'];
 const contentTypes = new Map([
   ['.html', 'text/html; charset=utf-8'],
   ['.css', 'text/css; charset=utf-8'],
@@ -23,8 +23,26 @@ const contentTypes = new Map([
   ['.woff2', 'font/woff2'],
   ['.pdf', 'application/pdf'],
 ]);
+const headersConfig = readFileSync(join(root, '_headers'), 'utf8');
+const globalHeadersBlock = headersConfig.match(/^\/\*\n((?: {2}[^\n]+\n)+)/m)[1];
+const configuredHeaders = Object.fromEntries(
+  [...globalHeadersBlock.matchAll(/^ {2}([^:\n]+): (.+)$/gm)]
+    .filter(([, name]) => name !== 'Cache-Control')
+    .map(([, name, value]) => [name, value]),
+);
+const responseCsp = configuredHeaders['Content-Security-Policy'];
+const apacheConfig = readFileSync(join(root, '.htaccess'), 'utf8');
+for (const [name, value] of Object.entries(configuredHeaders)) {
+  assert.ok(apacheConfig.includes(`Header always set ${name} "${value}"`), `Apache policy differs for ${name}`);
+}
 function serve() {
-  return createStaticServer({ root, contentTypes, traversalStatus: 403 });
+  return createStaticServer({
+    root, contentTypes, traversalStatus: 403,
+    intercept: (_path, response) => {
+      for (const [name, value] of Object.entries(configuredHeaders)) response.setHeader(name, value);
+      return false;
+    },
+  });
 }
 function findChrome() {
   const candidates = [
@@ -117,17 +135,45 @@ try {
   page.on('pageerror', (error) => errors.push(error.message));
   page.on('dialog', (dialog) => { dialog.accept().catch(() => {}); });
   for (const pageName of pages) {
-    await page.goto(`${base}/${pageName}`, { waitUntil: 'domcontentloaded', timeout: 60000 });
+    const response = await page.goto(`${base}/${pageName}`, { waitUntil: 'domcontentloaded', timeout: 60000 });
+    assert.equal(response.headers()['content-security-policy'], responseCsp);
     const policy = await page.evaluate(() =>
       document.querySelector('meta[http-equiv="Content-Security-Policy"]')?.content || '');
     checkPolicy(policy, pageName);
+    assert.equal(responseCsp, `${policy.replace(/;$/, '')}; frame-ancestors 'none'`, pageName);
   }
-  console.log('PASS: all five HTML pages carry the hardened meta CSP');
+  assert.equal(directive(responseCsp, 'frame-ancestors'), "'none'");
+  assert.match(configuredHeaders['Permissions-Policy'], /camera=\(\), geolocation=\(\), microphone=\(\)/);
+  console.log('PASS: six HTML pages and both host configurations agree on CSP');
+  await page.addInitScript(() => {
+    const createObjectURL = URL.createObjectURL.bind(URL);
+    window.previewBlobTypes = Object.create(null);
+    URL.createObjectURL = (blob) => {
+      const url = createObjectURL(blob);
+      window.previewBlobTypes[url] = blob.type;
+      return url;
+    };
+  });
+  const pdfSample = {
+    name: 'document.pdf',
+    mimeType: 'application/octet-stream',
+    buffer: readFileSync(join(root, 'tests/fixtures/document.pdf')),
+  };
+  async function checkPdfPreview(frame, label) {
+    await frame.waitFor({ state: 'attached' });
+    assert.equal(await frame.getAttribute('sandbox'), '', label);
+    const url = await frame.getAttribute('src');
+    assert.match(url, /^blob:/, label);
+    assert.equal(await page.evaluate((src) => window.previewBlobTypes[src], url), 'application/pdf', label);
+    const link = page.locator(`a[href="${url}"][target="_blank"]`).first();
+    assert.equal(await link.getAttribute('rel'), 'noopener noreferrer', label);
+  }
   const requests = [];
   page.on('request', (request) => requests.push(request));
   await page.goto(`${base}/single.html`, { waitUntil: 'domcontentloaded', timeout: 60000 });
-  await page.locator('#fileInput').setInputFiles(join(root, 'tests/fixtures/document.pdf'));
+  await page.locator('#fileInput').setInputFiles(pdfSample);
   await page.locator('#field-title').waitFor({ timeout: 60000 });
+  await checkPdfPreview(page.locator('.preview-frame--pdf iframe'), 'single PDF');
   await page.locator('#field-title').fill('Security audit title');
   await page.locator('#saveBtn').click();
   await page.locator('.review-btn-confirm').click();
@@ -138,8 +184,8 @@ try {
   requests.length = 0;
   await page.goto(`${base}/batch.html`, { waitUntil: 'networkidle', timeout: 60000 });
   await page.locator('#batchFileInput').setInputFiles([
-    join(root, 'tests/fixtures/pattern.png'),
-    join(root, 'tests/fixtures/document.pdf'),
+    { name: 'pattern.png', mimeType: 'image/png', buffer: readFileSync(join(root, 'tests/fixtures/pattern.png')) },
+    pdfSample,
   ]);
   await page.waitForFunction(() => document.querySelectorAll('.batch-group').length === 2
     && [...document.querySelectorAll('.batch-add-tile')].every((tile) => !tile.disabled), null, { timeout: 60000 });
@@ -152,6 +198,9 @@ try {
   assertNoExternal(requests, baseOrigin, 'batch save');
   assertNoUpload(requests, baseOrigin, 'batch save');
   console.log('PASS: batch open -> edit -> save produced no external requests or uploads');
+  await page.locator('.batch-file-main').filter({ hasText: 'document.pdf' }).click();
+  await checkPdfPreview(page.locator('.batch-preview-stage--pdf iframe'), 'batch PDF');
+  console.log('PASS: single and batch PDF previews use sandboxed frames and correctly typed URLs');
   assert.deepEqual(errors, [], 'no page errors');
   console.log('PASS: no external requests, no uploads and no page errors during editing');
   await context.close();

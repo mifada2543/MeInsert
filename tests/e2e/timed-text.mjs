@@ -2,6 +2,7 @@
 /* Copyright (C) 2026 mifada2543 — MeInsert Source-Available License v1.0 (see LICENSE) — Source: https://github.com/mifada2543/meinsert */
 /* reference build: MeInsert TWVJbnNlcnQ6bWlmYWRhMjU0MzoyMDI2 */
 // Editor lirik/subtitle: add, mark, seek, preview, export and mobile layout; No upload.
+import assert from 'node:assert/strict';
 import { getBrowser } from './harness.mjs';
 import { createStaticServer } from './server.mjs';
 import { copyFileSync, existsSync, mkdtempSync, rmSync } from 'node:fs';
@@ -30,6 +31,8 @@ const context = await browser.newContext({ locale: 'id-ID', acceptDownloads: tru
 const page = await context.newPage();
 const errors = [];
 page.on('pageerror', (error) => errors.push(error.message));
+const draftKeys = () => page.evaluate(() =>
+  Object.keys(localStorage).filter((key) => key.startsWith('meinsert-timed-text-draft-v1-')));
 const tempDir = mkdtempSync(join(tmpdir(), 'meinsert-timed-text-'));
 const audio = join(tempDir, 'tone.mp3');
 const video = join(tempDir, 'clip.mp4');
@@ -83,14 +86,33 @@ try {
   const stamp = await page.locator('#timedTextRowsLyrics .timed-text__time').first().inputValue();
   if (!/^\d{2}:\d{2}\.\d{2}$/.test(stamp)) throw new Error(`Stempel LRC tidak valid: ${stamp}`);
   console.log(`PASS: tombol mark di baris menulis stempel ${stamp}`);
+  const keepDrafts = page.locator('#timedTextKeepDrafts');
+  assert.equal(await keepDrafts.isChecked(), false);
+  await page.locator('.timed-text__close').click();
+  await page.locator('#timedTextDialog[open]').waitFor({ state: 'hidden' });
+  assert.deepEqual(await draftKeys(), [], 'closing the editor must not persist a draft by default');
+  await open(audio);
+  await keepDrafts.check();
+  await page.locator('#timedTextAddLine').click();
+  await page.locator('#timedTextRowsLyrics .timed-text__row .timed-text__text').first().fill('Lirik uji coba');
   await page.locator('.timed-text__draft').waitFor({ state: 'visible', timeout: 5000 });
-  console.log('PASS: draf tersimpan otomatis');
+  console.log('PASS: draf hanya tersimpan otomatis setelah pengguna mengaktifkan opsi');
   await page.locator('.timed-text__close').click();
   await page.locator('#timedTextDialog[open]').waitFor({ state: 'hidden' });
   await open(audio);
   const restored = await page.locator('#timedTextRowsLyrics .timed-text__row .timed-text__text').first().inputValue();
   if (restored !== 'Lirik uji coba') throw new Error(`Draf tidak dipulihkan: ${restored}`);
-  console.log('PASS: draf dipulihkan setelah dialog ditutup');
+  console.log('PASS: draf dipulihkan setelah halaman dibuka ulang');
+  await page.evaluate(() => {
+    localStorage.setItem('meinsert-timed-text-draft-v1-legacy', JSON.stringify({ data: {} }));
+    localStorage.setItem('meinsert-test-unrelated', 'keep');
+  });
+  page.once('dialog', (dialog) => dialog.accept());
+  await page.locator('#timedTextDeleteDrafts').click();
+  assert.equal(await keepDrafts.isChecked(), false);
+  assert.deepEqual(await draftKeys(), [], 'delete all clears current and legacy drafts');
+  assert.equal(await page.evaluate(() => localStorage.getItem('meinsert-test-unrelated')), 'keep');
+  assert.equal(await page.locator('#timedTextRowsLyrics .timed-text__text').first().inputValue(), restored);
 
   const audioGear = await page.locator('#timedTextStyleLyrics').isVisible();
   if (audioGear) throw new Error('Tombol preferensi masih muncul pada format audio/LRC.');

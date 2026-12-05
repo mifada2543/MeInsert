@@ -14,7 +14,7 @@ build step at deploy time. Header rules, however, differ per host.
 | Apache / XAMPP / cPanel | `.htaccess` | The only file Apache reads. `_headers` is ignored. |
 | Netlify | `_headers` | `.htaccess` is ignored. |
 | Cloudflare Pages | `_headers` | `.htaccess` is ignored. |
-| GitHub Pages | **Neither** | Ignores `_headers` and does not run `.htaccess`. CSP is delivered by meta tag. |
+| GitHub Pages | **Neither** | Ignores `_headers` and does not run `.htaccess`. Meta CSP applies. A response-header rule at the edge supplies HTTP CSP. |
 
 ---
 
@@ -22,26 +22,23 @@ build step at deploy time. Header rules, however, differ per host.
 
 ### Which file applies where
 
-- **`.htaccess` applies only to Apache/XAMPP, not GitHub Pages.** It sets MIME
-  types for `.wasm`, `.mjs`, fonts, and cache rules.
-- **`_headers` applies only to Netlify/Cloudflare Pages**, with `nosniff`,
-  `no-referrer`, `X-Frame-Options: DENY`, MIME types, and conservative caching.
-- **GitHub Pages ignores `_headers`**, so the CSP is delivered as a
-  `<meta http-equiv="Content-Security-Policy">` tag on all five HTML pages.
-  Meta CSP works on every host, including GitHub Pages.
-- **`CNAME` contains `meinsert.my.id`** and is used only by GitHub Pages for the
-  custom domain. Do not change it when deploying elsewhere.
+Apache uses `.htaccess`. Netlify and Cloudflare Pages use `_headers`.
+Both configurations ship the same security headers, including
+`Content-Security-Policy`, `Permissions-Policy`, `X-Frame-Options`,
+`Referrer-Policy`, `X-Content-Type-Options`, and HSTS. Apache emits HSTS over
+HTTPS. The six HTML pages also carry a meta CSP for static hosting.
 
-> [!NOTE]
-> **No DNS or host migration is part of this work.** However, GitHub Pages
-> ignores `_headers`, so production (GitHub Pages behind Cloudflare) does not
-> receive `X-Frame-Options`, `Referrer-Policy`, `X-Content-Type-Options`, or
-> `Strict-Transport-Security`. Set these as **Cloudflare Transform Rules** on
-> `meinsert.my.id/*` (response headers), or move to a host that reads `_headers`.
-> A client-side frame-busting fallback was added to `assets/js/theme-init.js`,
-> but it is not a replacement for real headers. Purge the Cloudflare cache after
-> deploying so `/.well-known/security.txt` — now included via `_config.yml` —
-> becomes reachable.
+For the GitHub Pages deployment behind Cloudflare, use an HTTP **Response
+Header Transform Rule** matching `http.host eq "meinsert.my.id"`. Set the
+response `Content-Security-Policy` and `Permissions-Policy` to the values in
+the `/*` block of `_headers`. Edit any existing rule that sets CSP for this
+host to use the full policy, including `frame-ancestors 'none'`. Check the
+other security headers in that block and set any missing values at the edge.
+Keep `CNAME` pointed at the current custom domain.
+
+After deploying, check the headers for the homepage, editor, and worker
+scripts, for example with `curl -sSI https://meinsert.my.id/single.html` and
+`curl -sSI https://meinsert.my.id/sw.js`.
 
 ### Service worker caching on Cloudflare
 
@@ -93,8 +90,8 @@ Behavior to know about:
   keeps passing. Adding those formats changes the offline byte total too:
   register the new adapter URLs in `OFFLINE_FEATURES` and `KNOWN_OPTIONAL_URLS`,
   refresh their `bytes` values, then bump the shell cache together with
-  `CURRENT_VERSION` (this release: `meinsert-v70`). The optional engine cache
-  stays on `meinsert-engine-v2`.
+  `CURRENT_VERSION` (this release: `meinsert-v83`). The optional engine cache
+  stays on `meinsert-engine-v8`.
 - `KNOWN_OPTIONAL_URLS` in `sw.js` must equal the union of
   `OFFLINE_FEATURES[*].urls` exactly; the `offline-manifest` test enforces it.
 - Before fetching, the worker reuses an engine entry carrying
@@ -122,28 +119,23 @@ lihat tabel di atas.
 
 ### Mana yang berlaku di host Anda
 
-- **`.htaccess` hanya berlaku untuk Apache/XAMPP, BUKAN GitHub Pages.** Isinya
-  mengatur MIME type `.wasm`, `.mjs`, font, dan cache.
-- **`_headers` hanya berlaku untuk Netlify/Cloudflare Pages.** Ini berisi
-  `nosniff`, `no-referrer`, `X-Frame-Options: DENY`, MIME type, dan aturan cache
-  konservatif.
-- **GitHub Pages mengabaikan `_headers`.** Karena itu, Content-Security-Policy
-  dikirim sebagai tag `<meta http-equiv="Content-Security-Policy">` di kelima
-  halaman HTML. Meta CSP bekerja di semua host, termasuk GitHub Pages.
-- **`CNAME` berisi `meinsert.my.id`** dan hanya dipakai GitHub Pages untuk custom
-  domain. Jangan mengubahnya saat deploy ke host lain.
+Apache memakai `.htaccess`. Netlify dan Cloudflare Pages memakai `_headers`.
+Keduanya menyetel header keamanan yang sama, termasuk
+`Content-Security-Policy`, `Permissions-Policy`, `X-Frame-Options`,
+`Referrer-Policy`, `X-Content-Type-Options`, dan HSTS. Apache mengirim HSTS
+melalui HTTPS. Enam halaman HTML juga memuat meta CSP untuk hosting statis.
 
-> [!NOTE]
-> **Tidak ada perubahan DNS atau pemindahan host dalam pekerjaan ini.** Namun
-> GitHub Pages mengabaikan `_headers`, sehingga produksi (GitHub Pages di balik
-> Cloudflare) tidak menerima `X-Frame-Options`, `Referrer-Policy`,
-> `X-Content-Type-Options`, atau `Strict-Transport-Security`. Pasang header
-> tersebut sebagai **Cloudflare Transform Rules** pada `meinsert.my.id/*`, atau
-> pindah ke host yang membaca `_headers`. Fallback frame-busting sisi klien
-> ditambahkan di `assets/js/theme-init.js`, tetapi itu bukan pengganti header
-> asli. Lakukan purge cache Cloudflare setelah deploy agar
-> `/.well-known/security.txt` — kini disertakan lewat `_config.yml` — bisa
-> diakses.
+Untuk GitHub Pages di balik Cloudflare, pakai **Response Header Transform
+Rule** dengan kondisi `http.host eq "meinsert.my.id"`. Isi header respons
+`Content-Security-Policy` dan `Permissions-Policy` sesuai blok `/*` pada
+`_headers`. Jika sudah ada rule yang menyetel CSP pada host ini, ubah nilainya
+ke kebijakan lengkap termasuk `frame-ancestors 'none'`. Periksa header keamanan
+lain pada blok yang sama dan pasang yang belum ada di Cloudflare.
+Pertahankan domain kustom yang tercantum di `CNAME`.
+
+Setelah deploy, periksa header beranda, editor, dan skrip worker, misalnya
+dengan `curl -sSI https://meinsert.my.id/single.html` dan
+`curl -sSI https://meinsert.my.id/sw.js`.
 
 ### Cache service worker di Cloudflare
 
@@ -195,8 +187,8 @@ Perilaku yang perlu diketahui:
   offline tetap lolos. Menambahkan format-format tersebut juga mengubah total byte
   offline: daftarkan URL adapter baru di `OFFLINE_FEATURES` dan
   `KNOWN_OPTIONAL_URLS`, perbarui nilai `bytes`-nya, lalu naikkan cache shell
-  bersama `CURRENT_VERSION` (rilis ini: `meinsert-v70`). Cache engine opsional
-  tetap di `meinsert-engine-v2`.
+  bersama `CURRENT_VERSION` (rilis ini: `meinsert-v83`). Cache engine opsional
+  tetap di `meinsert-engine-v8`.
 - `KNOWN_OPTIONAL_URLS` di `sw.js` harus sama persis dengan gabungan
   `OFFLINE_FEATURES[*].urls`; tes `offline-manifest` memeriksanya.
 - Sebelum mengunduh, worker memakai ulang entri engine yang memiliki header

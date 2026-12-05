@@ -143,9 +143,9 @@ test('decodeEngineResponse passes a cached raw WASM through and removes a mislea
   assert.ok(Buffer.from(await decoded.arrayBuffer()).equals(wasm));
   assert.equal(decoded.headers.get('content-encoding'), null);
 });
-test('decodeEngineResponse rejects non-WASM bytes after decompression', async () => {
+test('decodeEngineResponse rejects Brotli of the wrong compressed size', async () => {
   const response = new Response(brotliCompressSync(Uint8Array.from([1, 2, 3, 4])));
-  await assert.rejects(() => decodeEngineResponse(response), /WASM|verify/i);
+  await assert.rejects(() => decodeEngineResponse(response), /compressed Brotli engine size mismatch/i);
 });
 test('readEngineResponse uses the JS Brotli decoder when DecompressionStream is absent', async () => {
   const native = globalThis.DecompressionStream;
@@ -180,14 +180,19 @@ test('readEngineResponse uses native Brotli decompression when available', async
 });
 test('readEngineResponse rejects corrupted Brotli bytes', async () => {
   const corrupted = Uint8Array.from(fixtureBrotli.subarray(0, 64));
-  await assert.rejects(() => readEngineResponse(new Response(corrupted)), /verify|WASM|integrity/i);
+  await assert.rejects(() => readEngineResponse(new Response(corrupted)), /compressed Brotli engine size mismatch/i);
 });
-test('integrity verification is skipped safely without Web Crypto', async () => {
+test('rejects same-length corrupted Brotli before decoding', async () => {
+  const corrupted = Uint8Array.from(fixtureBrotli);
+  corrupted[corrupted.length - 1] ^= 1;
+  await assert.rejects(() => readEngineResponse(new Response(corrupted)), /WASM integrity mismatch/i);
+});
+test('integrity verification fails closed without Web Crypto', async () => {
   const cryptoGlobal = globalThis.crypto;
   try {
     Object.defineProperty(globalThis, 'crypto', { value: undefined, configurable: true });
-    const decoded = await decodeEngineBytes(sampleWasm());
-    assert.ok(Buffer.from(decoded).equals(sampleWasm()));
+    await assert.rejects(() => decodeEngineBytes(sampleWasm()), /requires Web Crypto/);
+    await assert.rejects(() => readEngineResponse(new Response(fixtureBrotli)), /requires Web Crypto/);
   } finally {
     Object.defineProperty(globalThis, 'crypto', { value: cryptoGlobal, configurable: true });
   }

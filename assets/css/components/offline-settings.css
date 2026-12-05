@@ -10,6 +10,22 @@
   width: 20px;
   height: 20px;
 }
+.offline-settings__trigger[aria-expanded="true"] .offline-settings__icon svg {
+  animation: offline-settings-gear-spin 480ms cubic-bezier(.2, .7, .2, 1) both;
+}
+@keyframes offline-settings-gear-spin {
+  from { transform: rotate(0); }
+  to { transform: rotate(360deg); }
+}
+.offline-settings__backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 78;
+  background: rgba(11, 11, 16, 0.28);
+  backdrop-filter: blur(3px);
+  -webkit-backdrop-filter: blur(3px);
+  pointer-events: none;
+}
 .offline-settings {
   position: fixed;
   inset: 0;
@@ -306,6 +322,9 @@
     transition: none;
   }
   .offline-settings__progress.is-indeterminate .offline-settings__fill {
+    animation: none;
+  }
+  .offline-settings__trigger[aria-expanded="true"] .offline-settings__icon svg {
     animation: none;
   }
 }

@@ -316,7 +316,7 @@ export function renderFileCard(container, {
       frame.append(audio);
     }
   } else if (kind === 'pdf' && previewUrl) {
-    frame.append(el('iframe', { src: previewUrl, title: translated(() => (t('ui.preview', { v0: file.name }))) }));
+    frame.append(el('iframe', { sandbox: '', src: previewUrl, title: translated(() => (t('ui.preview', { v0: file.name }))) }));
   } else if (kind === 'office') {
     frame.append(buildOfficePreview({ file, detection, readResult }));
   } else if (needsPreviewPlaceholder(detection)) {
@@ -372,6 +372,15 @@ export function renderFileCard(container, {
       icon('alert'),
       el('span', { textContent: translated(() => (warnings.map(translateSource).join(' '))) }),
     ));
+  }
+  if (kind === 'pdf' && previewUrl && status !== 'loading') {
+    infoBlock.append(el('a', {
+      className: 'button ghost small',
+      href: previewUrl,
+      target: '_blank',
+      rel: 'noopener noreferrer',
+      textContent: translated(() => t('ui.openInANewTab')),
+    }));
   }
   const frameWrap = el('div', { className: 'preview-frame-wrap' }, frame);
   container.append(frameWrap, infoBlock);

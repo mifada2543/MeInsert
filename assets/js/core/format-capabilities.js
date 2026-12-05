@@ -49,6 +49,13 @@ export const STATUS_KEYS = {
   bestEffort: 'ui.statusBestEffort',
   unsupported: 'ui.statusUnsupported',
 };
+export const CHIP_GROUP_KEYS = Object.freeze({
+  image: 'ui.formatGroupImage',
+  pdf: 'ui.formatGroupPdf',
+  audio: 'ui.formatGroupAudio',
+  video: 'ui.formatGroupVideo',
+  office: 'ui.formatGroupOffice',
+});
 export const OFFICE_NOTE_KEY = 'ui.officeFormatsNote';
 export const SHARED_SHELL_URLS = Object.freeze([
   './assets/js/workers/rpc.js',

@@ -18,7 +18,6 @@ export class BatchPreview {
     if (type.startsWith('image/')) return 'image';
     if (type.startsWith('video/')) return 'video';
     if (type.startsWith('audio/')) return 'audio';
-    if (type === 'application/pdf') return 'pdf';
     return 'file';
   }
   previewSignatureFor(item) {
@@ -66,10 +65,8 @@ export class BatchPreview {
     return this.previewNode;
   }
   createPreviewUrl(item, kind) {
-    if (kind === 'office') return null;
-    if (kind === 'pdf' && item.file.type !== 'application/pdf') {
-      return URL.createObjectURL(new Blob([item.file], { type: 'application/pdf' }));
-    }
+    if (kind === 'office' || kind === 'file') return null;
+    if (kind === 'pdf') return URL.createObjectURL(item.file.slice(0, item.file.size, 'application/pdf'));
     return URL.createObjectURL(item.file);
   }
   createCoverUrl(item) {
@@ -174,7 +171,7 @@ export class BatchPreview {
       );
       stage.append(cover, copy);
     } else if (kind === 'pdf') {
-      stage.append(el('iframe', { src: this.previewUrl, title: translated(() => (t('ui.pdfPreviewOf', { v0: item.file.name }))) }));
+      stage.append(el('iframe', { sandbox: '', src: this.previewUrl, title: translated(() => (t('ui.pdfPreviewOf', { v0: item.file.name }))) }));
     } else if (kind === 'office') {
       stage.append(buildOfficePreview({ file: item.file, detection: item.detection, readResult: item.readResult }));
     } else {
@@ -187,7 +184,7 @@ export class BatchPreview {
       ),
       el('span', { className: 'batch-preview-detail', textContent: translated(() => (this.previewDetail(item, kind))) }),
       this.previewUrl
-        ? el('a', { className: 'batch-preview-open', href: this.previewUrl, target: '_blank', rel: 'noopener', textContent: translated(() => (t('ui.openInANewTab'))) })
+        ? el('a', { className: 'batch-preview-open', href: this.previewUrl, target: '_blank', rel: 'noopener noreferrer', textContent: translated(() => (t('ui.openInANewTab'))) })
         : null,
     );
     wrap.append(stage, meta);
@@ -224,7 +221,9 @@ export class BatchPreview {
       el('div', {},
         el('h3', { textContent: translated(() => (t('ui.previewUnavailable'))) }),
         el('p', { textContent: translated(() => (message)) }),
-        el('a', { href: this.previewUrl, target: '_blank', rel: 'noopener', textContent: translated(() => (t('ui.openFileInANewTab'))) }),
+        this.previewUrl
+          ? el('a', { href: this.previewUrl, target: '_blank', rel: 'noopener noreferrer', textContent: translated(() => (t('ui.openFileInANewTab'))) })
+          : null,
       ),
     );
   }

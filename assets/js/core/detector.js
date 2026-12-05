@@ -486,7 +486,7 @@ export async function detectFile(file) {
     }
     return { ...byMagic, ext: actualExt };
   }
-  if (byExt && !['epub', 'svg', 'avif'].includes(byExt.subtype) && !(candidateZip && !zipInfo)) {
+  if (byExt && !['epub', 'svg', 'avif', 'pdf'].includes(byExt.subtype) && !(candidateZip && !zipInfo)) {
     return { ...byExt, ext, warning: 'Jenis file dikenali dari ekstensi; isi file tidak dikenali.' };
   }
   return null;

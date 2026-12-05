@@ -14,7 +14,7 @@ No backend. No uploads. No account.
 [Live demo](https://meinsert.my.id/) · [Single-file editor](https://meinsert.my.id/single.html) · [Batch mode](https://meinsert.my.id/batch.html) · [Documentation](#further-documentation)
 
 [![CI](https://github.com/mifada2543/meinsert/actions/workflows/ci.yml/badge.svg)](https://github.com/mifada2543/meinsert/actions/workflows/ci.yml)
-[![Version](https://img.shields.io/badge/version-v2.1.1-blue?style=flat-square)](./package.json)
+[![Version](https://img.shields.io/badge/version-v2.1.2-blue?style=flat-square)](./package.json)
 [![License](https://img.shields.io/badge/License-Source_Available-orange?style=flat-square)](./LICENSE)
 [![Client-side](https://img.shields.io/badge/100%25-client--side-lightgrey?style=flat-square)](#how-to-verify-the-local-only-claim)
 [![PWA](https://img.shields.io/badge/PWA-offline--ready-7B3FF2?style=flat-square)](https://meinsert.my.id/)
@@ -203,6 +203,8 @@ Select **Save**, review the changes, and confirm. The output is read again and v
 
 - **Light/dark theme** — follows the system or a manual preference, with no flash on load.
 - **PDF preview** — the inline view uses a sandboxed `<iframe>`. If the inline viewer is empty, an **Open in a new tab** link is available to view the file outside the page.
+- **Format chips & drop cards** — hover a format chip to see its usage category; the summaries on the Single and Batch drop cards share the same chip design.
+- **Settings panel** — click the gear to open it and click again to close; the page behind the card blurs slightly and the gear spins while it is active.
 - **Continuous media preview** — changing a thumbnail or discarding changes does not stop audio/video preview.
 - **Animated preview** — smooth open/close that keeps media playing and respects the system's reduced-motion setting.
 - **Comfortable on small screens** — theme, language, and settings move into the ☰ menu (which turns into ✕ when open); primary actions stay visible, secondary controls live in the **Options** panel.

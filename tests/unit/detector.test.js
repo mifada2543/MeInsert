@@ -63,6 +63,9 @@ test('warns when a .png file actually contains PDF data', async () => {
   assert.equal(detection.ext, 'pdf');
   assert.match(detection.warning, /terdeteksi PDF/);
 });
+test('rejects an unrecognized file with a PDF extension', async () => {
+  assert.equal(await detectFile(file('document.pdf', [1, 2, 3, 4, 5])), null);
+});
 test('does not warn when extension and magic bytes agree', async () => {
   const detection = await detectFile(file('photo.png', PNG));
   assert.equal(detection.subtype, 'png');

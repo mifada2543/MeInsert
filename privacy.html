@@ -80,7 +80,9 @@
 </section>
 <section class="policy-section" aria-labelledby="privacy-id-4"><h2 id="privacy-id-4">4. Penyimpanan browser dan salinan lokal</h2>
 <ul>
-<li><code>localStorage</code> menyimpan preferensi, termasuk tema dan bahasa (<code>meinsert-theme</code>, <code>meinsert-language</code>); bukan isi berkas metadata.</li>
+<li><code>localStorage</code> menyimpan preferensi, termasuk tema, bahasa, dan gaya subtitle.</li>
+<li>Setelah Anda mengaktifkan <strong>Simpan draf di perangkat ini</strong> di editor lirik atau subtitle, perubahan berikutnya otomatis menyimpan teks, stempel waktu, dan gaya yang terkait dengan lagu atau video ke <code>localStorage</code>. Opsi ini awalnya mati. Draf tersimpan dapat bertahan setelah browser ditutup. Mematikan opsi menghentikan penyimpanan dan pemulihan otomatis. <strong>Hapus semua draf</strong> menghapus draf lirik dan subtitle, termasuk draf dari versi lama, dan mematikan opsi. Teks yang sedang diedit tetap ada di dialog.</li>
+<li>Preset metadata yang Anda simpan atau impor dapat memuat nilai metadata seperti nama kreator dan hak cipta. Preset tersimpan di <code>localStorage</code> sampai dihapus lewat menu preset atau data situs dibersihkan. Jika browser menolak penyimpanan, preset hanya tersedia di memori halaman.</li>
 <li><code>localStorage</code> juga menyimpan satu cap waktu (timestamp) pada kunci <code>meinsert.policyAck</code> untuk mengingat bahwa pemberitahuan kebijakan telah diakui, berlaku selama 30 hari. Ini <strong>hanyalah cap waktu pengakuan lokal</strong> — bukan analitik, bukan pelacakan, tidak diunggah, dan akan terhapus jika Anda membersihkan data penyimpanan browser.</li>
 <li>Service worker/Cache Storage menyimpan <strong>aset aplikasi</strong>, font, pustaka, dan WASM untuk penggunaan offline; bukan arsip unggahan atau koleksi berkas Anda.</li>
 <li>Berkas, pratinjau/object URL, perubahan, dan output dapat berada di memori selama sesi. Aplikasi berupaya melepaskan resource, tetapi tidak menjamin penghapusan forensik dari RAM, swap, cache sistem, atau pemulihan sesi browser.</li>
@@ -134,7 +136,9 @@
 </section>
 <section class="policy-section" aria-labelledby="privacy-en-4"><h2 id="privacy-en-4">4. Browser storage and local copies</h2>
 <ul>
-<li><code>localStorage</code> stores preferences including theme and language (<code>meinsert-theme</code>, <code>meinsert-language</code>), not metadata-file contents.</li>
+<li><code>localStorage</code> stores preferences including theme, language, and subtitle style.</li>
+<li>After you turn on <strong>Save drafts on this device</strong> in the lyrics or subtitles editor, further changes automatically save text, timestamps, and associated styles for the song or video to <code>localStorage</code>. The option starts off. Saved drafts can survive closing the browser. Turning the option off stops automatic saving and restoration. <strong>Delete all drafts</strong> removes all lyrics and subtitle drafts, including drafts from older versions, and turns the option off. Text in the open editor stays in the dialog.</li>
+<li>Metadata presets you save or import can contain metadata values such as creator names and copyright. Presets remain in <code>localStorage</code> until deleted in the presets menu or by clearing site data. If the browser denies storage, presets are only available in page memory.</li>
 <li><code>localStorage</code> also stores a single timestamp under the <code>meinsert.policyAck</code> key to remember that the policy notice was acknowledged, valid for 30 days. It is <strong>only a local acknowledgment timestamp</strong> — not analytics, not tracking, not uploaded, and it is removed when you clear browser storage.</li>
 <li>Service workers/Cache Storage retain <strong>application assets</strong>, fonts, libraries, and WASM for offline use, not an upload archive or your file collection.</li>
 <li>Files, previews/object URLs, edits, and outputs may remain in memory during the session. Resource cleanup is attempted but does not guarantee forensic erasure from RAM, swap, system caches, or browser session recovery.</li>

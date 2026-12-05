@@ -84,8 +84,18 @@ website dapat di-crawl atau diindeks.
 
 ## 4. Penyimpanan browser dan salinan lokal
 
-- `localStorage` menyimpan preferensi, termasuk tema dan bahasa
-  (`meinsert-theme`, `meinsert-language`); bukan isi berkas metadata.
+- `localStorage` menyimpan preferensi, termasuk tema, bahasa, dan gaya subtitle.
+- Setelah Anda mengaktifkan **Simpan draf di perangkat ini** di editor lirik
+  atau subtitle, perubahan berikutnya otomatis menyimpan teks, stempel waktu,
+  dan gaya yang terkait dengan lagu atau video ke `localStorage`. Opsi ini
+  awalnya mati. Draf tersimpan dapat bertahan setelah browser ditutup.
+  Mematikan opsi menghentikan penyimpanan dan pemulihan otomatis.
+  **Hapus semua draf** menghapus draf lirik dan subtitle, termasuk draf dari
+  versi lama, dan mematikan opsi. Teks yang sedang diedit tetap ada di dialog.
+- Preset metadata yang Anda simpan atau impor dapat memuat nilai metadata
+  seperti nama kreator dan hak cipta. Preset tersimpan di `localStorage`
+  sampai dihapus lewat menu preset atau data situs dibersihkan. Jika browser
+  menolak penyimpanan, preset hanya tersedia di memori halaman.
 - `localStorage` juga menyimpan satu cap waktu (timestamp) pada kunci
   `meinsert.policyAck` untuk mengingat bahwa pemberitahuan kebijakan telah
   diakui, berlaku selama 30 hari. Ini **hanyalah cap waktu pengakuan lokal** —

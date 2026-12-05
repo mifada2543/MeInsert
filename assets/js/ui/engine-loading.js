@@ -51,11 +51,11 @@ export function engineRequestUrl(url) {
     : text;
 }
 async function verifySha256(bytes, expected) {
-  if (typeof globalThis.crypto?.subtle?.digest !== 'function') return false;
-  const digest = await globalThis.crypto.subtle.digest('SHA-256', bytes);
+  const subtle = globalThis.crypto?.subtle;
+  if (typeof subtle?.digest !== 'function') throw new Error('WASM integrity verification requires Web Crypto in a secure context.');
+  const digest = await subtle.digest('SHA-256', bytes);
   const hex = [...new Uint8Array(digest)].map((value) => value.toString(16).padStart(2, '0')).join('');
   if (hex !== expected) throw new Error(`WASM integrity mismatch: ${hex}`);
-  return true;
 }
 export function verifyEngineIntegrity(bytes) {
   return verifySha256(bytes, exiftoolBuild.sha256);
@@ -63,19 +63,18 @@ export function verifyEngineIntegrity(bytes) {
 export async function decodeEngineBytes(bytes) {
   if (!isWasmBinary(bytes)) throw new Error('Engine payload is not WASM.');
   if (bytes.byteLength !== exiftoolBuild.rawBytes) throw new Error('WASM size mismatch.');
-  if (!await verifyEngineIntegrity(bytes) && !WebAssembly.validate(bytes)) throw new Error('Invalid WASM binary.');
+  await verifyEngineIntegrity(bytes);
   return bytes;
 }
 async function decompressBrotli(bytes) {
+  if (bytes.byteLength !== exiftoolBuild.brotliBytes) throw new Error('Compressed Brotli engine size mismatch.');
+  await verifySha256(bytes, exiftoolBuild.brotliSha256);
   const Native = globalThis.DecompressionStream;
   if (typeof Native === 'function') {
     try {
       const stream = new Native('brotli');
       return new Uint8Array(await new Response(new Response(bytes).body.pipeThrough(stream)).arrayBuffer());
     } catch {  }
-  }
-  if (bytes.byteLength !== exiftoolBuild.brotliBytes || !await verifySha256(bytes, exiftoolBuild.brotliSha256)) {
-    throw new Error('Unable to verify the compressed Brotli engine.');
   }
   const { decompress } = await import('../../vendor/brotli-decode.mjs');
   return decompress(bytes, exiftoolBuild.rawBytes);

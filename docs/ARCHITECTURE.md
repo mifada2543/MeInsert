@@ -149,7 +149,7 @@ no gzip fallback. The request, decompression and metadata work stay local.
 
 The explicit image offline pack caches the same raw `.br` payload for
 portability, and a worker reuses a cached pack before fetching. The PWA engine
-cache (`meinsert-engine-v5`) also reuses the on-demand Brotli response. Because
+cache (`meinsert-engine-v8`) also reuses the on-demand Brotli response. Because
 no host sets `Content-Encoding`, Cache Storage holds exactly the same
 3,638,320 compressed bytes everywhere: that is the per-transfer and per-cache
 cost of the engine. The whole image offline pack is 4.822.717 bytes, and every
@@ -206,8 +206,10 @@ Newer shell and utility modules:
 - `mobile-menu.js` — responsive ☰ menu that morphs into an ✕.
 - `action-bar.js` and `batch-action-bar.js` — compact pinned action bars with an
   **Options** panel.
-- `offline-settings.js` — Frugal / Mostly ready / Download everything.
-- `format-chips.js` and `core/format-capabilities.js` — format capability labels.
+- `offline-settings.js` — Frugal / Mostly ready / Download everything; the gear
+  toggles the panel, which sits above a slight page blur.
+- `format-chips.js` and `core/format-capabilities.js` — format capability labels
+  with hover titles and localised group names.
 - `scroll-reveal.js` — scroll entrance animation.
 - `clean-metadata.js` — privacy profiles.
 - `timed-text-editor.js` — synchronized lyrics/subtitles editor: extension-driven
@@ -321,8 +323,8 @@ assembles a ZIP and JSON/CSV report instead of a single download.
 `sw.js` treats the app as a precached, offline-first PWA with **two independent
 caches**:
 
-- **Shell cache** (`CACHE_VERSION`, e.g. `meinsert-v75`) holds the always-needed
-  app shell. **Engine cache** (`ENGINE_VERSION`, e.g. `meinsert-engine-v5`) holds
+- **Shell cache** (`CACHE_VERSION`, e.g. `meinsert-v83`) holds the always-needed
+  app shell. **Engine cache** (`ENGINE_VERSION`, e.g. `meinsert-engine-v8`) holds
   the optional format engines downloaded on demand. Separating them means a
   shell update never discards engines the user already paid to download, and
   clearing optional engines never removes shell assets. The two version markers
