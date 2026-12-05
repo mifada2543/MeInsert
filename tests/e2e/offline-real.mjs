@@ -423,9 +423,12 @@ try {
     requests.length = 0;
     optionalResponses.length = 0;
     await page.locator('.offline-settings__download-all').click();
-    await waitFor(async () => (await page.locator('.offline-settings__cancel').isHidden()) ? null : true,
-      'cancel button to appear');
-    await page.locator('.offline-settings__cancel').click();
+    await page.waitForFunction(() => {
+      const button = document.querySelector('.offline-settings__cancel');
+      if (!button || button.hidden) return false;
+      button.click();
+      return true;
+    }, null, { timeout: 15_000 });
     const atCancel = requests.length;
     await sleep(1500);
     const afterCancel = requests.length;
