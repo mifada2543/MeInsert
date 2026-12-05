@@ -316,7 +316,7 @@ export function renderFileCard(container, {
       frame.append(audio);
     }
   } else if (kind === 'pdf' && previewUrl) {
-    frame.append(el('iframe', { sandbox: '', src: previewUrl, title: translated(() => (t('ui.preview', { v0: file.name }))) }));
+    frame.append(el('iframe', { src: previewUrl, title: translated(() => (t('ui.preview', { v0: file.name }))) }));
   } else if (kind === 'office') {
     frame.append(buildOfficePreview({ file, detection, readResult }));
   } else if (needsPreviewPlaceholder(detection)) {

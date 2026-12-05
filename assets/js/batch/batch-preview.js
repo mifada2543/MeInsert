@@ -171,7 +171,7 @@ export class BatchPreview {
       );
       stage.append(cover, copy);
     } else if (kind === 'pdf') {
-      stage.append(el('iframe', { sandbox: '', src: this.previewUrl, title: translated(() => (t('ui.pdfPreviewOf', { v0: item.file.name }))) }));
+      stage.append(el('iframe', { src: this.previewUrl, title: translated(() => (t('ui.pdfPreviewOf', { v0: item.file.name }))) }));
     } else if (kind === 'office') {
       stage.append(buildOfficePreview({ file: item.file, detection: item.detection, readResult: item.readResult }));
     } else {

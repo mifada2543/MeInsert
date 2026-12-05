@@ -669,6 +669,8 @@ function buildDialog() {
   const styleBtnSubtitles = makeStyleBtn('timedTextStyleSubtitles');
   const stylePanel = buildStylePanel(handleStyleChange);
   const addLineBtn = actionButton({ id: 'timedTextAddLine', iconName: 'plus', labelKey: 'ui.timedTextAddLine', onClick: () => addRow('lyrics') });
+  const previewActions = el('div', { className: 'timed-text__preview-actions' }, addLineBtn, styleBtnLyrics);
+  screen.append(previewActions);
   const lyricsHint = el('p', { className: 'timed-text__hint' });
   bindText(lyricsHint, () => t(state?.mode === 'subtitles' ? 'ui.timedTextHintVideo' : 'ui.timedTextHintAudio'));
   const lyricsRows = el('div', { className: 'timed-text__rows', id: 'timedTextRowsLyrics' });
@@ -677,7 +679,7 @@ function buildDialog() {
     id: 'timedTextPanelLyrics',
     role: 'tabpanel',
     'aria-labelledby': 'timedTextTabLyrics',
-  }, el('div', { className: 'timed-text__toolbar' }, addLineBtn, styleBtnLyrics), lyricsRows, lyricsHint);
+  }, lyricsRows, lyricsHint);
   const addCueBtn = actionButton({ id: 'timedTextAddCue', iconName: 'plus', labelKey: 'ui.timedTextAddLine', onClick: () => addRow('subtitles') });
   const showBtn = el('button', { className: 'timed-text__btn timed-text__show', type: 'button', on: { click: () => toggleOverlayVariant() } }, icon('video'), el('span', { className: 'timed-text__btn-label' }));
   const subtitlesRows = el('div', { className: 'timed-text__rows', id: 'timedTextRowsSubtitles' });
@@ -946,11 +948,26 @@ function centerRow(row, container) {
   if (typeof container.scrollTo === 'function') container.scrollTo({ top, behavior });
   else container.scrollTop = top;
 }
+function alignRowTop(row, container) {
+  if (!row || !container) return;
+  const rowRect = row.getBoundingClientRect();
+  const containerRect = container.getBoundingClientRect();
+  const top = Math.max(0, container.scrollTop + rowRect.top - containerRect.top - 8);
+  if (typeof container.scrollTo === 'function') container.scrollTo({ top, behavior: 'auto' });
+  else container.scrollTop = top;
+}
+function followLyric(index) {
+  if (state?.mode !== 'lyrics') return;
+  const safeIndex = Math.max(0, index);
+  alignRowTop(state.rows.lyrics[safeIndex], refs.body);
+  alignRowTop(refs.karaoke.children[safeIndex], refs.karaoke);
+}
 function syncHighlights() {
   if (!state) return;
   syncLyrics();
   syncCues();
   syncKaraoke();
+  followLyric(state.active.lyrics);
   renderOverlay();
 }
 function syncLyrics() {
@@ -963,7 +980,6 @@ function syncLyrics() {
   if (index === state.active.lyrics) return;
   state.active.lyrics = index;
   state.rows.lyrics.forEach((row, i) => row.classList.toggle('is-active', i === index));
-  centerRow(state.rows.lyrics[index], refs.rows.lyrics);
 }
 function syncCues() {
   const cues = state.data.subtitles?.cues || [];
@@ -975,7 +991,7 @@ function syncCues() {
   if (index === state.active.subtitles) return;
   state.active.subtitles = index;
   state.rows.subtitles.forEach((row, i) => row.classList.toggle('is-active', i === index));
-  centerRow(state.rows.subtitles[index], refs.rows.subtitles);
+  centerRow(state.rows.subtitles[index], refs.body);
 }
 function renderKaraoke() {
   if (!refs?.karaoke || !state) return;
@@ -997,8 +1013,6 @@ function syncKaraoke() {
     if (ms >= Number(nodes[i].dataset.time) - TOLERANCE_MS) { index = i; break; }
   }
   nodes.forEach((node, i) => node.classList.toggle('is-active', i === index));
-  const active = nodes[index];
-  if (active?.scrollIntoView) active.scrollIntoView({ block: 'center', behavior: reduceMotion() ? 'auto' : 'smooth' });
 }
 function renderOverlay() {
   if (!state || !refs) return;
@@ -1406,12 +1420,18 @@ export function openTimedTextEditor({ file, sidecar, onApply } = {}) {
     listening = true;
     document.addEventListener('keydown', onGlobalKeydown);
   }
+  state.active.lyrics = -1;
+  state.active.subtitles = -1;
+  syncHighlights();
   if (instance.open) {
     instance.focus();
     return;
   }
   instance.showModal();
   refs.closeBtn.focus();
+  state.active.lyrics = -1;
+  state.active.subtitles = -1;
+  syncHighlights();
 }
 export function mountTimedTextButton({ container, ctx } = {}) {
   if (typeof document === 'undefined' || !ctx?.state) return null;

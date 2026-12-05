@@ -161,12 +161,22 @@ try {
   };
   async function checkPdfPreview(frame, label) {
     await frame.waitFor({ state: 'attached' });
-    assert.equal(await frame.getAttribute('sandbox'), '', label);
+    assert.equal(await frame.getAttribute('sandbox'), null,
+      `${label}: Chrome's PDF viewer cannot render inside a sandboxed iframe`);
     const url = await frame.getAttribute('src');
     assert.match(url, /^blob:/, label);
     assert.equal(await page.evaluate((src) => window.previewBlobTypes[src], url), 'application/pdf', label);
     const link = page.locator(`a[href="${url}"][target="_blank"]`).first();
     assert.equal(await link.getAttribute('rel'), 'noopener noreferrer', label);
+    let viewerUrl = '';
+    for (let attempt = 0; attempt < 20; attempt += 1) {
+      viewerUrl = page.frames().map((item) => item.url()).find((item) => item.startsWith('chrome-extension://')) || '';
+      if (viewerUrl) break;
+      await new Promise((resolve) => setTimeout(resolve, 200));
+    }
+    assert.match(viewerUrl, /chrome-extension:\/\/[^/]+\/index\.html/, `${label}: Chrome PDF viewer must load`);
+    assert.ok(!page.frames().some((item) => item.url().startsWith('chrome-error://')),
+      `${label}: PDF preview must not be blocked by Chrome`);
   }
   const requests = [];
   page.on('request', (request) => requests.push(request));
@@ -200,7 +210,7 @@ try {
   console.log('PASS: batch open -> edit -> save produced no external requests or uploads');
   await page.locator('.batch-file-main').filter({ hasText: 'document.pdf' }).click();
   await checkPdfPreview(page.locator('.batch-preview-stage--pdf iframe'), 'batch PDF');
-  console.log('PASS: single and batch PDF previews use sandboxed frames and correctly typed URLs');
+  console.log('PASS: single and batch PDF previews load Chrome viewer from correctly typed blob URLs');
   assert.deepEqual(errors, [], 'no page errors');
   console.log('PASS: no external requests, no uploads and no page errors during editing');
   await context.close();

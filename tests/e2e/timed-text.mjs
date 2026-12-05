@@ -46,7 +46,7 @@ async function open(file) {
   await page.locator('#timedTextDialog[open]').waitFor({ timeout: 10000 });
 }
 try {
-  copyFileSync(join(root, 'tests/fixtures/tone.mp3'), audio);
+  copyFileSync(join(root, 'tests/fixtures/tone-long.mp3'), audio);
   copyFileSync(join(root, 'tests/fixtures/clip.mp4'), video);
   copyFileSync(join(root, 'tests/fixtures/pattern.png'), image);
   await page.goto(`${base}/single.html`, { waitUntil: 'domcontentloaded' });
@@ -72,6 +72,23 @@ try {
     .filter((id) => document.getElementById(id)));
   if (duplicateMarks.length) throw new Error(`Tombol mark duplikat masih ada: ${duplicateMarks.join(', ')}`);
   console.log('PASS: editor lirik terbuka, tanpa tombol mark duplikat', audioMode.badge);
+  const addLinePlacement = await page.evaluate(() => {
+    const button = document.getElementById('timedTextAddLine');
+    const actions = document.querySelector('.timed-text__preview-actions');
+    const screen = document.querySelector('.timed-text__screen');
+    const buttonBox = button.getBoundingClientRect();
+    const screenBox = screen.getBoundingClientRect();
+    return {
+      anchored: Boolean(actions && screen.contains(actions) && actions.contains(button)),
+      inToolbar: Boolean(document.querySelector('.timed-text__panel-pane .timed-text__toolbar')?.contains(button)),
+      leftGap: buttonBox.left - screenBox.left,
+      bottomGap: screenBox.bottom - buttonBox.bottom,
+    };
+  });
+  assert.equal(addLinePlacement.anchored, true, JSON.stringify(addLinePlacement));
+  assert.equal(addLinePlacement.inToolbar, false, JSON.stringify(addLinePlacement));
+  assert.ok(addLinePlacement.leftGap < 40 && addLinePlacement.bottomGap < 40, JSON.stringify(addLinePlacement));
+  console.log('PASS: tombol + Line berada di kiri bawah pratinjau', JSON.stringify(addLinePlacement));
   await page.locator('#timedTextAddLine').click();
   await page.locator('#timedTextRowsLyrics .timed-text__row').first().waitFor({ timeout: 5000 });
   const lineCount = await page.locator('#timedTextRowsLyrics .timed-text__row').count();
@@ -241,6 +258,35 @@ try {
     throw new Error(`Preferensi video terbawa ke audio: ${JSON.stringify(reopened)}`);
   }
   console.log('PASS: preferensi tidak terbawa saat membuka audio setelah video');
+  const manyLines = Array.from({ length: 40 }, (_, index) => {
+    const seconds = index * 2;
+    return `[${String(Math.floor(seconds / 60)).padStart(2, '0')}:${String(seconds % 60).padStart(2, '0')}.00] Lirik ${index + 1}`;
+  }).join('\n');
+  await page.locator('.timed-text__file').setInputFiles({
+    name: 'many.lrc', mimeType: 'text/plain', buffer: Buffer.from(manyLines),
+  });
+  await page.waitForFunction(() => document.querySelectorAll('#timedTextRowsLyrics .timed-text__row').length === 40);
+  await page.locator('.timed-text__seek').fill('8000');
+  await page.waitForTimeout(300);
+  const alignment = await page.evaluate(() => {
+    const rows = document.querySelector('#timedTextRowsLyrics');
+    const body = document.querySelector('.timed-text__body');
+    const karaoke = document.querySelector('.timed-text__karaoke');
+    const firstVisible = (container, nodes) => {
+      const top = container.getBoundingClientRect().top;
+      return [...nodes].findIndex((node) => node.getBoundingClientRect().bottom > top + 1);
+    };
+    return {
+      rowsFirst: firstVisible(body, rows.querySelectorAll('.timed-text__row')),
+      karaokeFirst: firstVisible(karaoke, karaoke.children),
+      active: rows.querySelectorAll('.timed-text__row.is-active').length,
+    };
+  });
+  assert.ok(alignment.rowsFirst > 0, `Aktif belum menggeser daftar: ${JSON.stringify(alignment)}`);
+  assert.equal(alignment.karaokeFirst, alignment.rowsFirst,
+    `Awal pratinjau dan daftar harus sama: ${JSON.stringify(alignment)}`);
+  assert.equal(alignment.active, 1, JSON.stringify(alignment));
+  console.log('PASS: awal pratinjau dan daftar lirik selalu sejajar', JSON.stringify(alignment));
   if (errors.length) throw new Error(`Page errors: ${errors.join(' | ')}`);
   console.log('ALL timed-text editor scenarios passed');
 } finally {
