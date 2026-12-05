@@ -9,6 +9,10 @@ function fieldsFor(adapter, detection) {
   if (typeof adapter.fieldsFor === 'function') return adapter.fieldsFor(detection?.subtype) || [];
   return adapter.fields || [];
 }
+function rawRemovalKey(item) {
+  return typeof item === 'string' ? `tag:${normalizeRawTag(item)}`
+    : item && typeof item === 'object' && item.id ? `id:${item.id}` : '';
+}
 function formatCutTime(seconds) {
   const total = Math.max(0, Math.round((Number(seconds) || 0) * 1000));
   const ms = total % 1000;
@@ -197,18 +201,26 @@ export function buildChangePlan({
     });
   }
   const rawBefore = new Map((before.raw || []).map((row) => [row.canonicalTag, row]));
+  const seenRaw = new Set();
   for (const item of payload?.rawRemove || []) {
-    const tag = normalizeText(item);
+    const key = rawRemovalKey(item);
+    if (!key || seenRaw.has(key)) continue;
+    seenRaw.add(key);
+    const locator = typeof item === 'object' ? item : null;
+    const tag = normalizeText(locator?.tag || (locator ? locator.local : item));
     if (!tag) continue;
-    const row = rawBefore.get(normalizeRawTag(tag));
+    const row = locator ? (before.raw || []).find((entry) => entry.tag === tag && entry.group === locator.group)
+      || { tag, group: locator.group || '', value: normalizeText(locator.value) }
+      : rawBefore.get(normalizeRawTag(tag));
     if (!row) {
       noops.push({ kind: 'raw', action: 'remove', tag });
       continue;
     }
-    actualRawRemove.add(tag);
+    actualRawRemove.add(locator ? { ...locator } : tag);
     operations.push({
       kind: 'raw',
       action: 'remove',
+      ...(locator ? { id: locator.id, locator: { ...locator } } : {}),
       tag: row.tag,
       group: row.group,
       label: row.tag,
@@ -216,7 +228,7 @@ export function buildChangePlan({
       beforeNormalized: row.value,
       after: '',
       afterNormalized: '',
-      source: sources[`raw:${normalizeRawTag(tag)}`] || source,
+      source: sources[`raw:${locator?.id || normalizeRawTag(tag)}`] || source,
     });
   }
   if (payload?.cover?.action === 'set' || payload?.cover?.action === 'remove') {

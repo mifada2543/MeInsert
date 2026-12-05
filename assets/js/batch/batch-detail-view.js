@@ -48,8 +48,13 @@ export class BatchDetailView {
       const active = button.dataset.tab === tab;
       button.classList.toggle('is-active', active);
       button.setAttribute('aria-selected', String(active));
+      button.tabIndex = active ? 0 : -1;
+      if (active) this.els.batchDetailPanel.setAttribute('aria-labelledby', button.id);
     }
-    this.renderDetail();
+    if (this.detailPanes) {
+      this.detailPanes.summary.hidden = tab !== 'summary';
+      this.detailPanes.raw.hidden = tab !== 'raw';
+    }
   }
   activeItem() {
     return this.items.find((item) => item.id === this.activeItemId) || null;
@@ -63,8 +68,23 @@ export class BatchDetailView {
     bindTranslation(this.els.batchRawCount, 'textContent', () => (String(tagCountOf(item))));
     this.renderDetailHeader(item);
     this.renderPreview(item);
-    if (this.detailTab === 'raw') this.renderRawDetail(item);
-    else this.renderSummaryDetail(item);
+    if (this.detailPanes?.summary.parentNode !== this.els.batchDetailPanel) {
+      clear(this.els.batchDetailPanel);
+      this.detailPanes = { summary: el('div'), raw: el('div') };
+      this.els.batchDetailPanel.append(this.detailPanes.summary, this.detailPanes.raw);
+      for (const button of [this.els.batchTabSummary, this.els.batchTabRaw]) {
+        button.addEventListener('keydown', (event) => {
+          if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+          event.preventDefault();
+          const next = button === this.els.batchTabSummary ? this.els.batchTabRaw : this.els.batchTabSummary;
+          this.setDetailTab(next.dataset.tab);
+          next.focus();
+        });
+      }
+    }
+    this.renderSummaryDetail(item);
+    this.renderRawDetail(item);
+    this.setDetailTab(this.detailTab);
   }
   renderDetailHeader(item) {
     clear(this.els.batchDetailHeader);
@@ -95,7 +115,7 @@ export class BatchDetailView {
     );
   }
   renderSummaryDetail(item) {
-    const panel = clear(this.els.batchDetailPanel);
+    const panel = clear(this.detailPanes.summary);
     const info = item.readResult?.info || {};
     const rows = [
       ['Format', item.detection?.label || 'Tidak dikenali'],
@@ -186,6 +206,9 @@ export class BatchDetailView {
     return block;
   }
   rawDeletability(item, row) {
+    if (row.protected || row.removable === false) {
+      return { ok: false, reason: row.reason || 'Struktur paket atau kontainer metadata hanya dapat dilihat.' };
+    }
     if (item.adapter?.meta?.customTags === false) return { ok: false, reason: t('documents.fieldsOnly') };
     const tag = row.tag || '';
     const locked = RAW_LOCKED.find((entry) => entry.pattern.test(tag));
@@ -202,7 +225,7 @@ export class BatchDetailView {
     return { ok: true, reason: '' };
   }
   renderRawDetail(item) {
-    const panel = clear(this.els.batchDetailPanel);
+    const panel = clear(this.detailPanes.raw);
     if (!item.readResult) {
       panel.append(el('div', { className: 'empty-state' },
         el('div', { className: 'empty-icon' }, icon('tag')),
@@ -211,7 +234,7 @@ export class BatchDetailView {
       ));
       return;
     }
-    const raw = item.readResult.raw || [];
+    const raw = item.readResult.rawFull || item.readResult.raw || [];
     const note = item.adapter?.meta?.id === 'mp3'
       ? 'MP3 ditulis ulang oleh MeInsert; frame ID3 yang tidak dikenal juga akan hilang.'
       : 'Tag yang tidak bisa dihapus selektif ditandai dengan gembok.';
@@ -221,19 +244,28 @@ export class BatchDetailView {
     const clearSelection = el('button', { className: 'button ghost small', type: 'button' }, translated(() => (t('ui.clearSelection'))));
     const tbody = el('tbody');
     const rows = [];
+    const selectionsFor = (row) => [...item.removeRaw].filter((selected) =>
+      typeof selected === 'object' && selected !== null ? Boolean(row.id && selected.id === row.id) : selected === row.tag);
+    const selectRow = (row) => {
+      if (selectionsFor(row).length) return;
+      if (row.id) {
+        const { id, part, path, local, namespace, index, group, tag, value } = row;
+        item.removeRaw.add({ id, part, path, local, namespace, index, group, tag, value });
+      } else item.removeRaw.add(row.tag);
+    };
     const updateSelectedCount = () => {
       bindTranslation(selectedCount, 'textContent', () => (t('ui.selectedOutOfTags', { v0: item.removeRaw.size, v1: raw.length })));
-      for (const { row, checkbox } of rows) checkbox.checked = item.removeRaw.has(row.tag);
+      for (const { row, checkbox } of rows) checkbox.checked = !checkbox.disabled && selectionsFor(row).length > 0;
     };
     for (const row of raw) {
       const { ok, reason } = this.rawDeletability(item, row);
       const checkbox = el('input', { type: 'checkbox', 'aria-label': translated(() => (t('ui.removeTag', { v0: row.tag }))) });
-      checkbox.checked = item.removeRaw.has(row.tag);
+      checkbox.checked = ok && selectionsFor(row).length > 0;
       checkbox.disabled = !ok;
       checkbox.addEventListener('change', () => {
         if (ok) {
-          if (checkbox.checked) item.removeRaw.add(row.tag);
-          else item.removeRaw.delete(row.tag);
+          if (checkbox.checked) selectRow(row);
+          else for (const selected of selectionsFor(row)) item.removeRaw.delete(selected);
           updateSelectedCount();
           this.syncApply();
         }
@@ -256,7 +288,7 @@ export class BatchDetailView {
     });
     selectAll.addEventListener('click', () => {
       for (const { row } of rows) {
-        if (this.rawDeletability(item, row).ok) item.removeRaw.add(row.tag);
+        if (this.rawDeletability(item, row).ok) selectRow(row);
       }
       updateSelectedCount();
       this.syncApply();

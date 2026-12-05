@@ -25,6 +25,7 @@ const allSuites = [
   'batch-clean',
   'policy-notice',
   'office',
+  'workspace-tabs',
   'about',
   'offline-settings',
   'scroll-reveal',

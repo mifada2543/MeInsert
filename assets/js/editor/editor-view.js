@@ -56,6 +56,7 @@ export function refreshCoverPreview(state) {
   state.coverPreviewUrl = URL.createObjectURL(new Blob([bytes], { type: mime || 'image/jpeg' }));
 }
 export function resetCoverState(state) {
+  state.customOpen = false;
   state.coverOriginal = null;
   state.coverOriginalBytes = null;
   state.coverAction = 'keep';
@@ -94,7 +95,7 @@ export function computeSideSignature(state) {
     state.coverAction,
     state.coverOriginal?.name || '',
     state.coverChosen?.name || '',
-    state.readResult?.raw?.length || 0,
+    (state.readResult?.rawFull || state.readResult?.raw)?.length || 0,
     JSON.stringify(info),
     warnings.join(' '),
   ].join('|');
@@ -138,6 +139,7 @@ export function refreshCoverUI(ctx) {
   const { els, state } = ctx;
   const block = els.panel.querySelector('.cover-block');
   if (block) block.replaceWith(renderCoverBlock(state.adapter, state, ctx.handlers));
+  rememberPane(ctx, 'metadata');
   renderSide(ctx);
   ctx.dock.schedule();
 }
@@ -146,6 +148,7 @@ export function renderTabs(ctx) {
   let activeTab = els.tabs[0];
   const hasGps = Boolean(state.adapter && state.detection
     && fieldsBySection(state.adapter, state.detection.subtype).some((section) => section.id === 'lokasi'));
+  if (state.activeTab === 'gps' && !hasGps) state.activeTab = 'metadata';
   for (const tab of els.tabs) {
     if (tab.dataset.tab === 'gps') tab.hidden = !hasGps;
     const active = tab.dataset.tab === state.activeTab;
@@ -153,31 +156,76 @@ export function renderTabs(ctx) {
     tab.setAttribute('aria-selected', String(active));
     tab.tabIndex = active ? 0 : -1;
     if (active) activeTab = tab;
+    const pane = els.editorPanes?.[tab.dataset.tab];
+    if (pane) pane.hidden = !active || state.status !== 'ready';
   }
   if (activeTab) els.panel.setAttribute('aria-labelledby', activeTab.id);
-  els.rawCount.textContent = String(state.readResult?.raw?.length || 0);
+  const rawCount = (state.readResult?.rawFull || state.readResult?.raw)?.length || 0;
+  els.rawCount.textContent = String(rawCount);
+  if (state.status === 'ready' && state.detection) {
+    setEditorBadge(els, state.activeTab === 'gps'
+      ? `${state.detection.label} · GPS`
+      : `${state.detection.label} · ${rawCount} tag`, true);
+  }
+}
+function computePaneSignature(state, tab) {
+  const signature = [state.readToken, state.status, state.adapter, state.detection, state.readResult];
+  if (tab === 'raw') {
+    const raw = state.readResult?.rawFull || state.readResult?.raw;
+    return [...signature, raw, raw?.length || 0, JSON.stringify([...state.rawRemove])];
+  }
+  const fields = (state.adapter?.fields || []).filter((field) => (field.section === 'lokasi') === (tab === 'gps'));
+  signature.push(JSON.stringify(fields.map(({ id }) => [id, state.values[id], state.originalValues[id], state.removedFields.has(id)])));
+  if (tab === 'metadata') {
+    signature.push(JSON.stringify(state.customRows), JSON.stringify([...state.removedCustom]),
+      state.customOpen, state.coverAction, state.coverPreviewUrl, state.coverOriginal, state.coverChosen,
+      state.result, state.saveError);
+  }
+  return signature;
+}
+function rememberPane(ctx, tab) {
+  if (ctx.state.paneSignatures[tab]) ctx.state.paneSignatures[tab] = computePaneSignature(ctx.state, tab);
+}
+function ensurePanes(ctx) {
+  const { els, state } = ctx;
+  if (els.editorPanes?.metadata.parentNode === els.panel) return;
+  clear(els.panel);
+  state.paneSignatures = {};
+  els.editorPanes = {};
+  els.editorStatus = el('div');
+  els.panel.append(els.editorStatus);
+  for (const tab of ['metadata', 'gps', 'raw']) {
+    const pane = el('div', { dataset: { pane: tab }, hidden: true });
+    els.editorPanes[tab] = pane;
+    els.panel.append(pane);
+  }
 }
 export function renderReadError(ctx) {
   const { els, state } = ctx;
-  clear(els.panel);
-  els.panel.append(errorCard(state.readError, {
+  ensurePanes(ctx);
+  clear(els.editorStatus);
+  els.editorStatus.append(errorCard(state.readError, {
     title: 'File tidak bisa dibaca',
     onRetry: ctx.onRetry,
   }));
 }
 export function renderWorkspace(ctx) {
   const { els, state } = ctx;
+  ensurePanes(ctx);
   if (isCommittedResult(state.result) && state.rawRemove.size) {
-    const present = new Set((state.readResult?.raw || []).map((row) => normalizeRawTag(row?.tag)));
+    const present = new Set((state.readResult?.rawFull || state.readResult?.raw || []).map((row) => normalizeRawTag(row?.tag)));
+    const presentIds = new Set((state.readResult?.rawFull || []).map((row) => row.id));
     for (const tag of [...state.rawRemove]) {
-      if (!present.has(normalizeRawTag(tag))) state.rawRemove.delete(tag);
+      if (typeof tag === 'object' ? !presentIds.has(tag.id) : !present.has(normalizeRawTag(tag))) state.rawRemove.delete(tag);
     }
   }
   renderSide(ctx);
   renderTabs(ctx);
+  els.editorStatus.hidden = state.status !== 'loading' && state.status !== 'error';
   if (state.status === 'loading') {
-    clear(els.panel);
-    els.panel.append(skeletonPanel());
+    state.customOpen = false;
+    clear(els.editorStatus);
+    els.editorStatus.append(skeletonPanel());
     setEditorBadge(els, 'Membaca…');
     return;
   }
@@ -187,10 +235,20 @@ export function renderWorkspace(ctx) {
     return;
   }
   if (!state.adapter || !state.readResult) return;
-  if (state.activeTab === 'gps') {
-    clear(els.panel);
+  for (const tab of ['metadata', 'gps', 'raw']) {
+    const signature = computePaneSignature(state, tab);
+    const previous = state.paneSignatures[tab];
+    if (previous && signature.length === previous.length && signature.every((value, index) => Object.is(value, previous[index]))) continue;
+    renderPane(ctx, tab, els.editorPanes[tab]);
+    state.paneSignatures[tab] = signature;
+  }
+}
+function renderPane(ctx, tab, pane) {
+  const { els, state } = ctx;
+  clear(pane);
+  if (tab === 'gps') {
     const form = el('div', { className: 'form-root' });
-    els.panel.append(form);
+    pane.append(form);
     const sections = fieldsBySection(state.adapter, state.detection.subtype)
       .filter((section) => section.id === 'lokasi');
     renderForm(form, {
@@ -202,7 +260,7 @@ export function renderWorkspace(ctx) {
       extras: false,
     });
     if (canFuzzGps(state.detection, state.readResult)) {
-      els.panel.append(toolButton('gpsFuzz.title', () => openGpsFuzz((radius) => {
+      pane.append(toolButton('gpsFuzz.title', () => openGpsFuzz((radius) => {
         if (state.processing) return false;
         const patch = gpsFuzzPatch(state.readResult, radius);
         endChange(state.history);
@@ -219,18 +277,53 @@ export function renderWorkspace(ctx) {
         return true;
       })));
     }
-    setEditorBadge(els, `${state.detection.label} · GPS`, true);
     return;
   }
-  if (state.activeTab === 'raw') {
-    clear(els.panel);
-    renderRaw(els.panel, { raw: state.readResult.raw || [] });
-    setEditorBadge(els, `${state.detection.label} · ${state.readResult.raw?.length || 0} tag`, true);
+  if (tab === 'raw') {
+    renderRaw(pane, {
+      ...state.readResult,
+      isRemoved: (row) => [...state.rawRemove].some((item) => typeof item === 'object' ? item.id === row.id : item === row.tag),
+      onEdit: (row) => {
+        if (state.processing || !row.editable) return;
+        const separator = row.editable.indexOf(':');
+        const kind = row.editable.slice(0, separator);
+        const key = row.editable.slice(separator + 1);
+        state.activeTab = kind === 'field' && state.adapter.fields.find((field) => field.id === key)?.section === 'lokasi' ? 'gps' : 'metadata';
+        renderTabs(ctx);
+        let input;
+        if (kind === 'field') {
+          input = els.panel.querySelector(`#field-${CSS.escape(key)}`);
+        } else if (kind === 'custom') {
+          const index = state.customRows.findIndex((item) => item.key === key);
+          const details = els.panel.querySelector('.custom-block');
+          if (details) {
+            state.customOpen = true;
+            details.open = true;
+          }
+          input = els.panel.querySelectorAll('.custom-row')[index]?.querySelector('[name="custom-tag-value"]');
+        }
+        input?.focus();
+        input?.scrollIntoView({ block: 'center', behavior: 'instant' });
+      },
+      onRemove: (row) => {
+        if (state.processing || row.protected || !row.removable) return false;
+        endChange(state.history);
+        beginChange(state.history, null, t('ui.changeHistoryField', { v0: row.tag }));
+        const previous = [...state.rawRemove].find((item) => typeof item === 'object' ? item.id === row.id : item === row.tag);
+        if (previous) state.rawRemove.delete(previous);
+        else {
+          const { id, part, path, local, namespace, index, group, tag, value } = row;
+          state.rawRemove.add({ id, part, path, local, namespace, index, group, tag, value });
+        }
+        endChange(state.history);
+        rememberPane(ctx, 'raw');
+        syncActionBar(els, state);
+      },
+    });
     return;
   }
-  clear(els.panel);
   if (state.result) {
-    els.panel.append(renderResultCard(state.result, { onDownload: ctx.onDownload }));
+    pane.append(renderResultCard(state.result, { onDownload: ctx.onDownload }));
   }
   if (state.saveError) {
     const card = errorCard(state.saveError, {
@@ -241,10 +334,10 @@ export function renderWorkspace(ctx) {
       },
     });
     if (state.saveError?.isMemoryLimit) card.classList.add('is-memory');
-    els.panel.append(card);
+    pane.append(card);
   }
   const form = el('div', { className: 'form-root' });
-  els.panel.append(form);
+  pane.append(form);
   const sections = fieldsBySection(state.adapter, state.detection.subtype)
     .filter((section) => section.id !== 'lokasi');
   renderForm(form, {
@@ -254,7 +347,6 @@ export function renderWorkspace(ctx) {
     handlers: ctx.handlers,
     coverInCard: previewKind(state.detection) === 'audio',
   });
-  setEditorBadge(els, `${state.detection.label} · ${state.readResult.raw?.length || 0} tag`, true);
 }
 export function resetChanges(ctx) {
   const { els, state } = ctx;
@@ -264,6 +356,7 @@ export function resetChanges(ctx) {
   state.removedFields.clear();
   state.rawRemove.clear();
   state.customRows = cloneRows(state.customBaseline);
+  state.customOpen = false;
   state.removedCustom.clear();
   state.coverAction = 'keep';
   state.coverChosen = null;
@@ -299,15 +392,18 @@ export function createHandlers(ctx) {
       beginChange(state.history, `field:${id}`, t('ui.changeHistoryField', { v0: fieldLabel(state, id) }));
       state.values[id] = value;
       state.removedFields.delete(id);
+      rememberPane(ctx, state.adapter.fields.find((field) => field.id === id)?.section === 'lokasi' ? 'gps' : 'metadata');
       syncActionBar(els, state);
     },
     onFieldClear(id) {
       beginChange(state.history, null, t('ui.changeHistoryField', { v0: fieldLabel(state, id) }));
       state.values[id] = '';
       state.removedFields.add(id);
+      rememberPane(ctx, state.adapter.fields.find((field) => field.id === id)?.section === 'lokasi' ? 'gps' : 'metadata');
       syncActionBar(els, state);
     },
     onAddCustom() {
+      state.customOpen = true;
       beginChange(state.history, null, t('ui.changeHistoryCurrent'));
       state.customRows.push({
         uid: ++state.customUid,
@@ -316,15 +412,18 @@ export function createHandlers(ctx) {
         originalKey: null,
         originalValue: '',
       });
+      rememberPane(ctx, 'metadata');
       syncActionBar(els, state);
     },
     onCustomChange(uid, part, value) {
       const row = state.customRows.find((item) => item.uid === uid);
       if (!row) return;
+      state.customOpen = true;
       beginChange(state.history, `custom:${uid}:${part}`, t('ui.changeHistoryCustom', {
         v0: part === 'key' ? value : row.key,
       }));
       row[part] = value;
+      rememberPane(ctx, 'metadata');
       syncActionBar(els, state);
     },
     onCustomDelete(uid) {
@@ -334,6 +433,7 @@ export function createHandlers(ctx) {
       beginChange(state.history, null, t('ui.changeHistoryCustom', { v0: rowKey }));
       const [row] = state.customRows.splice(index, 1);
       if (row.originalKey) state.removedCustom.add(row.originalKey);
+      rememberPane(ctx, 'metadata');
       syncActionBar(els, state);
     },
     onCoverChooseFile(file) {

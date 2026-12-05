@@ -124,7 +124,7 @@ export const OFFLINE_FEATURES = [
   {
     id: 'office',
     labelKey: 'ui.offlineFeatureOffice',
-    bytes: 202_801,
+    bytes: 213_967,
     urls: [
       './assets/vendor/fflate.mjs',
       './assets/js/core/office-zip.js',

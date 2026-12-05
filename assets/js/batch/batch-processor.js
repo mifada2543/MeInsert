@@ -262,11 +262,29 @@ export class BatchProcessor {
   }
   verifyRawRemoval(item, result, warnings) {
     const after = Array.isArray(result?.raw) ? result.raw : [];
-    if (!after.length || !item.removeRaw?.size) return;
+    if (!item.removeRaw?.size) return;
     const afterTags = new Set(after.map((row) => String(row.tag).toLowerCase()));
+    const locatorGroups = new Map();
+    const occurrenceKey = (row) => JSON.stringify([row.part, row.local, row.namespace]);
     for (const selected of item.removeRaw) {
-      if (afterTags.has(String(selected).toLowerCase())) {
+      if (selected && typeof selected === 'object') {
+        const key = occurrenceKey(selected);
+        if (!locatorGroups.has(key)) locatorGroups.set(key, new Map());
+        locatorGroups.get(key).set(selected.id, selected);
+      } else if (afterTags.has(String(selected).toLowerCase())) {
         warnings.push(`Tag "${selected}" mungkin belum terhapus.`);
+      }
+    }
+    for (const [key, selected] of locatorGroups) {
+      const beforeRows = item.readResult?.rawFull;
+      const afterRows = result?.rawFull;
+      const beforeCount = beforeRows?.filter((row) => occurrenceKey(row) === key).length;
+      const afterCount = afterRows?.filter((row) => occurrenceKey(row) === key).length;
+      const sourceIds = new Set(beforeRows?.map((row) => row.id));
+      if (beforeCount === undefined || afterCount === undefined
+        || [...selected.keys()].some((id) => !sourceIds.has(id))
+        || beforeCount - afterCount < selected.size) {
+        warnings.push(`Tag "${selected.values().next().value.tag}" mungkin belum terhapus.`);
       }
     }
   }

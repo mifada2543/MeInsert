@@ -200,8 +200,9 @@ try {
   await page.locator('#redoBtn').click();
   assert.equal(await page.locator('#outputBase').inputValue(), 'renamed-output');
   const originalRows = await page.locator('.custom-row').count();
-  await page.locator('.custom-head button').click();
-  await page.locator('.custom-head button').click();
+  await page.locator('.custom-head').click();
+  await page.locator('.custom-actions button').click();
+  await page.locator('.custom-actions button').click();
   assert.equal(await page.locator('.custom-row').count(), originalRows + 2);
   await page.locator('#undoBtn').click();
   assert.equal(await page.locator('.custom-row').count(), originalRows + 1);

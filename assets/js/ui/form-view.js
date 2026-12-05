@@ -140,8 +140,9 @@ export function syncFormState(container, state) {
     syncField(wrapper, field, state);
   }
 }
-function renderCustomRows(list, state, handlers) {
+function renderCustomRows(list, state, handlers, count) {
   clear(list);
+  count.textContent = String(state.customRows.length);
   if (!state.customRows.length) {
     list.append(el('div', { className: 'custom-empty', textContent: translated(() => (t('ui.noCustomTagsYetAddThemIfNeeded'))) }));
     return;
@@ -179,7 +180,7 @@ function renderCustomRows(list, state, handlers) {
       on: {
         click: () => {
           handlers.onCustomDelete(row.uid);
-          renderCustomRows(list, state, handlers);
+          renderCustomRows(list, state, handlers, count);
         },
       },
     }, icon('trash'));
@@ -313,26 +314,37 @@ export function renderForm(container, { adapter, sections, state, handlers, cove
       container.append(renderCoverBlock(adapter, state, handlers));
     }
     const list = el('div', { className: 'custom-list' });
+    const count = el('span', { className: 'custom-count' });
+    const details = el('details', {
+      className: 'custom-block',
+      open: state.customOpen === true,
+      on: { toggle: (event) => { state.customOpen = event.currentTarget.open; } },
+    });
     const addButton = el('button', {
       className: 'button ghost small',
       type: 'button',
       on: {
         click: () => {
+          state.customOpen = true;
+          details.open = true;
           handlers.onAddCustom();
-          renderCustomRows(list, state, handlers);
+          renderCustomRows(list, state, handlers, count);
         },
       },
     }, icon('plus'), translated(() => (t('ui.addTag'))));
-    container.append(el('section', { className: 'custom-block' },
-      el('div', { className: 'custom-head' },
-        el('div', {},
-          el('h2', { textContent: translated(() => (t('ui.customTags'))) }),
-          el('p', { textContent: translated(() => (customHint(adapter.meta.id))) }),
-        ),
+    details.append(
+      el('summary', { className: 'custom-head' },
+        el('h2', { textContent: translated(() => (t('ui.customTags'))) }),
+        count,
+        el('span', { className: 'custom-chevron', 'aria-hidden': 'true' }, icon('chevron')),
+      ),
+      el('div', { className: 'custom-actions' },
+        el('p', { textContent: translated(() => (customHint(adapter.meta.id))) }),
         addButton,
       ),
       list,
-    ));
-    renderCustomRows(list, state, handlers);
+    );
+    container.append(details);
+    renderCustomRows(list, state, handlers, count);
   }
 }

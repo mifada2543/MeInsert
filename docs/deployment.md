@@ -64,7 +64,7 @@ Since `meinsert-v52`, the service worker uses two separate caches:
 | Cache | Version marker | Holds | Bump when |
 |---|---|---|---|
 | Shell | `CACHE_VERSION` (`sw.js`), equal to `CURRENT_VERSION` in `assets/js/core/build.js` | Always-needed app shell | The *content* of an already cached shell asset changes |
-| Engine | `ENGINE_VERSION` (`sw.js`), equal to `ENGINE_VERSION` in `build.js`, e.g. `meinsert-engine-v2` | Optional format engines | The optional engine format changes |
+| Engine | `ENGINE_VERSION` (`sw.js`), equal to `ENGINE_VERSION` in `build.js`, currently `meinsert-engine-v9` | Optional engines, adapters, and dependencies | Cached optional code or engine assets change, even without a WASM change |
 
 The two are versioned independently: a shell update does not invalidate engines
 already downloaded, and clearing optional engines never deletes the shell. Always
@@ -75,6 +75,10 @@ Behavior to know about:
 - `activate` migrates once from the old `meinsert-v51` cache: entries outside
   `SHELL_URLS` are copied into the engine cache before the old cache is deleted.
   Only stale `meinsert-*` caches are removed; both active caches are preserved.
+- For v2.1.3, migration from engine v8 to v9 refreshes `formats/office.js` and
+  reuses unchanged image/media entries. Older caches retain the earlier refresh
+  rules too. Office is in `OFFLINE_FEATURES.office.urls`; updating only the shell
+  does not invalidate its optional cached copy.
 - `CACHE_OPTIONAL`, `OPTIONAL_STATUS`, and `CLEAR_OPTIONAL` messages use the
   **engine version**, while the `GET_VERSION` probe uses the shell version (and
   also reports `engineVersion`).
@@ -90,8 +94,9 @@ Behavior to know about:
   keeps passing. Adding those formats changes the offline byte total too:
   register the new adapter URLs in `OFFLINE_FEATURES` and `KNOWN_OPTIONAL_URLS`,
   refresh their `bytes` values, then bump the shell cache together with
-  `CURRENT_VERSION` (this release: `meinsert-v83`). The optional engine cache
-  stays on `meinsert-engine-v8`.
+  `CURRENT_VERSION` (this release: `meinsert-v84`). Bump `ENGINE_VERSION` for
+  changed optional adapters/dependencies and review migration refresh paths;
+  this release uses `meinsert-engine-v9`.
 - `KNOWN_OPTIONAL_URLS` in `sw.js` must equal the union of
   `OFFLINE_FEATURES[*].urls` exactly; the `offline-manifest` test enforces it.
 - Before fetching, the worker reuses an engine entry carrying
@@ -161,7 +166,7 @@ Sejak `meinsert-v52`, service worker memakai dua cache yang terpisah:
 | Cache | Penanda versi | Isi | Naikkan versi saat |
 |---|---|---|---|
 | Shell | `CACHE_VERSION` (`sw.js`), sama dengan `CURRENT_VERSION` di `assets/js/core/build.js` | App shell yang selalu dibutuhkan | *Isi* aset shell yang sudah di-cache berubah |
-| Engine | `ENGINE_VERSION` (`sw.js`), sama dengan `ENGINE_VERSION` di `build.js`, mis. `meinsert-engine-v2` | Engine format opsional | Format engine opsional berubah |
+| Engine | `ENGINE_VERSION` (`sw.js`), sama dengan `ENGINE_VERSION` di `build.js`, saat ini `meinsert-engine-v9` | Engine, adapter, dan dependensi opsional | Kode atau aset engine dalam cache opsional berubah, meskipun WASM tetap |
 
 Keduanya berversi sendiri-sendiri: memperbarui shell tidak membatalkan unduhan
 engine yang sudah tersimpan, dan menghapus engine opsional tidak menghapus shell.
@@ -173,6 +178,11 @@ Perilaku yang perlu diketahui:
   bukan bagian dari `SHELL_URLS` disalin ke cache engine sebelum cache lama
   dihapus. Hanya cache lama yang cocok pola `meinsert-*` yang dihapus; kedua
   cache aktif selalu dipertahankan.
+- Untuk v2.1.3, migrasi engine v8 ke v9 menyegarkan `formats/office.js` dan
+  memakai ulang entri image/media yang tidak berubah. Cache lebih lama tetap
+  mengikuti aturan refresh terdahulu juga. Office ada di
+  `OFFLINE_FEATURES.office.urls`; bump shell saja tidak membatalkan salinan
+  adapter dalam cache opsional.
 - Pesan `CACHE_OPTIONAL`, `OPTIONAL_STATUS`, dan `CLEAR_OPTIONAL` memakai
   **versi engine**, sedangkan probe `GET_VERSION` memakai versi shell (dan
   menyertakan `engineVersion`).
@@ -187,8 +197,9 @@ Perilaku yang perlu diketahui:
   offline tetap lolos. Menambahkan format-format tersebut juga mengubah total byte
   offline: daftarkan URL adapter baru di `OFFLINE_FEATURES` dan
   `KNOWN_OPTIONAL_URLS`, perbarui nilai `bytes`-nya, lalu naikkan cache shell
-  bersama `CURRENT_VERSION` (rilis ini: `meinsert-v83`). Cache engine opsional
-  tetap di `meinsert-engine-v8`.
+  bersama `CURRENT_VERSION` (rilis ini: `meinsert-v84`). Naikkan `ENGINE_VERSION`
+  untuk adapter/dependensi opsional yang berubah dan tinjau path refresh migrasi;
+  rilis ini memakai `meinsert-engine-v9`.
 - `KNOWN_OPTIONAL_URLS` di `sw.js` harus sama persis dengan gabungan
   `OFFLINE_FEATURES[*].urls`; tes `offline-manifest` memeriksanya.
 - Sebelum mengunduh, worker memakai ulang entri engine yang memiliki header

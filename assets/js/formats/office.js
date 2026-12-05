@@ -3,9 +3,10 @@
 /* reference build: MeInsert TWVJbnNlcnQ6bWlmYWRhMjU0MzoyMDI2 */
 import { asArray, asString, sameValue, toDateInput, toIsoDate } from '../core/tag-utils.js';
 import { AppError } from '../core/errors.js';
-import { inspectZip, OFFICE_METADATA_PARTS, patchZip, verifyZipPreserved } from '../core/office-zip.js';
-import { strToU8 } from '../../vendor/fflate.mjs';
-import { NS, parseXml, encodeXml } from '../core/office-xml.js';
+import { inspectZip, OFFICE_METADATA_PARTS, patchZip, verifyZipPreserved, crc32 } from '../core/office-zip.js';
+import { inflateSync, strToU8 } from '../../vendor/fflate.mjs';
+import { NS, parseXml, encodeXml, decodeEntities } from '../core/office-xml.js';
+import { readZipDirectory, ZIP_LIMITS } from '../core/zip-directory.js';
 import { validateOfficePackage, normalizePart } from '../core/office-package.js';
 export const OFFICE_SUBTYPES = ['docx', 'xlsx', 'pptx', 'docm', 'xlsm', 'pptm', 'odt', 'ods', 'odp'];
 export const meta = {
@@ -94,22 +95,8 @@ const FIELD_TARGETS = {
     software: [T('meta', NS.meta, 'generator', 'meta')],
   },
 };
-const MAPPED_LOCALS = new Set(
-  [...Object.values(FIELD_TARGETS.ooxml), ...Object.values(FIELD_TARGETS.odf)]
-    .flat().map((target) => target.local.toLowerCase()),
-);
 const CONTAINER_LOCALS = new Set([
   'coreproperties', 'document-meta', 'meta', 'properties', 'vector', 'variant', 'customproperties',
-]);
-const STANDARD_LOCALS = new Set([
-  'category', 'contentstatus', 'version', 'revision', 'lastprinted', 'identifier', 'language',
-  'keywords', 'title', 'creator', 'subject', 'description', 'created', 'modified', 'lastmodifiedby',
-  'company', 'manager', 'application', 'pages', 'words', 'characters', 'paragraphs', 'lines',
-  'totaltime', 'template', 'lastsavedby', 'revisionnumber', 'numberofcharacterswithspaces',
-  'notes', 'hiddenpages', 'hiddenslides', 'presentationformat', 'coreproperties', 'properties',
-  'vector', 'variant', 'customproperties', 'document-meta', 'meta', 'initial-creator',
-  'editing-cycles', 'editing-duration', 'date-string', 'user-defined', 'document-statistic', 'generator',
-  'date', 'creation-date', 'keyword', 'property', 'lpwstr',
 ]);
 const PART_NAMES = { core: 'docProps/core.xml', app: 'docProps/app.xml', meta: 'meta.xml' };
 const PART_TYPES = {
@@ -124,6 +111,151 @@ const PART_RELS = {
 };
 const CUSTOM_PART = 'docProps/custom.xml';
 const CUSTOM_FMTID = '{D5CDD505-2E9C-101B-9397-08002B2CF9AE}';
+const RAW_METADATA_PARTS = [...OFFICE_METADATA_PARTS, CUSTOM_PART];
+function nodePath(node) {
+  if (!node) return '';
+  const siblings = node.parent?.children.filter((child) => child.type === 'element'
+    && child.uri === node.uri && child.local === node.local) || [node];
+  return `${nodePath(node.parent)}/${node.name}[${siblings.indexOf(node) + 1}]`;
+}
+function nodeId(part, doc, index) {
+  return `office:${part}:${index}:${crc32(strToU8(doc.source)).toString(16)}`;
+}
+function nodeText(node) {
+  return node.children.map((child) => child.type === 'element' ? nodeText(child)
+    : child.type === 'cdata' ? child.text : decodeEntities(child.text || '')).join('');
+}
+function safeMetadataNode(part, doc, node) {
+  if (!RAW_METADATA_PARTS.includes(part) || !node || node === doc.root) return false;
+  if (part === CUSTOM_PART) return doc.root.uri === NS.custom && doc.root.local === 'Properties'
+    && node.parent === doc.root && node.uri === NS.custom && node.local === 'property';
+  if (part === 'meta.xml') return doc.root.uri === NS.office && doc.root.local === 'document-meta'
+    && node.parent?.uri === NS.office && node.parent.local === 'meta'
+    && node.parent.parent === doc.root;
+  if (part === 'docProps/core.xml' && (doc.root.uri !== NS.cp || doc.root.local !== 'coreProperties')) return false;
+  if (part === 'docProps/app.xml' && (doc.root.uri !== NS.ep || doc.root.local !== 'Properties')) return false;
+  return node.parent === doc.root && !CONTAINER_LOCALS.has(localName(node.name));
+}
+function customScalar(doc, node, odf) {
+  if (!safeMetadataNode(odf ? 'meta.xml' : CUSTOM_PART, doc, node)) return null;
+  if (odf) {
+    if (node.uri !== NS.meta || node.local !== 'user-defined' || node.children.some((child) => child.type === 'element')) return null;
+    const type = attrValue(doc, node, 'value-type', NS.meta) || 'string';
+    return ['string', 'boolean', 'float', 'date'].includes(type) ? { node, type } : null;
+  }
+  const children = node.children.filter((child) => child.type === 'element');
+  const value = children[0];
+  if (children.length !== 1 || value.uri !== NS.vt || value.children.some((child) => child.type === 'element')) return null;
+  return ['lpwstr', 'lpstr', 'bstr', 'i4', 'bool'].includes(value.local) ? { node: value, type: value.local } : null;
+}
+function customScalarValue(scalar, value, key) {
+  if (!scalar) throw new AppError('UNSUPPORTED_CUSTOM_TYPE', `Tipe properti kustom "${key}" tidak mendukung pengeditan teks.`);
+  const text = String(value).trim();
+  const invalid = () => { throw new AppError('INVALID_CUSTOM_VALUE', `Nilai properti kustom "${key}" tidak valid untuk tipe ${scalar.type}.`); };
+  if (['string', 'lpwstr', 'lpstr', 'bstr'].includes(scalar.type)) return value;
+  if (scalar.type === 'i4') {
+    if (!/^[+-]?\d+$/.test(text) || Number(text) < -2147483648 || Number(text) > 2147483647) return invalid();
+    return text;
+  }
+  if (scalar.type === 'bool' || scalar.type === 'boolean') {
+    if (!['true', 'false', '1', '0'].includes(text)) return invalid();
+    return text;
+  }
+  if (scalar.type === 'float') {
+    if (!/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?$/.test(text) || !Number.isFinite(Number(text))) return invalid();
+    return text;
+  }
+  const match = /^(\d{4})-(\d{2})-(\d{2})(?:T(\d{2}):(\d{2}):(\d{2})(?:\.\d+)?)?(?:Z|([+-])(\d{2}):(\d{2}))?$/.exec(text);
+  if (!match) return invalid();
+  const [, year, month, day, hour, minute, second, , zoneHour, zoneMinute] = match;
+  const leap = Number(year) % 4 === 0 && (Number(year) % 100 !== 0 || Number(year) % 400 === 0);
+  const days = [31, leap ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][Number(month) - 1];
+  if (Number(year) < 1 || Number(month) < 1 || Number(month) > 12 || Number(day) < 1 || Number(day) > days
+    || Number(hour || 0) > 23 || Number(minute || 0) > 59 || Number(second || 0) > 59
+    || Number(zoneHour || 0) > 14 || Number(zoneMinute || 0) > 59
+    || (Number(zoneHour) === 14 && Number(zoneMinute) !== 0)) return invalid();
+  return text;
+}
+function rawNodeRows(part, doc, group, targets) {
+  const fingerprint = crc32(strToU8(doc.source)).toString(16);
+  return doc.nodes.map((node, index) => {
+    const removable = safeMetadataNode(part, doc, node);
+    const property = node.uri === NS.custom && node.local === 'property' ? node
+      : node.parent?.uri === NS.custom && node.parent.local === 'property' ? node.parent : null;
+    const key = part === CUSTOM_PART && property && safeMetadataNode(part, doc, property) ? attrValue(doc, property, 'name')
+      : part === 'meta.xml' && removable && node.uri === NS.meta && node.local === 'user-defined'
+        ? attrValue(doc, node, 'name', NS.meta) : '';
+    const field = removable && Object.entries(targets).find(([, list]) => list.some((target) =>
+      PART_NAMES[target.part] === part && target.uri === node.uri && target.local === node.local));
+    const attributes = Object.fromEntries(node.attrs.map((attr) => [attr.name, decodeEntities(attr.value)]));
+    return {
+      id: `office:${part}:${index}:${fingerprint}`, group, tag: node.name, value: nodeText(node),
+      native: `${part}:${node.name}`, part, path: nodePath(node), local: node.local, namespace: node.uri, index,
+      kind: key ? 'custom' : RAW_METADATA_PARTS.includes(part) ? 'metadata' : 'structure', attributes,
+      editable: key && removable && customScalar(doc, node, part === 'meta.xml') ? `custom:${key}` : field ? `field:${field[0]}` : null,
+      removable, protected: !removable,
+      reason: key && removable && !customScalar(doc, node, part === 'meta.xml') ? 'Tipe properti kustom ini tidak mendukung pengeditan teks.'
+        : removable ? '' : 'Struktur paket atau kontainer metadata hanya dapat dilihat.',
+    };
+  });
+}
+function fullRaw(inspected, bytes, file, subtype, validated, docs, targets, warnings) {
+  const rows = [];
+  for (const [kind, doc] of docs) rows.push(...rawNodeRows(PART_NAMES[kind], doc, kind, targets));
+  const custom = parsePart(partText(inspected, CUSTOM_PART), CUSTOM_PART);
+  if (custom) rows.push(...rawNodeRows(CUSTOM_PART, custom, 'custom', targets));
+  let directory;
+  let inflated = 0;
+  for (const entry of inspected.entries) {
+    if (entry.name !== '[Content_Types].xml' && entry.name !== '_rels/.rels'
+      && !/^xl\/_rels\/[^/]+\.rels$/.test(entry.name)) continue;
+    try {
+      let data = entry.data;
+      if (!data.length && entry.uncompressedSize) {
+        if (entry.uncompressedSize > 2 * 1024 * 1024 || inflated + entry.uncompressedSize > 8 * 1024 * 1024
+          || entry.uncompressedSize / Math.max(1, entry.compressedSize) > ZIP_LIMITS.maxDeflateRatio) {
+          throw new Error('Batas pembacaan relationship terlampaui.');
+        }
+        directory ||= readZipDirectory(bytes);
+        const source = directory.entries.find((item) => item.name === entry.name);
+        if (entry.method === 0) data = source.compressedData;
+        else if (entry.method === 8) data = inflateSync(source.compressedData, { out: new Uint8Array(entry.uncompressedSize + 1) });
+        else throw new Error('Metode kompresi relationship tidak didukung.');
+        inflated += entry.uncompressedSize;
+        if (data.length !== entry.uncompressedSize || crc32(data) !== entry.crc32) throw new Error('CRC relationship tidak sesuai.');
+      }
+      const doc = parsePart(decoder.decode(data), entry.name);
+      if (doc) rows.push(...rawNodeRows(entry.name, doc, entry.name === '[Content_Types].xml' ? 'ContentTypes' : 'Relationships', targets));
+    } catch (error) {
+      warnings.push(`Informasi "${entry.name}" tidak dapat ditampilkan: ${error.message}`);
+    }
+  }
+  const protectedRow = (id, group, tag, value, extra = {}) => ({
+    id, group, tag, value, native: tag, path: '', kind: 'file', attributes: {}, editable: null,
+    removable: false, protected: true, reason: 'Informasi file dan struktur ZIP hanya dapat dilihat.', ...extra,
+  });
+  for (const entry of inspected.entries) {
+    const { name, method, compressedSize, uncompressedSize, crc32: crc, flags } = entry;
+    rows.push(protectedRow(`zip:${name}`, 'ZIP', name, name, {
+      native: name, part: name, path: name, kind: 'zip-entry',
+      attributes: { name, method, compressedSize, uncompressedSize, crc32: crc, flags },
+    }));
+  }
+  const mime = inspected.mimetype || ({
+    docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+    xlsx: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+    pptx: 'application/vnd.openxmlformats-officedocument.presentationml.presentation',
+    docm: 'application/vnd.ms-word.document.macroEnabled.12',
+    xlsm: 'application/vnd.ms-excel.sheet.macroEnabled.12',
+    pptm: 'application/vnd.ms-powerpoint.presentation.macroEnabled.12',
+  })[subtype];
+  for (const [tag, value] of Object.entries({
+    SourceFile: file?.name || '', FileName: file?.name || '', FileSize: bytes.length,
+    FileType: subtype.toUpperCase(), MIMEType: mime || meta.mime, Signed: inspected.signed,
+    Macros: inspected.macros || validated.macro, EntryCount: inspected.entries.length,
+  })) rows.push(protectedRow(`file:${tag}`, 'File', tag, value));
+  return rows;
+}
 const FRESH_ROOTS = {
   core: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n'
     + `<cp:coreProperties xmlns:cp="${NS.cp}" xmlns:dc="${NS.dc}" xmlns:dcterms="${NS.dcterms}"`
@@ -203,15 +335,17 @@ function nativeCustomEntries(inspected, odf) {
     for (const node of doc?.findAll(NS.custom, 'property') || []) {
       const name = attrValue(doc, node, 'name');
       if (!name) continue;
-      const valueNode = node.children.find((child) => child.type === 'element' && (child.ns[child.prefix] || '') === NS.vt);
-      const value = valueNode ? doc.value(valueNode).trim() : '';
+      const scalar = customScalar(doc, node, false);
+      if (!scalar) continue;
+      const value = nodeText(scalar.node).trim();
       if (value) found.set(name, value);
     }
   } else {
     const doc = parsePart(partText(inspected, 'meta.xml'), 'meta.xml');
     for (const node of doc?.findAll(NS.meta, 'user-defined') || []) {
       const name = attrValue(doc, node, 'name', NS.meta);
-      const value = doc.value(node).trim();
+      if (!customScalar(doc, node, true)) continue;
+      const value = nodeText(node).trim();
       if (name && value) found.set(name, value);
     }
   }
@@ -325,8 +459,6 @@ export async function read(file, options = {}) {
       if (!value) continue;
       const tag = node.name;
       raw.push({ group, tag, value });
-      const local = localName(tag);
-      if (!MAPPED_LOCALS.has(local) && !STANDARD_LOCALS.has(local)) custom.push({ key: tag, value });
     }
   }
   raw.sort((a, b) => a.group.localeCompare(b.group) || a.tag.localeCompare(b.tag));
@@ -338,10 +470,12 @@ export async function read(file, options = {}) {
   if (inspected.signed) warnings.push(SIGNED_WARNING);
   if (inspected.macros) warnings.push(MACRO_WARNING);
   if (!inspected.valid) warnings.push('Struktur arsip Office tidak sepenuhnya valid. Periksa kembali file hasil.');
+  const rawFull = fullRaw(inspected, bytes, file, subtype, validated, docs, targets, warnings);
   return {
     fields,
     custom,
     raw,
+    rawFull,
     info: {
       subtype,
       signed: inspected.signed,
@@ -455,11 +589,11 @@ function customPropertyFragment(doc, key, value) {
 }
 function setValueOnCustom(doc, key, value) {
   const property = doc.findAll(NS.custom, 'property')
-    .find((node) => attrValue(doc, node, 'name') === key);
+    .find((node) => !doc.removedNodes.has(node) && attrValue(doc, node, 'name') === key);
   if (property) {
-    const valueNode = property.children.find((child) => child.type === 'element' && (child.ns[child.prefix] || '') === NS.vt);
-    if (valueNode) doc.setValue(valueNode, value);
-    else doc.insertRaw(property, `<vt:lpwstr>${encodeXml(value)}</vt:lpwstr>`);
+    const scalar = customScalar(doc, property, false);
+    const normalized = customScalarValue(scalar, value, key);
+    doc.setValue(scalar.node, normalized);
     return;
   }
   doc.insertRaw(doc.root, customPropertyFragment(doc, key, value));
@@ -495,7 +629,7 @@ export async function write(file, payload, options = {}, report = () => {}) {
   const parts = new Map();
   const loadPart = (kind) => {
     if (parts.has(kind)) return parts.get(kind);
-    const name = PART_NAMES[kind];
+    const name = PART_NAMES[kind] || (kind === 'custom' ? CUSTOM_PART : '');
     const text = partText(inspected, name);
     const part = text ? { name, doc: parsePart(text, name), rootText: text } : null;
     parts.set(kind, part);
@@ -528,24 +662,54 @@ export async function write(file, payload, options = {}, report = () => {}) {
     }
   }
   const replacements = new Map();
-  for (const kind of ['core', 'app', 'meta']) loadPart(kind);
-  for (const tag of (payload?.rawRemove || []).map((item) => asString(item).trim()).filter(Boolean)) {
+  for (const kind of ['core', 'app', 'meta', 'custom']) loadPart(kind);
+  const removeNode = (doc, node) => {
+    if (doc.removedNodes.has(node)) return;
+    doc.edits = doc.edits.filter((edit) => edit.start < node.start || edit.end > node.end);
+    doc.remove(node);
+  };
+  const locators = (payload?.rawRemove || []).filter((item) => item && typeof item === 'object')
+    .sort((a, b) => String(a.part).localeCompare(String(b.part)) || b.index - a.index);
+  const seenLocators = new Set();
+  for (const locator of locators) {
+    if (locator.id && seenLocators.has(locator.id)) continue;
+    if (locator.id) seenLocators.add(locator.id);
+    const part = [...parts.values()].find((item) => item?.name === locator.part);
+    const node = Number.isInteger(locator.index) ? part?.doc?.nodes[locator.index] : null;
+    if (!RAW_METADATA_PARTS.includes(locator.part) || (node && !safeMetadataNode(part.name, part.doc, node))) {
+      warnings.push(`Locator "${locator.id || locator.part}" dilindungi dan tidak dapat dihapus.`);
+      continue;
+    }
+    if (!node || !locator.id || locator.id !== nodeId(part.name, part.doc, locator.index)
+      || (locator.path && locator.path !== nodePath(node))
+      || (locator.local && locator.local !== node.local)
+      || (locator.namespace && locator.namespace !== node.uri)
+      || (locator.tag && locator.tag !== node.name)) {
+      warnings.push(`Locator "${locator.id || locator.part}" tidak ditemukan di metadata sumber terkini.`);
+      continue;
+    }
+    removeNode(part.doc, node);
+  }
+  for (const tag of (payload?.rawRemove || []).filter((item) => typeof item === 'string').map((item) => item.trim()).filter(Boolean)) {
     const entry = inspected.entries.find((item) => item.name === tag);
-    if (entry && !OFFICE_METADATA_PARTS.includes(tag) && tag !== 'mimetype' && tag !== '[Content_Types].xml') {
-      replacements.set(tag, null);
+    if (entry) {
+      warnings.push(`Entri "${tag}" dilindungi; hanya node metadata yang dapat dihapus.`);
       continue;
     }
     let matched = false;
+    let protectedMatch = false;
     for (const part of parts.values()) {
       if (!part?.doc) continue;
       for (const node of part.doc.nodes) {
-        if (node.type === 'element' && node.name.toLowerCase() === tag.toLowerCase()) {
-          part.doc.remove(node);
+        if (node.type !== 'element' || node.name.toLowerCase() !== tag.toLowerCase()) continue;
+        if (safeMetadataNode(part.name, part.doc, node)) {
+          removeNode(part.doc, node);
           matched = true;
-        }
+        } else protectedMatch = true;
       }
     }
-    if (!matched && !entry) warnings.push(`Tag "${tag}" tidak ditemukan di metadata yang dapat ditulis.`);
+    if (!matched) warnings.push(protectedMatch ? `Tag "${tag}" dilindungi dan tidak dapat dihapus.`
+      : `Tag "${tag}" tidak ditemukan di metadata yang dapat ditulis.`);
   }
   const customRemove = (payload?.customRemove || []).map((item) => asString(item).trim()).filter(Boolean);
   const customSet = (payload?.custom || []).filter((item) => {
@@ -557,22 +721,34 @@ export async function write(file, payload, options = {}, report = () => {}) {
   if (customRemove.length || customSet.length) {
     if (odf) {
       const part = ensurePart('meta');
+      if (part.doc.root.uri !== NS.office || part.doc.root.local !== 'document-meta') {
+        throw new AppError('UNSUPPORTED_CUSTOM_TYPE', 'Struktur meta.xml tidak mendukung pengeditan properti kustom.');
+      }
+      let parent = part.doc.findAll(NS.office, 'meta').find((node) => node.parent === part.doc.root);
+      if (customSet.length && (!parent || parent.selfClosing)) {
+        if (parent) part.doc.insertRaw(parent, '');
+        else part.doc.insert(part.doc.root, { uri: NS.office, local: 'meta', preferredPrefix: 'office' });
+        part.doc = parsePart(part.doc.toString(), part.name);
+        parent = part.doc.findAll(NS.office, 'meta').find((node) => node.parent === part.doc.root);
+      }
       for (const key of customRemove) removeCustom(part.doc, key, true);
       for (const item of customSet) {
         const key = asString(item.key).trim();
         const value = asString(item.value);
         const existing = part.doc.findAll(NS.meta, 'user-defined')
-          .find((node) => attrValue(part.doc, node, 'name', NS.meta) === key);
+          .find((node) => !part.doc.removedNodes.has(node) && attrValue(part.doc, node, 'name', NS.meta) === key);
         if (existing) {
-          part.doc.setValue(existing, value);
+          part.doc.setValue(existing, customScalarValue(customScalar(part.doc, existing, true), value, key));
         } else {
-          part.doc.insertRaw(part.doc.root,
-            `<meta:user-defined meta:name="${encodeXml(key)}">${encodeXml(value)}</meta:user-defined>`);
+          part.doc.insert(parent, {
+            uri: NS.meta, local: 'user-defined', preferredPrefix: 'meta', value,
+            attributes: [{ uri: NS.meta, prefix: 'meta', local: 'name', value: key },
+              { uri: NS.meta, prefix: 'meta', local: 'value-type', value: 'string' }],
+          });
         }
       }
     } else {
-      const text = partText(inspected, CUSTOM_PART) || FRESH_ROOTS.custom;
-      const doc = parsePart(text, CUSTOM_PART);
+      const doc = loadPart('custom')?.doc || parsePart(FRESH_ROOTS.custom, CUSTOM_PART);
       for (const key of customRemove) removeCustom(doc, key, false);
       for (const item of customSet) setValueOnCustom(doc, asString(item.key).trim(), asString(item.value));
       replacements.set(CUSTOM_PART, strToU8(doc.toString()));
@@ -588,7 +764,12 @@ export async function write(file, payload, options = {}, report = () => {}) {
       }
     }
   }
-  if (!replacements.size) throw new AppError('NO_CHANGES', 'Tidak ada metadata yang perlu ditulis.');
+  if (!replacements.size) {
+    if (!payload?.rawRemove?.length || !warnings.length) throw new AppError('NO_CHANGES', 'Tidak ada metadata yang perlu ditulis.');
+    const unchanged = await read(file, options);
+    return { blob: new Blob([bytes], { type: file?.type || meta.mime }), ...unchanged,
+      warnings: [...new Set([...warnings, ...unchanged.warnings])] };
+  }
   report({ stage: 'Menulis metadata ke arsip Office…', pct: 40 });
   let blob;
   try {
@@ -624,7 +805,7 @@ export async function write(file, payload, options = {}, report = () => {}) {
     }
   }
   return {
-    blob, fields: verified.fields, custom: verified.custom, raw: verified.raw,
+    blob, fields: verified.fields, custom: verified.custom, raw: verified.raw, rawFull: verified.rawFull,
     info: verified.info, warnings: finalWarnings,
   };
 }

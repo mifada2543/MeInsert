@@ -63,6 +63,10 @@
   border-collapse: collapse;
   font-size: 11px;
 }
+.raw-table tbody tr {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 48px;
+}
 .raw-table th {
   position: sticky;
   top: 0;
@@ -103,6 +107,54 @@
 .raw-table .raw-value {
   color: var(--ink-soft);
   overflow-wrap: anywhere;
+}
+.raw-pagination,
+.raw-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.raw-pagination {
+  justify-content: space-between;
+  margin-top: 12px;
+}
+.raw-details {
+  margin-top: 6px;
+}
+.raw-details summary {
+  cursor: pointer;
+  color: var(--muted);
+}
+.raw-details pre {
+  max-width: 48ch;
+  margin: 6px 0 0;
+  font-family: var(--mono);
+  font-size: 10px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.raw-table .raw-status {
+  min-width: 160px;
+  max-width: 260px;
+}
+.raw-readonly,
+.raw-pending,
+.raw-reason {
+  display: block;
+  margin-bottom: 6px;
+  color: var(--muted);
+  font-size: 10px;
+}
+.raw-readonly .icon {
+  width: 12px;
+  height: 12px;
+  margin-right: 4px;
+  vertical-align: middle;
+}
+.raw-table .is-pending-removal .raw-tag,
+.raw-table .is-pending-removal .raw-pending {
+  color: var(--danger);
 }
 @media (max-width: 700px) {
   .search-wrap input {
@@ -155,5 +207,10 @@
   }
   .raw-table .raw-value {
     margin-top: 4px;
+  }
+  .raw-table .raw-status {
+    max-width: none;
+    min-width: 0;
+    margin-top: 8px;
   }
 }

@@ -93,7 +93,7 @@ function setupEvents() {
   els.tabs.forEach((tab) => {
     tab.addEventListener('click', () => {
       state.activeTab = tab.dataset.tab;
-      renderWorkspace(ctx);
+      renderTabs(ctx);
     });
     tab.addEventListener('keydown', (event) => {
       const step = event.key === 'ArrowRight' ? 1 : event.key === 'ArrowLeft' ? -1 : 0;
@@ -105,7 +105,7 @@ function setupEvents() {
       const next = visibleTabs[(current + step + visibleTabs.length) % visibleTabs.length];
       next.focus();
       state.activeTab = next.dataset.tab;
-      renderWorkspace(ctx);
+      renderTabs(ctx);
     });
   });
   els.resetBtn.addEventListener('click', () => resetChanges(ctx));

@@ -132,6 +132,11 @@ and inspection use `core/zip-directory.js` (bounded central-directory reads
 through `Blob.slice()`) and `core/office-zip.js` (selective inflation of only
 metadata/preview parts with actual-byte decompression budgets).
 
+The Office adapter also returns `rawFull` for inspection of package structure,
+relationships, and the ZIP-entry inventory. These structural rows are read-only;
+only supported metadata can be edited or selectively removed. This is not a
+document-content editor and does not promise complete ExifTool tag parity.
+
 ### `assets/js/engines/**` — WASM / library bridges
 
 `exiftool.js` wraps the vendored ExifTool WASM runtime (`readTags`,
@@ -149,7 +154,7 @@ no gzip fallback. The request, decompression and metadata work stay local.
 
 The explicit image offline pack caches the same raw `.br` payload for
 portability, and a worker reuses a cached pack before fetching. The PWA engine
-cache (`meinsert-engine-v8`) also reuses the on-demand Brotli response. Because
+cache (`meinsert-engine-v9`) also reuses the on-demand Brotli response. Because
 no host sets `Content-Encoding`, Cache Storage holds exactly the same
 3,638,320 compressed bytes everywhere: that is the per-transfer and per-cache
 cost of the engine. The whole image offline pack is 4.822.717 bytes, and every
@@ -182,6 +187,12 @@ the UI and lets memory be reclaimed on dispose.
 and the workspace; `editor-changes.js` collects changes and the action bar;
 `editor-save.js` drives save/download; `editor-shell.js` builds the layout and
 progress UI.
+
+Editor panes are created once and cached for reuse, so switching tabs can
+reuse existing pane DOM rather than rebuild the form. The custom-tag
+`details` panel is closed by default and tracks its open state. These lifecycle
+changes are not evidence of zero-delay switching or uninterrupted audio;
+browser performance measurements are still needed.
 
 ### `assets/js/batch/**` — batch editor
 
@@ -323,8 +334,8 @@ assembles a ZIP and JSON/CSV report instead of a single download.
 `sw.js` treats the app as a precached, offline-first PWA with **two independent
 caches**:
 
-- **Shell cache** (`CACHE_VERSION`, e.g. `meinsert-v83`) holds the always-needed
-  app shell. **Engine cache** (`ENGINE_VERSION`, e.g. `meinsert-engine-v8`) holds
+- **Shell cache** (`CACHE_VERSION`, currently `meinsert-v84`) holds the always-needed
+  app shell. **Engine cache** (`ENGINE_VERSION`, currently `meinsert-engine-v9`) holds
   the optional format engines downloaded on demand. Separating them means a
   shell update never discards engines the user already paid to download, and
   clearing optional engines never removes shell assets. The two version markers
@@ -343,6 +354,11 @@ caches**:
   the new engine cache and reused from then on. Finally the worker deletes old
   `meinsert-*` caches except the two *active* caches, and calls
   `clients.claim()` to take control of the current page.
+- **v8 → v9 migration** — `migratePreviousEngineCache` recognizes the v8 cache,
+  refreshes `assets/js/formats/office.js`, and reuses unchanged image/media
+  entries. Migration from v7 and earlier retains the earlier refresh rules too.
+  Office is part of `OFFLINE_FEATURES.office.urls`, so a shell bump alone is
+  not sufficient to invalidate its cached adapter.
 - **Fetch** — GET requests only; anything cross-origin is ignored. A
   shell URL uses **cache-first against the shell cache**; any other cacheable
   asset (vendor library, WASM, format adapter) uses cache-first against the
@@ -400,5 +416,7 @@ transitively. This is why `browser-id3-writer.mjs` belongs to the audio feature,
 `office-xml.js`/`office-package.js` to the office feature and the shell.
 
 Bump `CACHE_VERSION` (`sw.js`) and `CURRENT_VERSION` (`assets/js/core/build.js`)
-together for shell changes. `ENGINE_VERSION` changes only when the optional
-engine format changes. New always-needed assets must be added to `SHELL_URLS`.
+together for shell changes. Bump `ENGINE_VERSION` when cached optional engines,
+format adapters, or their dependencies change, even if the WASM bytes do not.
+Review migration rules so changed assets are refreshed rather than copied from
+an older cache. New always-needed assets must be added to `SHELL_URLS`.

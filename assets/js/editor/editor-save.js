@@ -47,6 +47,7 @@ export function applyOutput(ctx, result) {
   state.values = valuesFromFields(state.adapter, result.fields || state.values);
   state.originalValues = { ...state.values };
   state.removedFields.clear();
+  state.rawRemove.clear();
   if (state.coverAction === 'set' && state.coverChosen) {
     state.coverOriginal = {
       mimeType: state.coverChosen.mimeType,
@@ -88,6 +89,8 @@ export function applyOutput(ctx, result) {
     fields: result.fields || state.values,
     custom: Array.isArray(result.custom) ? result.custom : state.readResult?.custom,
     raw: (documentFields || result.raw?.length) ? (result.raw || []) : state.readResult?.raw || [],
+    ...(Array.isArray(result.rawFull) ? { rawFull: result.rawFull.map((row) =>
+      row.group === 'File' && ['FileName', 'SourceFile'].includes(row.tag) ? { ...row, value: file.name } : row) } : {}),
     info: { ...(state.readResult?.info || {}), ...(result.info || {}) },
     warnings,
   };
@@ -121,6 +124,12 @@ export async function saveMetadata(ctx) {
   if (!state.adapter || state.status !== 'ready') return;
   const { payload, errors, count } = collectChanges(state, { validate: true });
   if (errors.length) {
+    if (state.customRows.length) {
+      state.customOpen = true;
+      state.activeTab = 'metadata';
+      renderWorkspace(ctx);
+      els.panel.querySelector('.custom-key')?.focus();
+    }
     showToast(errors[0], 'error', 7500);
     return;
   }

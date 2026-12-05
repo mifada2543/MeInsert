@@ -251,6 +251,10 @@ is authoritative for each file. These are the known caveats:
   MeInsert does not model.
 - **Namespace handling:** metadata XML is parsed namespace-aware, so arbitrary
   valid prefixes and default namespaces work without creating unbound prefixes.
+- **Raw inspector:** Office `rawFull` exposes package structure, relationships,
+  and an entry inventory for read-only inspection. It is not complete ExifTool
+  parity, and structural rows are not editable or selectively deletable. Only
+  supported metadata is writable; MeInsert is not a document-content editor.
 - **Write scope:** writes rewrite only the metadata parts
   (`docProps/core.xml`, `docProps/app.xml`, `meta.xml`, `docProps/custom.xml`).
   A SHA-256 ZIP-entry check verifies that every other entry is byte-identical,

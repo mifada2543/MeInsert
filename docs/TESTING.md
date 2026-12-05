@@ -72,6 +72,27 @@ HEIC, RAW still images, and RAW video are covered by the unit suites
 formats. If a fixture is unavailable (for example a licensed BRAW/R3D sample),
 report the case explicitly as `SKIP:` — a skip is **not** a pass.
 
+For the v2.1.3 editor/Office regression checks, run:
+
+```bash
+node --test tests/unit/custom-collapse.test.js tests/unit/tab-panes.test.js tests/unit/raw-view.test.js tests/unit/office-raw-full.test.js tests/unit/office-cache-migration.test.js tests/unit/batch-office-locators.test.js
+```
+
+These unit checks cover disclosure state, pane reuse, raw presentation, Office
+inspection, and cache migration. The migration test checks that v8 refreshes the
+Office adapter while reusing image/media entries. Unit results do not establish
+browser switching latency or audio smoothness. Browser follow-up should check
+retained pane DOM, the initially closed custom-tag disclosure, read-only Office
+structure/relationships/inventory, and supported metadata edits without treating
+the inspector as a document-content editor or complete ExifTool equivalent.
+
+`tests/e2e/workspace-tabs.mjs` (included in `test:e2e:all`) checks 600+ Office
+tags at 4× CPU throttling, retained drafts/search, disclosure state, and audio
+playback across tab switches. This simulation does not replace testing on a
+physical phone. The offline-real v8→v9 scenario checks server requests to prove
+that Office is refreshed without downloading WASM/media again, then opens Office
+offline.
+
 ### Selection and sharding
 
 CI splits the E2E suites across several runners. Recognized variables:
@@ -181,6 +202,26 @@ HEIC, gambar RAW, dan RAW video diuji lewat suite unit
 `tests/unit/raw-video.test.js`. Tidak ada skrip npm khusus untuk format tersebut.
 Bila fixture tidak tersedia (misalnya sampel BRAW/R3D berlisensi), laporkan kasus
 tersebut secara eksplisit sebagai `SKIP:` — skip **bukan** lulus.
+
+Untuk regresi editor/Office v2.1.3, jalankan:
+
+```bash
+node --test tests/unit/custom-collapse.test.js tests/unit/tab-panes.test.js tests/unit/raw-view.test.js tests/unit/office-raw-full.test.js tests/unit/office-cache-migration.test.js tests/unit/batch-office-locators.test.js
+```
+
+Tes unit ini mencakup status disclosure, pemakaian ulang pane, tampilan raw,
+inspeksi Office, dan migrasi cache. Tes migrasi memeriksa refresh adapter Office
+dari v8 sambil memakai ulang entri image/media. Hasil unit tidak membuktikan
+latensi perpindahan tab atau kelancaran audio di browser. Pemeriksaan browser
+lanjutan perlu menguji DOM pane yang dipertahankan, Tag kustom tertutup default,
+struktur/relationships/inventory Office yang read-only, dan edit metadata yang
+didukung; inspector bukan editor isi dokumen atau padanan lengkap ExifTool.
+
+`tests/e2e/workspace-tabs.mjs` (bagian dari `test:e2e:all`) menguji 600+ tag
+Office pada CPU throttle 4×, draf/pencarian yang dipertahankan, status disclosure,
+dan audio saat berpindah tab. Simulasi ini tidak menggantikan pengujian di HP
+fisik. Skenario offline-real v8→v9 memeriksa request server untuk membuktikan
+refresh Office tanpa mengunduh ulang WASM/media, lalu membuka Office offline.
 
 ### Seleksi dan sharding
 

@@ -39,6 +39,7 @@ const contentTypes = new Map([
 ]);
 let serveUpdated = false;
 let servedShellVersion = UPDATED_SHELL_VERSION;
+const serverRequests = [];
 function updatedBody(pathname) {
   const filePath = normalize(join(root, pathname));
   if (!filePath.startsWith(root) || !existsSync(filePath)) return null;
@@ -47,6 +48,7 @@ function updatedBody(pathname) {
 function serve() {
   const server = createServer((request, response) => {
     const pathname = decodeURIComponent(new URL(request.url || '/', 'http://127.0.0.1').pathname);
+    serverRequests.push(pathname);
     if (serveUpdated && ['/sw.js', '/assets/js/core/build.js'].includes(pathname)) {
       const body = updatedBody(pathname);
       if (body === null) {
@@ -531,6 +533,46 @@ try {
     assert.deepEqual([...requestedPaths(requests)].filter(isWasm), [pathOf(brotliHref)], 'offline reopen reused the cached Brotli payload');
     console.log('PASS: (k) gzip-only v3 cache upgraded to the current Brotli cache; offline reopen read tags');
     await context.setOffline(false);
+  }
+  {
+    const nextShell = `${CURRENT_VERSION}-office-migration-test`;
+    const officePath = './assets/js/formats/office.js';
+    console.log('STAGE: (l) seed v8 engine cache with a stale Office adapter');
+    await page.evaluate(async ({ version, officePath }) => {
+      const current = await caches.open(version);
+      const legacy = await caches.open('meinsert-engine-v8');
+      for (const request of await current.keys()) {
+        const response = await current.match(request);
+        await legacy.put(request, response);
+      }
+      await legacy.put(new URL(officePath, location.href).href, new Response('stale Office adapter', { headers: { 'content-type': 'text/javascript' } }));
+      await caches.delete(version);
+    }, { version: ENGINE_VERSION, officePath });
+    servedShellVersion = nextShell;
+    requests.length = 0;
+    serverRequests.length = 0;
+    await withTimeout(page.evaluate(async () => {
+      const registration = await navigator.serviceWorker.getRegistration();
+      await registration.update();
+    }), 60_000, 'Office migration registration.update()');
+    await cacheNamesHave(page, [nextShell, ENGINE_VERSION], 'v8 to v9 Office migration');
+    await cacheHas(page, ENGINE_VERSION, [officePath], 'fresh Office adapter');
+    const body = await page.evaluate(async ({ version, path }) => {
+      const cache = await caches.open(version);
+      return (await cache.match(new URL(path, location.href).href)).text();
+    }, { version: ENGINE_VERSION, path: officePath });
+    assert.equal(body, readFileSync(join(root, officePath.slice(2)), 'utf8'));
+    const paths = serverRequests;
+    assert.ok(paths.includes(pathOf(new URL(officePath, base).href)), 'migration must refetch Office');
+    assert.deepEqual(paths.filter(isWasm), [], 'migration must reuse the verified Brotli payload');
+    assert.equal(paths.some((path) => path.endsWith('/mediabunny.mjs')), false, 'migration must reuse media');
+    await context.setOffline(true);
+    await page.reload({ waitUntil: 'domcontentloaded', timeout: 60_000 });
+    await page.locator('#fileInput').setInputFiles(join(root, 'tests/fixtures/sample.docx'));
+    await page.locator('#field-title').waitFor({ timeout: 60_000 });
+    assert.ok(Number(await page.locator('#rawCount').textContent()) > 20, 'offline Office exposes the expanded inspector');
+    await context.setOffline(false);
+    console.log('PASS: (l) v8 to v9 refreshes Office only, reuses WASM/media, and reopens Office offline');
   }
   assert.deepEqual(errors, [], `unexpected page errors: ${errors.join('; ')}`);
   console.log('PASS: no page errors during any offline scenario');

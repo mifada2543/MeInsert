@@ -97,7 +97,8 @@ try {
   await page.locator('#field-title').waitFor({ timeout: 60000 });
   const value = 'Judul <img src=x onerror=alert(1)> — nilai asli';
   await page.locator('#field-title').fill(value);
-  await page.locator('.custom-head button').click();
+  await page.locator('.custom-head').click();
+  await page.locator('.custom-actions button').click();
   await page.locator('.custom-key').fill('Judul');
   await page.locator('[name="custom-tag-value"]').fill('Nilai');
   await page.locator('#field-title').evaluate((input) => { window.i18nOriginalField = input; input.focus(); input.setSelectionRange(2, 8); });

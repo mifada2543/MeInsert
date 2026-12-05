@@ -10,6 +10,7 @@ mengikuti [Semantic Versioning](https://semver.org/lang/id/).
 
 ## Daftar isi
 
+- [2.1.3 — 2026-12-05](#213--2026-12-05)
 - [2.1.2 — 2026-12-05](#212--2026-12-05)
 - [2.1.1 — 2026-12-01](#211--2026-12-01)
 - [2.1.0](#210)
@@ -20,6 +21,20 @@ mengikuti [Semantic Versioning](https://semver.org/lang/id/).
 - [1.4.1 — 2026-11-21](#141--2026-11-21)
 - [1.4.0 — 2026-11-21](#140--2026-11-21)
 - [1.3.0 — 2026-11-18](#130--2026-11-18)
+
+## [2.1.3] — 2026-12-05
+
+### Fixed
+
+- Perpindahan tab tanpa rebuild form editor.
+- Office `rawFull` dan penghapusan tag berbasis locator yang aman.
+- Nilai tag kustom Office bertipe angka/boolean divalidasi; tag kustom ODF baru ditulis di dalam `office:meta`.
+
+### Changed
+
+- Raw view memakai halaman berisi maksimal 100 baris; pencarian tetap mencakup seluruh tag dan atribut.
+- Tag kustom memakai panel yang dapat dibuka/tutup, default tertutup.
+- Versi aplikasi 2.1.3, cache shell `meinsert-v84`, dan engine `meinsert-engine-v9`; migrasi menyegarkan adapter Office tanpa mengunduh ulang media yang masih valid.
 
 ## [2.1.2] — 2026-12-05
 

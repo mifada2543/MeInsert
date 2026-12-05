@@ -14,7 +14,7 @@ Tanpa server. Tanpa upload. Tanpa akun.
 [Demo langsung](https://meinsert.my.id/) · [Editor satu file](https://meinsert.my.id/single.html) · [Mode batch](https://meinsert.my.id/batch.html) · [Dokumentasi](#dokumentasi-lanjutan)
 
 [![CI](https://github.com/mifada2543/meinsert/actions/workflows/ci.yml/badge.svg)](https://github.com/mifada2543/meinsert/actions/workflows/ci.yml)
-[![Versi](https://img.shields.io/badge/version-v2.1.2-blue?style=flat-square)](./package.json)
+[![Versi](https://img.shields.io/badge/version-v2.1.3-blue?style=flat-square)](./package.json)
 [![Lisensi](https://img.shields.io/badge/Lisensi-Source_Available-orange?style=flat-square)](./LICENSE)
 [![Client-side](https://img.shields.io/badge/100%25-client--side-lightgrey?style=flat-square)](#cara-memverifikasi-klaim-lokal)
 [![PWA](https://img.shields.io/badge/PWA-offline--ready-7B3FF2?style=flat-square)](https://meinsert.my.id/)
@@ -58,6 +58,7 @@ Menjalankan salinan lokal? Lihat [Instalasi cepat](#instalasi-cepat-xampp). Hala
 
 - **Privasi di perangkat.** Berkas dibaca dan ditulis di browser lewat WebAssembly dan Web Worker. Tidak ada upload ke server mana pun.
 - **Ringan dipasang.** Situs statis: tanpa backend dan tanpa langkah build saat deploy. Bisa dijalankan langsung dari XAMPP/Apache.
+- **Fokus editing.** Tag kustom tertutup secara default. Inspector Office menampilkan metadata, atribut, dan struktur paket; hanya metadata yang didukung dapat diedit atau dihapus.
 - **Siap offline.** App shell tersedia offline setelah cache terpasang; engine format dan WASM tersedia offline setelah sekali dimuat.
 
 Satu prinsip untuk tiga kebutuhan: edit satu file, proses massal per grup format, atau bersihkan metadata. Pada mode **bersihkan metadata** Anda dapat memilih profil Privasi, menghapus semua yang aman, atau mengatur sendiri per kategori. Hasilnya tetap ditinjau dan diverifikasi seperti biasa.

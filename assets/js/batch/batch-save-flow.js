@@ -28,6 +28,11 @@ export class BatchSaveFlow {
       if (asString(before[id]).trim()) changed.add(`remove:${id}`);
     }
     for (const key of rawRemove) {
+      if (key && typeof key === 'object') {
+        const exists = (item.readResult?.rawFull || []).some((row) => row.id === key.id && row.removable && !row.protected);
+        if (exists) changed.add(`raw:${key.id}`);
+        continue;
+      }
       const tag = asString(key).trim().toLowerCase();
       const exists = (item.readResult?.raw || []).some((row) => asString(row.tag).trim().toLowerCase() === tag);
       if (exists) changed.add(`raw:${tag}`);

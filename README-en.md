@@ -14,7 +14,7 @@ No backend. No uploads. No account.
 [Live demo](https://meinsert.my.id/) · [Single-file editor](https://meinsert.my.id/single.html) · [Batch mode](https://meinsert.my.id/batch.html) · [Documentation](#further-documentation)
 
 [![CI](https://github.com/mifada2543/meinsert/actions/workflows/ci.yml/badge.svg)](https://github.com/mifada2543/meinsert/actions/workflows/ci.yml)
-[![Version](https://img.shields.io/badge/version-v2.1.2-blue?style=flat-square)](./package.json)
+[![Version](https://img.shields.io/badge/version-v2.1.3-blue?style=flat-square)](./package.json)
 [![License](https://img.shields.io/badge/License-Source_Available-orange?style=flat-square)](./LICENSE)
 [![Client-side](https://img.shields.io/badge/100%25-client--side-lightgrey?style=flat-square)](#how-to-verify-the-local-only-claim)
 [![PWA](https://img.shields.io/badge/PWA-offline--ready-7B3FF2?style=flat-square)](https://meinsert.my.id/)
@@ -58,6 +58,7 @@ Running a local copy? See [Quick installation](#quick-installation-xampp). Local
 
 - **Local processing.** Files are read and written in the browser using WebAssembly and Web Workers. No file is uploaded to any server.
 - **Lightweight deployment.** Static files: no backend and no deployment build step. Runs directly on XAMPP/Apache.
+- **Focused editing.** Custom tags start collapsed. The Office inspector shows metadata, attributes, and package structure; only supported metadata can be edited or removed.
 - **Offline support.** The app shell works offline after caching completes; format engines and WASM work offline after they have been loaded once.
 
 One principle, three needs: edit a single file, process many files by format group, or clean metadata. In **clean metadata** mode you can choose the Privacy profile, remove everything safe, or pick categories yourself. Results are still reviewed and verified as usual.

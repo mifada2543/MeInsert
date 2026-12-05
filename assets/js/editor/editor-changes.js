@@ -12,6 +12,16 @@ export function inputSame(a, b, field) {
   if (field.type === 'tags') return JSON.stringify(asArray(a)) === JSON.stringify(asArray(b));
   return asString(a).trim() === asString(b).trim();
 }
+function uniqueRawRemovals(items) {
+  const seen = new Set();
+  return [...items].filter((item) => {
+    const key = typeof item === 'string' ? `tag:${item.normalize('NFC').trim().toLowerCase()}`
+      : item && typeof item === 'object' && item.id ? `id:${item.id}` : '';
+    if (!key || key === 'tag:' || seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
+}
 export function collectChanges(state, { validate = false } = {}) {
   const errors = [];
   const set = {};
@@ -98,7 +108,7 @@ export function collectChanges(state, { validate = false } = {}) {
         kind: 'coverFront',
       };
   const coverCount = cover ? 1 : 0;
-  const rawRemove = [...state.rawRemove];
+  const rawRemove = uniqueRawRemovals(state.rawRemove);
   if (xmpOnlyImage) {
     for (const name of new Set([...customRemove, ...rawRemove].map((key) => asString(key).trim()).filter(Boolean))) {
       if (!/^XMP[-.]/i.test(name)) errors.push(t('ui.unsupportedTagRemove', { v0: name }));

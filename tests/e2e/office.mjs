@@ -89,6 +89,23 @@ async function editSaveAndReread(page, base, file, sourceName, label) {
   assert.equal(preview.title, 'Contoh Judul', `${label}: preview shows the document title`);
   assert.match(preview.hint, /metadata/i, `${label}: preview is labeled as a metadata summary`);
   assert.equal(await page.locator('#field-title').inputValue(), 'Contoh Judul', `${label}: the source title was read`);
+  if (label === 'OOXML') {
+    await page.locator('#tabRaw').click();
+    await page.locator('.raw-toolbar input').fill('dc:title');
+    const titleRow = page.locator('.raw-table tbody tr').filter({ has: page.locator('.raw-tag', { hasText: /^dc:title$/ }) });
+    await titleRow.locator('.raw-edit').click();
+    assert.equal(await page.locator('#field-title').evaluate((input) => input === document.activeElement), true);
+    await page.locator('#tabRaw').click();
+    await page.locator('.raw-toolbar input').fill('dc:subject');
+    const subjectRow = page.locator('.raw-table tbody tr').filter({ has: page.locator('.raw-tag', { hasText: /^dc:subject$/ }) });
+    await subjectRow.locator('.raw-remove').click();
+    assert.equal(await subjectRow.locator('.raw-remove').getAttribute('aria-pressed'), 'true');
+    assert.equal(await subjectRow.locator('.raw-edit').isDisabled(), true);
+    await page.locator('.raw-toolbar input').fill('zip-entry');
+    assert.ok(await page.locator('.raw-readonly:visible').count() > 0);
+    assert.equal(await page.locator('.raw-remove:visible').count(), 0);
+    await page.locator('#tabMetadata').click();
+  }
   await page.locator('#field-title').fill('Judul Diubah');
   await page.locator('#field-title').blur();
   await page.locator('#saveBtn').click();
@@ -105,6 +122,10 @@ async function editSaveAndReread(page, base, file, sourceName, label) {
   await openSingle(page, base, saved);
   await waitForRead(page, `${label} re-read`);
   assert.equal(await page.locator('#field-title').inputValue(), 'Judul Diubah', `${label}: the re-read output reflects the saved title`);
+  if (label === 'OOXML') {
+    assert.equal(await page.locator('#field-subject').inputValue(), '', 'locator deletion persists after download and reread');
+    console.log('PASS: Office inspector redirects editing, stages safe deletion and protects ZIP rows');
+  }
   console.log(`PASS: ${label} edits, writes and re-reads a .${sourceName.split('.').pop()} download`);
 }
 const officeFixtures = [
