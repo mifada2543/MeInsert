@@ -112,6 +112,12 @@
   min-width: 0;
   min-height: 0;
 }
+.timed-text[data-mode="lyrics"][data-lyrics-preview="hidden"] .timed-text__screen {
+  display: none;
+}
+.timed-text[data-mode="lyrics"][data-lyrics-preview="hidden"] .timed-text__workspace {
+  grid-template-columns: minmax(0, 1fr);
+}
 .timed-text__preview-actions {
   position: absolute;
   bottom: 14px;
@@ -180,6 +186,12 @@
   font-weight: 700;
   letter-spacing: -0.02em;
   line-height: 1.25;
+}
+.timed-text__head-actions {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 8px;
 }
 .timed-text__close,
 .timed-text__ctrl,
@@ -259,6 +271,11 @@
   padding-top: 10px;
   padding-bottom: 10px;
 }
+.timed-text__preview-toggle[aria-pressed="true"] {
+  border-color: var(--brand);
+  background: var(--brand-soft);
+  color: var(--brand);
+}
 .timed-text__ctrl--utility {
   width: 36px;
   min-height: 36px;
@@ -299,6 +316,9 @@
 .timed-text__screen:fullscreen .timed-text__time-label {
   color: #f4f4f6;
 }
+.timed-text__screen:fullscreen .timed-text__preview-actions {
+  display: none;
+}
 .timed-text__video-frame {
   position: relative;
   display: inline-block;
@@ -317,6 +337,14 @@
 .timed-text[data-mode="lyrics"] .timed-text__video-frame {
   height: 100%;
   min-height: 240px;
+}
+.timed-text__screen:fullscreen .timed-text__video-frame,
+.timed-text[data-kind="audio"] .timed-text__screen:fullscreen .timed-text__video-frame,
+.timed-text[data-mode="lyrics"] .timed-text__screen:fullscreen .timed-text__video-frame {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  max-height: none;
 }
 .timed-text__media {
   display: block;
@@ -364,7 +392,9 @@
   flex-direction: column;
   justify-content: flex-start;
   gap: 6px;
+  box-sizing: border-box;
   padding: 18px 14px;
+  overflow-x: hidden;
   overflow-y: auto;
   text-align: center;
   scrollbar-width: thin;
@@ -377,14 +407,26 @@
 }
 .timed-text__karaoke-line {
   flex: 0 0 auto;
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+  overflow-wrap: anywhere;
+  padding: 0;
+  border: 0;
+  background: transparent;
   color: var(--tt-cue-color, #f5f5fc);
   font-family: var(--display);
   font-size: calc(15px * var(--tt-cue-size, 1));
   font-weight: var(--tt-cue-weight, 400);
   line-height: 1.5;
   opacity: .42;
+  text-align: inherit;
   text-shadow: var(--tt-cue-shadow, none);
+  cursor: pointer;
   transition: opacity 160ms ease, transform 160ms ease;
+}
+.timed-text__karaoke-line:hover {
+  opacity: .8;
 }
 .timed-text__karaoke-line.is-section {
   color: var(--accent-text);

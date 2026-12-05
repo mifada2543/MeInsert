@@ -48,6 +48,7 @@ let closeTimer = 0;
 let closeFinish = null;
 let closeAnimationEnd = null;
 let draftTimer = 0;
+let lyricsPreviewHidden = false;
 function reduceMotion() {
   try { return Boolean(globalThis.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches); } catch { return false; }
 }
@@ -568,6 +569,12 @@ function buildDialog() {
   bindText(title, () => t(state?.mode === 'subtitles' ? 'ui.timedTextTitleSubtitles' : 'ui.timedTextTitleLyrics'));
   const modeBadge = el('span', { className: 'timed-text__badge' });
   bindText(modeBadge, () => t(state?.mode === 'subtitles' ? 'ui.timedTextSubtitles' : 'ui.timedTextLyrics'));
+  const previewToggle = el('button', {
+    id: 'timedTextPreviewToggle',
+    className: 'timed-text__ctrl timed-text__preview-toggle',
+    type: 'button',
+    on: { click: () => toggleLyricsPreview() },
+  }, icon(lyricsPreviewHidden ? 'expand' : 'minimize'));
   const closeBtn = el('button', {
     className: 'timed-text__close',
     type: 'button',
@@ -626,7 +633,7 @@ function buildDialog() {
     'aria-label': translated(() => t('ui.timedTextCollapsePreview')),
     on: { click: () => togglePreviewCompact() },
   }, icon('minimize'));
-  const karaoke = el('div', { className: 'timed-text__karaoke', 'aria-hidden': 'true' });
+  const karaoke = el('div', { className: 'timed-text__karaoke' });
   const videoFrame = el('div', { className: 'timed-text__video-frame' }, mediaWrap, overlay, karaoke);
   const player = el('div', { className: 'timed-text__player' },
     videoFrame,
@@ -674,12 +681,13 @@ function buildDialog() {
   const lyricsHint = el('p', { className: 'timed-text__hint' });
   bindText(lyricsHint, () => t(state?.mode === 'subtitles' ? 'ui.timedTextHintVideo' : 'ui.timedTextHintAudio'));
   const lyricsRows = el('div', { className: 'timed-text__rows', id: 'timedTextRowsLyrics' });
+  const lyricsActions = el('div', { className: 'timed-text__toolbar timed-text__lyrics-actions', hidden: true });
   const lyricsPanel = el('section', {
     className: 'timed-text__panel-pane',
     id: 'timedTextPanelLyrics',
     role: 'tabpanel',
     'aria-labelledby': 'timedTextTabLyrics',
-  }, lyricsRows, lyricsHint);
+  }, lyricsActions, lyricsRows, lyricsHint);
   const addCueBtn = actionButton({ id: 'timedTextAddCue', iconName: 'plus', labelKey: 'ui.timedTextAddLine', onClick: () => addRow('subtitles') });
   const showBtn = el('button', { className: 'timed-text__btn timed-text__show', type: 'button', on: { click: () => toggleOverlayVariant() } }, icon('video'), el('span', { className: 'timed-text__btn-label' }));
   const subtitlesRows = el('div', { className: 'timed-text__rows', id: 'timedTextRowsSubtitles' });
@@ -754,7 +762,8 @@ function buildDialog() {
     },
   }, el('div', { className: 'timed-text__dialog-panel' },
     el('header', { className: 'timed-text__head' },
-      el('div', { className: 'timed-text__heading' }, modeBadge, title, rotateHint), closeBtn),
+      el('div', { className: 'timed-text__heading' }, modeBadge, title, rotateHint),
+      el('div', { className: 'timed-text__head-actions' }, previewToggle, closeBtn)),
     el('div', { className: 'timed-text__workspace' }, screen,
       el('div', { className: 'timed-text__editor-pane' }, tablist, body, stylePanel.element)),
     el('div', { className: 'timed-text__style-backdrop', hidden: true, on: { click: () => exitStyleMode() } }),
@@ -767,12 +776,12 @@ function buildDialog() {
     if (state && (event.key === DRAFT_PREFERENCE_KEY || event.key === null)) syncDraftControls();
   });
   refs = {
-    title, modeBadge, closeBtn, rotateHint, screen, player, videoFrame, karaoke, fullscreenBtn, compactBtn,
+    title, modeBadge, closeBtn, previewToggle, rotateHint, screen, player, videoFrame, karaoke, fullscreenBtn, compactBtn,
     styleBtnLyrics, styleBtnSubtitles, stylePanel, styleBackdrop: dialog.querySelector('.timed-text__style-backdrop'), saveLabel, body,
     mediaWrap, overlay, overlayText, playBtn, backBtn, fwdBtn, seek, timeLabel,
     tabs, tablist, panels: { lyrics: lyricsPanel, subtitles: subtitlesPanel },
     rows: { lyrics: lyricsRows, subtitles: subtitlesRows },
-    addLineBtn, addCueBtn, showBtn, fileInput,
+    addLineBtn, addCueBtn, showBtn, fileInput, previewActions, lyricsActions,
     exportVttBtn, exportLrcBtn, embedNote, draftLabel, keepDrafts, draftError, credit, saveBtn,
   };
   return dialog;
@@ -839,6 +848,26 @@ function updateRotateHint() {
   const portrait = typeof globalThis.matchMedia === 'function'
     && globalThis.matchMedia('(orientation: portrait)').matches;
   refs.rotateHint.hidden = !portrait || state?.mode !== 'subtitles' || Boolean(document.fullscreenElement);
+}
+function setLyricsPreview(hidden) {
+  lyricsPreviewHidden = hidden;
+  if (dialog) dialog.dataset.lyricsPreview = hidden ? 'hidden' : 'visible';
+  if (refs?.previewToggle) {
+    refs.previewToggle.replaceChildren(icon(hidden ? 'expand' : 'minimize'));
+    const label = t(hidden ? 'ui.timedTextExpandPreview' : 'ui.timedTextCollapsePreview');
+    refs.previewToggle.title = label;
+    refs.previewToggle.setAttribute('aria-label', label);
+    refs.previewToggle.setAttribute('aria-pressed', String(hidden));
+  }
+  if (refs?.addLineBtn && refs?.previewActions && refs?.lyricsActions) {
+    (hidden ? refs.lyricsActions : refs.previewActions).append(refs.addLineBtn);
+    refs.lyricsActions.hidden = !hidden;
+  }
+  requestAnimationFrame(() => { if (state) syncHighlights({ forceScroll: true }); });
+}
+function toggleLyricsPreview() {
+  if (state?.mode !== 'lyrics') return;
+  setLyricsPreview(!lyricsPreviewHidden);
 }
 function togglePreviewCompact() {
   if (!state || state.mode !== 'subtitles') return;
@@ -938,36 +967,27 @@ function skip(seconds) {
   try { media.currentTime = next; } catch { /* seek not ready */ }
   updatePlayer();
 }
-function centerRow(row, container) {
+function centerRow(row, container, behavior = reduceMotion() ? 'auto' : 'smooth') {
   if (!row || !container) return;
   const rowRect = row.getBoundingClientRect();
   const containerRect = container.getBoundingClientRect();
   const offset = container.scrollTop + (rowRect.top - containerRect.top);
-  const top = offset - container.clientHeight / 2 + rowRect.height / 2;
-  const behavior = reduceMotion() ? 'auto' : 'smooth';
+  const top = Math.max(0, offset - container.clientHeight / 2 + rowRect.height / 2);
   if (typeof container.scrollTo === 'function') container.scrollTo({ top, behavior });
   else container.scrollTop = top;
 }
-function alignRowTop(row, container) {
-  if (!row || !container) return;
-  const rowRect = row.getBoundingClientRect();
-  const containerRect = container.getBoundingClientRect();
-  const top = Math.max(0, container.scrollTop + rowRect.top - containerRect.top - 8);
-  if (typeof container.scrollTo === 'function') container.scrollTo({ top, behavior: 'auto' });
-  else container.scrollTop = top;
-}
-function followLyric(index) {
+function followLyric(index, behavior) {
   if (state?.mode !== 'lyrics') return;
   const safeIndex = Math.max(0, index);
-  alignRowTop(state.rows.lyrics[safeIndex], refs.body);
-  alignRowTop(refs.karaoke.children[safeIndex], refs.karaoke);
+  centerRow(state.rows.lyrics[safeIndex], refs.body, behavior);
+  centerRow(refs.karaoke.children[safeIndex], refs.karaoke, behavior);
 }
-function syncHighlights() {
+function syncHighlights({ forceScroll = false } = {}) {
   if (!state) return;
-  syncLyrics();
+  const lyricChanged = syncLyrics();
   syncCues();
   syncKaraoke();
-  followLyric(state.active.lyrics);
+  if (lyricChanged || forceScroll) followLyric(state.active.lyrics, forceScroll ? 'auto' : undefined);
   renderOverlay();
 }
 function syncLyrics() {
@@ -977,9 +997,10 @@ function syncLyrics() {
   for (let i = lines.length - 1; i >= 0; i -= 1) {
     if (lines[i].time > 0 && ms >= lines[i].time - TOLERANCE_MS) { index = i; break; }
   }
-  if (index === state.active.lyrics) return;
+  if (index === state.active.lyrics) return false;
   state.active.lyrics = index;
   state.rows.lyrics.forEach((row, i) => row.classList.toggle('is-active', i === index));
+  return true;
 }
 function syncCues() {
   const cues = state.data.subtitles?.cues || [];
@@ -993,15 +1014,28 @@ function syncCues() {
   state.rows.subtitles.forEach((row, i) => row.classList.toggle('is-active', i === index));
   centerRow(state.rows.subtitles[index], refs.body);
 }
+function seekLyricLine(index) {
+  if (!state || state.mode !== 'lyrics') return;
+  const line = state.data.lyrics?.lines?.[index];
+  if (!line) return;
+  selectRow('lyrics', index);
+  state.active.lyrics = -1;
+  seekTo(line.time);
+}
 function renderKaraoke() {
   if (!refs?.karaoke || !state) return;
   clear(refs.karaoke);
   const lines = state.data.lyrics?.lines || [];
-  for (const line of lines) {
-    const node = el('div', { className: 'timed-text__karaoke-line', dataset: { time: String(line.time) } }, line.text);
+  lines.forEach((line, index) => {
+    const node = el('button', {
+      className: 'timed-text__karaoke-line',
+      type: 'button',
+      dataset: { time: String(line.time), index: String(index) },
+      on: { click: () => seekLyricLine(index) },
+    }, line.text);
     if (/^\[[^\]]+\]$/.test(String(line.text).trim())) node.classList.add('is-section');
     refs.karaoke.append(node);
-  }
+  });
   syncKaraoke();
 }
 function syncKaraoke() {
@@ -1337,8 +1371,11 @@ function onGlobalKeydown(event) {
     trapFocus(event);
     return;
   }
-  if (event.target instanceof HTMLElement
-    && event.target.closest('input, textarea, select, button, [contenteditable="true"]')) return;
+  if (event.target instanceof HTMLElement) {
+    if (event.target.closest('input, textarea, select, [contenteditable="true"]')) return;
+    const button = event.target.closest('button');
+    if (button && !button.classList.contains('timed-text__karaoke-line')) return;
+  }
   if (event.code === 'Space' || event.key === ' ') {
     event.preventDefault();
     togglePlay();
@@ -1396,7 +1433,9 @@ export function openTimedTextEditor({ file, sidecar, onApply } = {}) {
   instance.dataset.fullscreen = 'false';
   instance.style.setProperty('--tt-video-ratio', '1.7777778');
   refs.compactBtn.hidden = mode !== 'subtitles';
-  refs.fullscreenBtn.hidden = mode !== 'subtitles';
+  refs.fullscreenBtn.hidden = false;
+  refs.previewToggle.hidden = mode !== 'lyrics';
+  setLyricsPreview(mode === 'lyrics' && lyricsPreviewHidden);
   refs.styleBtnLyrics.hidden = true;
   refs.styleBtnSubtitles.hidden = mode !== 'subtitles';
   refs.title.textContent = t(mode === 'subtitles' ? 'ui.timedTextTitleSubtitles' : 'ui.timedTextTitleLyrics');
@@ -1422,7 +1461,7 @@ export function openTimedTextEditor({ file, sidecar, onApply } = {}) {
   }
   state.active.lyrics = -1;
   state.active.subtitles = -1;
-  syncHighlights();
+  syncHighlights({ forceScroll: true });
   if (instance.open) {
     instance.focus();
     return;
@@ -1431,7 +1470,7 @@ export function openTimedTextEditor({ file, sidecar, onApply } = {}) {
   refs.closeBtn.focus();
   state.active.lyrics = -1;
   state.active.subtitles = -1;
-  syncHighlights();
+  syncHighlights({ forceScroll: true });
 }
 export function mountTimedTextButton({ container, ctx } = {}) {
   if (typeof document === 'undefined' || !ctx?.state) return null;
