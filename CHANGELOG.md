@@ -10,6 +10,7 @@ mengikuti [Semantic Versioning](https://semver.org/lang/id/).
 
 ## Daftar isi
 
+- [Unreleased](#unreleased)
 - [2.1.1 — 2026-12-01](#211--2026-12-01)
 - [2.1.0](#210)
 - [2.0.0 — 2026-11-27](#200--2026-11-27)
@@ -19,6 +20,27 @@ mengikuti [Semantic Versioning](https://semver.org/lang/id/).
 - [1.4.1 — 2026-11-21](#141--2026-11-21)
 - [1.4.0 — 2026-11-21](#140--2026-11-21)
 - [1.3.0 — 2026-11-18](#130--2026-11-18)
+
+## [Unreleased]
+
+### Documentation
+
+- README ID/EN dan kedua bagian `docs/security.md` diselaraskan dengan perilaku
+  editor: penyimpanan draf lirik/subtitle mati secara default dan hanya berjalan
+  setelah pengguna memilih **Simpan draf di perangkat ini**; mematikan opsi
+  menghentikan simpan dan pulih otomatis; **Hapus semua draf** menghapus draf lama
+  dan baru, lalu mematikan opsi. Preset metadata yang disimpan dapat memuat nilai
+  metadata lokal seperti nama kreator dan hak cipta.
+- Bagian CSP `docs/security.md` kini menyebut enam halaman (termasuk
+  `about.html`), membedakan meta CSP dari konfigurasi hosting di `_headers` dan
+  `.htaccess`, serta hasil pengecekan respons produksi 2026-12-05: header HTTP CSP
+  di `meinsert.my.id` hanya `frame-ancestors 'none'`. Tidak ada klaim bahwa
+  kebijakan header repo sudah aktif di produksi tanpa pengecekan ulang.
+- Dokumentasi PDF dan WASM disesuaikan: pratinjau inline memakai `<iframe>`
+  sandbox dengan tautan **Buka di tab baru** bila tampilan kosong; verifikasi
+  SHA-256 ExifTool memerlukan Web Crypto dan tidak lagi memakai fallback
+  `WebAssembly.validate`. `docs/ARCHITECTURE.md` ikut diperbarui.
+- Perubahan ini hanya dokumentasi; perilaku aplikasi tidak diubah.
 
 ## [2.1.1] — 2026-12-01
 

@@ -39,10 +39,20 @@ site, the host-injected Cloudflare beacon may appear in the Network panel; it
 is page-traffic telemetry, not part of the editing flow.
 
 Timed-text editing follows the same rule: audio/video previews come from
-`URL.createObjectURL(file)` (`blob:`), and line drafts and appearance
-preferences are written only to `localStorage`
-(`meinsert-timed-text-draft-v1-*` and `meinsert-timed-text-style-v1`). No lyric
-or subtitle text is uploaded, and the draft is cleared when you press **Apply**.
+`URL.createObjectURL(file)` (`blob:`), and drafts and appearance preferences
+stay in `localStorage` (`meinsert-timed-text-draft-v1-*`,
+`meinsert-timed-text-keep-drafts`, and `meinsert-timed-text-style-v1`). Draft
+saving is **off by default**: turn on **Save drafts on this device** first, then
+later edits are saved automatically. Turning the option off stops both automatic
+saving and restoration; text already open in the editor stays there, and the
+draft is cleared when you press **Apply**. **Delete all drafts** removes old and
+current drafts and turns the option off. No lyric or subtitle text is uploaded.
+
+PDF previews use a sandboxed `<iframe>` with a `blob:` URL typed as
+`application/pdf`. If the inline viewer is empty, use **Open in a new tab**
+(`target="_blank"`, `rel="noopener noreferrer"`) to view the file outside the
+page. Saved metadata presets can contain local metadata values such as creator
+names and copyright; presets stay in `localStorage` until deleted.
 
 Automated check (local server + Chromium):
 
@@ -50,9 +60,11 @@ Automated check (local server + Chromium):
 node tests/e2e/security.mjs
 ```
 
-The script asserts the CSP on all five HTML pages and fails if either the
-single-file or the batch open → edit → save flow makes a request to any other
-origin. Exit status 0 and `PASS:` lines mean the audit succeeded.
+The script checks the CSP on all six HTML pages, including `about.html`,
+compares the `_headers` and `.htaccess` policies, verifies sandboxed PDF
+previews, and fails if either the single-file or the batch open → edit → save
+flow makes a request to any other origin. Exit status 0 and `PASS:` lines mean
+the audit succeeded.
 
 ### 2. Airplane mode after the first visit
 
@@ -64,21 +76,42 @@ app shell. Then turn on **airplane mode** and:
 
 Everything still works because processing happens on the device. A format engine
 that has never been loaded before (for example the ExifTool WASM runtime) still
-needs one online download first.
+needs one online download first. The ExifTool integrity check uses SHA-256 via
+Web Crypto (`crypto.subtle.digest`); without Web Crypto the engine download
+fails instead of falling back to structural validation, so that engine requires
+a secure context (HTTPS or `localhost`).
 
 ### 3. The CSP makes external requests impossible
 
-All five HTML pages carry the following meta CSP:
+All six HTML pages — `index.html`, `single.html`, `batch.html`, `about.html`,
+`privacy.html`, and `Terms.html` — carry the following meta CSP:
 
 ```text
-default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; connect-src 'self'; img-src 'self' blob: data:; media-src 'self' blob:; style-src 'self'; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'; frame-src 'self' blob:; child-src 'self' blob:
+default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://static.cloudflareinsights.com; worker-src 'self'; connect-src 'self'; img-src 'self' blob: data:; media-src 'self' blob:; style-src 'self'; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'; frame-src 'self' blob:; child-src 'self' blob:
 ```
 
 `connect-src 'self'` makes the browser refuse every `fetch`, `XMLHttpRequest`,
 WebSocket, and `EventSource` to another origin: not merely "we did not write
 it", but **forbidden by policy**. `wasm-unsafe-eval` is required to run the WASM
-runtime and `frame-src blob:` is required for PDF previews. There is no
+runtime and `frame-src blob:` is required for sandboxed PDF previews.
+`https://static.cloudflareinsights.com` is allowed in `script-src` for the
+host-injected beacon; MeInsert itself adds no analytics script. There is no
 `'unsafe-inline'` and no external CDN.
+
+The `_headers` and `.htaccess` files in this repository are **hosting
+configuration**: they define the same HTTP CSP plus `frame-ancestors 'none'`
+(which meta CSP cannot express), `Permissions-Policy`, HSTS, `nosniff`,
+`X-Frame-Options: DENY`, and `Referrer-Policy: no-referrer`.
+`tests/e2e/security.mjs` checks that the two configs agree with each other and
+with the meta CSP on all six pages. These files describe how a host should serve
+the app; they do not prove what a live host actually sends. On 2026-12-05 the
+live responses for `https://meinsert.my.id/single.html` and `/about.html` were
+checked: the HTTP `Content-Security-Policy` header was `frame-ancestors 'none'`
+only (HSTS, `nosniff`, `X-Frame-Options: DENY`, and `Referrer-Policy:
+no-referrer` were present; no `Permissions-Policy` header was seen). The full
+directive set used on those pages currently comes from the meta CSP. Re-check
+the production response before claiming that the repository header policy is
+active on `meinsert.my.id`.
 
 ### 4. Automated audits
 
@@ -89,8 +122,9 @@ node tests/e2e/security.mjs       # CSP + origin + request shape
 npm run test:offline:real          # real Service Worker + Cache Storage
 ```
 
-`security.mjs` keeps the CSP and cross-origin checks and additionally audits the
-**shape** of every request during single and batch open → edit → save: no
+`security.mjs` keeps the CSP, header-config parity, sandboxed-PDF, and
+cross-origin checks and additionally audits the **shape** of every request
+during single and batch open → edit → save: no
 mutating methods (`POST`/`PUT`/`PATCH`/`DELETE`), no body, no upload
 content-type, and no query parameter carrying field values or file names. This
 catches an "upload" even if its endpoint were on the same origin.
@@ -132,8 +166,9 @@ never as `PASS`.
 
 > [!WARNING]
 > **The production host injects a Cloudflare Analytics beacon that is not in this
-> repository.** The CSP allows only `https://static.cloudflareinsights.com` for
-> that beacon; no analytics script is added by MeInsert itself. The beacon is
+> repository.** Both the meta CSP and the header configs allow
+> `https://static.cloudflareinsights.com` for that beacon; no analytics script is
+> added by MeInsert itself. The beacon is
 > for public-page traffic and performance statistics, not for reading files or
 > metadata changes.
 
@@ -172,11 +207,21 @@ mana pun. Di situs produksi, beacon Cloudflare dari host boleh muncul di panel
 Network; itu telemetri kunjungan halaman, bukan bagian dari alur pengeditan.
 
 Penyuntingan teks berirama mengikuti aturan yang sama: pratinjau audio/video
-berasal dari `URL.createObjectURL(file)` (`blob:`), dan draf baris serta
-preferensi tampilan hanya ditulis ke `localStorage`
-(`meinsert-timed-text-draft-v1-*` dan `meinsert-timed-text-style-v1`). Tidak ada
-teks lirik atau subtitle yang diunggah, dan draf dihapus saat Anda menekan
-**Terapkan**.
+berasal dari `URL.createObjectURL(file)` (`blob:`), dan draf serta preferensi
+tampilan hanya ditulis ke `localStorage` (`meinsert-timed-text-draft-v1-*`,
+`meinsert-timed-text-keep-drafts`, dan `meinsert-timed-text-style-v1`).
+Penyimpanan draf **mati secara default**: aktifkan **Simpan draf di perangkat ini**
+terlebih dahulu, setelah itu perubahan berikutnya tersimpan otomatis. Mematikan
+opsi menghentikan penyimpanan dan pemulihan otomatis; teks yang sedang dibuka
+tetap ada di dialog, dan draf dihapus saat Anda menekan **Terapkan**. **Hapus
+semua draf** menghapus draf lama maupun yang baru, lalu mematikan opsi. Tidak ada
+teks lirik atau subtitle yang diunggah.
+
+Pratinjau PDF memakai `<iframe>` sandbox dengan URL `blob:` bertipe
+`application/pdf`. Jika tampilan inline kosong, gunakan **Buka di tab baru**
+(`target="_blank"`, `rel="noopener noreferrer"`) untuk membuka berkas di luar
+halaman. Preset metadata yang disimpan dapat memuat nilai metadata lokal seperti
+nama kreator dan hak cipta; preset tetap di `localStorage` sampai dihapus.
 
 Pemeriksaan otomatis (server lokal + Chromium):
 
@@ -184,8 +229,10 @@ Pemeriksaan otomatis (server lokal + Chromium):
 node tests/e2e/security.mjs
 ```
 
-Skrip ini memastikan CSP ada di kelima halaman HTML dan gagal bila alur open →
-edit → save, baik satu file maupun batch, membuat permintaan ke origin lain.
+Skrip ini memeriksa CSP di keenam halaman HTML (termasuk `about.html`),
+mencocokkan konfigurasi `_headers` dan `.htaccess`, memeriksa pratinjau PDF yang
+disandbox, dan gagal bila alur open → edit → save, baik satu file maupun batch,
+membuat permintaan ke origin lain.
 Status keluar 0 dan baris `PASS:` berarti audit berhasil.
 
 ### 2. Mode pesawat setelah kunjungan pertama
@@ -199,20 +246,42 @@ menyimpan app shell. Setelah itu aktifkan **mode pesawat** dan:
 Semua langkah tetap berjalan tanpa jaringan karena pemrosesan terjadi di
 perangkat. Jika sebuah format engine (mis. ExifTool WASM) belum pernah dimuat
 sebelum mode pesawat aktif, engine itu perlu diunduh sekali saat masih online.
+Verifikasi integritas ExifTool memakai SHA-256 lewat Web Crypto
+(`crypto.subtle.digest`); tanpa Web Crypto unduhan engine gagal, bukan jatuh ke
+validasi struktural. Engine ini dengan demikian memerlukan konteks aman (HTTPS
+atau `localhost`).
 
 ### 3. CSP membuat permintaan eksternal mustahil
 
-Kelima halaman HTML memuat meta CSP berikut:
+Keenam halaman HTML — `index.html`, `single.html`, `batch.html`, `about.html`,
+`privacy.html`, dan `Terms.html` — memuat meta CSP berikut:
 
 ```text
-default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; connect-src 'self'; img-src 'self' blob: data:; media-src 'self' blob:; style-src 'self'; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'; frame-src 'self' blob:; child-src 'self' blob:
+default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://static.cloudflareinsights.com; worker-src 'self'; connect-src 'self'; img-src 'self' blob: data:; media-src 'self' blob:; style-src 'self'; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'; frame-src 'self' blob:; child-src 'self' blob:
 ```
 
 `connect-src 'self'` berarti browser menolak semua `fetch`, `XMLHttpRequest`,
 WebSocket, dan `EventSource` ke origin lain — bukan hanya "tidak kami tulis",
 tetapi **tidak diizinkan oleh kebijakan**. `wasm-unsafe-eval` diperlukan agar
-runtime WASM tetap bisa dijalankan; `frame-src blob:` diperlukan untuk
-pratinjau PDF. Tidak ada `'unsafe-inline'` dan tidak ada CDN eksternal.
+runtime WASM tetap bisa dijalankan; `frame-src blob:` diperlukan untuk pratinjau
+PDF bersandbox. `https://static.cloudflareinsights.com` diizinkan di `script-src`
+untuk beacon yang disuntikkan host; MeInsert sendiri tidak menambahkan skrip
+analitik. Tidak ada `'unsafe-inline'` dan tidak ada CDN eksternal.
+
+Berkas `_headers` dan `.htaccess` di repositori ini adalah **konfigurasi
+hosting**: keduanya menetapkan HTTP CSP yang sama ditambah `frame-ancestors
+'none'` (yang tidak bisa dinyatakan di meta CSP), `Permissions-Policy`, HSTS,
+`nosniff`, `X-Frame-Options: DENY`, dan `Referrer-Policy: no-referrer`.
+`tests/e2e/security.mjs` memastikan kedua konfigurasi saling cocok dan cocok
+dengan meta CSP di keenam halaman. Berkas itu menjelaskan cara host seharusnya
+menyajikan aplikasi; berkas itu tidak membuktikan apa yang benar-benar dikirim
+host langsung. Pada 2026-12-05 respons langsung
+`https://meinsert.my.id/single.html` dan `/about.html` diperiksa: header HTTP
+`Content-Security-Policy` hanya berisi `frame-ancestors 'none'` (HSTS, `nosniff`,
+`X-Frame-Options: DENY`, dan `Referrer-Policy: no-referrer` hadir; tidak ada
+header `Permissions-Policy`). Kumpulan direktif lengkap yang dipakai halaman itu
+saat ini berasal dari meta CSP. Periksa ulang respons produksi sebelum
+menyatakan kebijakan header dari repo sudah aktif di `meinsert.my.id`.
 
 ### 4. Audit otomatis
 
@@ -223,8 +292,9 @@ node tests/e2e/security.mjs       # CSP + asal + bentuk request
 npm run test:offline:real          # Service Worker sungguhan + Cache Storage
 ```
 
-`security.mjs` tetap memeriksa CSP di kelima halaman dan menolak request lintas
-origin. Selain itu, untuk alur open → edit → save (single **dan** batch) skrip
+`security.mjs` tetap memeriksa CSP di keenam halaman, kesesuaian konfigurasi
+header, pratinjau PDF bersandbox, dan menolak request lintas origin. Selain itu,
+untuk alur open → edit → save (single **dan** batch) skrip
 mengaudit **setiap request**: tidak boleh ada `POST`/`PUT`/`PATCH`/`DELETE`,
 tidak boleh ada body, tidak boleh ada content-type upload, dan tidak boleh ada
 query string yang membawa nilai field atau nama berkas. Dengan demikian tes
@@ -271,8 +341,9 @@ dijalankan tanpa merusak isolasi dicetak sebagai `SKIP:` dengan alasan — bukan
 
 > [!WARNING]
 > **Host produksi menyuntikkan beacon Cloudflare Analytics yang TIDAK ada di
-> repositori ini.** CSP hanya mengizinkan `https://static.cloudflareinsights.com`
-> untuk beacon tersebut; MeInsert sendiri tidak menambahkan skrip analitik.
+> repositori ini.** Baik meta CSP maupun konfigurasi header mengizinkan
+> `https://static.cloudflareinsights.com` untuk beacon tersebut; MeInsert sendiri
+> tidak menambahkan skrip analitik.
 > Beacon itu dipakai untuk statistik trafik dan performa halaman publik, bukan
 > untuk membaca berkas atau perubahan metadata.
 

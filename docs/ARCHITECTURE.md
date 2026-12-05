@@ -140,10 +140,12 @@ vendored libraries loaded inside the workers (Mediabunny, pdf-lib,
 browser-id3-writer, fflate). The ExifTool worker fetches the content-hashed raw
 Brotli asset (`.br`) on the first image operation (3,638,320 bytes). The host
 serves those bytes verbatim as `application/wasm` with no `Content-Encoding`, so
-Fetch never expands the response. The worker verifies the compressed SHA-256,
-decodes with native Brotli where available or the bundled ~91 KB JavaScript
-decoder otherwise, then checks the expanded WASM length and SHA-256. There is no
-gzip fallback. The request, decompression and metadata work stay local.
+Fetch never expands the response. The worker verifies the compressed SHA-256
+first, decodes with native Brotli where available or the bundled ~91 KB
+JavaScript decoder otherwise, then checks the expanded WASM length and SHA-256.
+Both hashes use Web Crypto (`crypto.subtle.digest`); without it the engine fails
+with an error, and the former `WebAssembly.validate` fallback is gone. There is
+no gzip fallback. The request, decompression and metadata work stay local.
 
 The explicit image offline pack caches the same raw `.br` payload for
 portability, and a worker reuses a cached pack before fetching. The PWA engine
@@ -186,6 +188,8 @@ progress UI.
 `batch-view.js` / `batch-controller` orchestration, `batch-item.js`,
 `batch-groups-view.js`, `batch-detail-view.js`, `batch-preview.js`, and
 `batch-history.js` manage selection, grouping, preview, and undo per group;
+PDF previews in both single and batch views use a sandboxed iframe with a typed
+`blob:` URL and an "open in a new tab" link for empty inline viewers.
 `batch-limits.js` enforces per-type limits; `batch-processor.js` and
 `batch-save-flow.js` drive worker reads/writes and verification;
 `batch-report.js` builds JSON/CSV reports; `batch-zip.js` streams a ZIP to disk
@@ -210,7 +214,9 @@ Newer shell and utility modules:
   audio/video mode, two-column preview, karaoke view, per-line timestamping, a
   video-only floating appearance card with a dark (non-blurred) backdrop (click
   outside to close), a context-switching primary button (**Apply** /
-  **Save preference**), and local draft saving.
+  **Save preference**), and draft saving that is off until the user opts in with
+  **Save drafts on this device**. Turning it off stops saving and restoration;
+  **Delete all drafts** clears current and legacy drafts and turns it off.
 
 The standalone `about.html` page uses `assets/css/pages/about.css` and is part of
 the precached app shell. `review-dialog.js` is the confirmation step: it renders
@@ -261,8 +267,11 @@ Each stage in detail:
    as a `trim` history change. `normalizeTrim()` from `core/media-cut.js`
    validates the range against the media duration and `CUT_MODES` (`copy` is the
    safe default, `precise` may transcode). Line drafts autosave to `localStorage`
-   keyed by file identity and are cleared on **Apply**; appearance preferences
-   persist separately in `meinsert-timed-text-style-v1`. The preference panel
+   keyed by file identity only after the user enables draft saving; they are
+   cleared on **Apply**, while **Delete all drafts** removes current and legacy
+   drafts and disables the option. Appearance preferences persist separately in
+   `meinsert-timed-text-style-v1`, and saved metadata presets can contain local
+   values such as creator names and copyright. The preference panel
    is a compact card inside the editor pane: the `+ Line` / gear / `Show: Subtitle`
    toolbar stays visible above it, and the primary action remains **Save preference**.
    `ui/change-history.js#mountChangeHistory` opens the change-history panel

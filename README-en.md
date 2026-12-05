@@ -129,7 +129,7 @@ The **Lyrics & subtitles** button opens a two-column editor: media preview on th
 - **Editing:** type text, timestamp each line directly, import (`.lrc`, `.srt`, `.vtt`), and export timed text.
 - **Text appearance (video subtitles only):** the **gear** button opens a card for text colour, background colour/opacity, size, bold, shadow, position, and alignment, including a **MEeL** preset. LRC cannot store colours or backgrounds, so the button is not offered for lyrics.
 - **Card behaviour:** while the card is open the **+ Line** / gear ✕ / **Show: Subtitle** toolbar stays visible, the controls are arranged as compact rows, the editor is covered by a dark overlay (no blur), and the primary button becomes **Save preference** (stored in `localStorage`); when closed it returns to **Apply**. Click outside the card or press the gear ✕ to close; unsaved changes prompt **Discard** / **Save**.
-- **Drafts:** lines are saved automatically and cleared after **Apply**.
+- **Drafts:** saving is **off by default**. Turn on **Save drafts on this device** for automatic saving; turning it off stops saving and restoration. **Delete all drafts** removes old and current drafts and turns the option off; text already open stays in the dialog.
 - **Writing to the file:** the text is embedded inside the container, not into the video pixels. Lyrics can also become a track labelled "Lirik". The original file is never overwritten.
 
 | Format | Where it is stored |
@@ -202,6 +202,7 @@ Select **Save**, review the changes, and confirm. The output is read again and v
 ### User experience
 
 - **Light/dark theme** — follows the system or a manual preference, with no flash on load.
+- **PDF preview** — the inline view uses a sandboxed `<iframe>`. If the inline viewer is empty, an **Open in a new tab** link is available to view the file outside the page.
 - **Continuous media preview** — changing a thumbnail or discarding changes does not stop audio/video preview.
 - **Animated preview** — smooth open/close that keeps media playing and respects the system's reduced-motion setting.
 - **Comfortable on small screens** — theme, language, and settings move into the ☰ menu (which turns into ✕ when open); primary actions stay visible, secondary controls live in the **Options** panel.
@@ -212,6 +213,7 @@ Select **Save**, review the changes, and confirm. The output is read again and v
 
 - **Installable PWA** — install from the browser menu; the app shell and format dependencies work offline after first load.
 - **Storage & Offline settings** — choose *Frugal* (default), *Mostly ready*, or *Download everything*. Frugal mode is forced automatically when the browser enables Save-Data.
+- **Local metadata presets** — saved or imported presets can contain local metadata values such as creator names and copyright; they stay in the browser until deleted in the presets menu or by clearing site data.
 
 ## Limitations
 
@@ -249,7 +251,7 @@ You do **not** need `npm install` to use the app. `npm install` and `npm run ven
 Use your browser's **Install / Add to Home Screen** action to install the PWA.
 
 > [!NOTE]
-> Stay online until the browser finishes caching the pages and main assets. Then the pages can open offline. Vendor libraries and ExifTool WASM (~27 MB) are fetched and cached on first use. In **Storage & Offline** you can choose Frugal, Mostly ready, or Download everything.
+> Stay online until the browser finishes caching the pages and main assets. Then the pages can open offline. Vendor libraries and ExifTool WASM (~27 MB) are fetched and cached on first use. WASM SHA-256 verification requires Web Crypto; without `crypto.subtle` the engine download fails instead of falling back to structural validation. In **Storage & Offline** you can choose Frugal, Mostly ready, or Download everything.
 
 Run a local server without XAMPP:
 
@@ -266,7 +268,7 @@ Hosting note: `.htaccess` is for Apache/XAMPP, `_headers` is for Netlify/Cloudfl
 3. There should be **no requests to any other address**; everything happens in your browser.
 4. After the first visit, switch on airplane mode: the pages and editor still work.
 
-The Content Security Policy blocks outgoing requests too, so this check is more than a promise.
+The Content Security Policy is delivered by a meta tag on six pages (`index`, `single`, `batch`, `about`, `privacy`, `Terms`) and is also configured in `_headers` / `.htaccess` for hosts; both block outgoing requests, so this check is more than a promise. The repo files are hosting configuration — whether they are active in production must be verified from the live response.
 
 Full guide plus a note about the production host's analytics beacon: [docs/security.md](docs/security.md). Automated check: `node tests/e2e/security.mjs`.
 

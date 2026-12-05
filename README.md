@@ -130,7 +130,7 @@ Tombol **Lirik & Subtitle** di editor membuka editor dua kolom: pratinjau media 
 - **Penyuntingan:** ketik teks, tandai waktu langsung di tiap baris, impor (`.lrc`, `.srt`, `.vtt`), dan ekspor teks berirama.
 - **Tampilan teks (khusus subtitle/video):** tombol **gear** membuka kartu pengaturan warna teks, warna dan opacity latar, ukuran, tebal, bayang, posisi, dan perataan, termasuk preset **MEeL**. Format LRC tidak menyimpan warna atau latar, sehingga tombol ini tidak tersedia untuk lirik.
 - **Perilaku kartu:** saat terbuka, toolbar **+ Baris** / gear ✕ / **Tampilkan: Subtitle** tetap terlihat, isi kartu dirapikan menjadi baris-baris kompak, editor meredup dengan overlay gelap (tanpa blur), dan tombol utama berubah menjadi **Simpan preferensi** (disimpan di `localStorage`); saat tertutup kembali menjadi **Terapkan**. Klik di luar kartu atau tekan gear ✕ untuk menutup; perubahan yang belum disimpan memunculkan pilihan **Batalkan** / **Simpan**.
-- **Draf:** baris tersimpan otomatis dan dihapus setelah **Terapkan**.
+- **Draf:** penyimpanan draf **mati secara default**. Aktifkan **Simpan draf di perangkat ini** agar baris tersimpan otomatis; mematikan opsi menghentikan simpan dan pulih otomatis. **Hapus semua draf** menghapus draf lama maupun baru, lalu mematikan opsi; teks yang sedang dibuka tetap ada di dialog.
 - **Penyimpanan ke berkas:** teks disisipkan ke dalam kontainer, bukan ke piksel video. Lirik juga bisa menjadi track berlabel "Lirik". File asli tidak pernah ditimpa.
 
 | Format | Tempat penyimpanan |
@@ -203,6 +203,7 @@ Klik **Simpan**, tinjau seluruh perubahan, lalu konfirmasi. Hasil dibaca ulang d
 ### Pengalaman pengguna
 
 - **Tema gelap/terang** — ikut sistem atau manual, tanpa flicker saat memuat.
+- **Pratinjau PDF** — tampilan inline memakai `<iframe>` sandbox. Jika pratinjau inline kosong, tautan **Buka di tab baru** tetap tersedia untuk membuka berkas di luar halaman.
 - **Pratinjau media kontinu** — mengganti thumbnail atau membatalkan perubahan tidak menghentikan pratinjau audio/video.
 - **Pratinjau beranimasi** — buka/tutup halus, tidak menghentikan putar media, dan menghormati pengaturan pengurangan gerak di sistem.
 - **Nyaman di layar kecil** — tombol tema, bahasa, dan pengaturan masuk ke menu ☰ (berubah menjadi ✕ saat terbuka); tombol aksi utama tetap terlihat, pengaturan lain ada di panel **Opsi**.
@@ -213,6 +214,7 @@ Klik **Simpan**, tinjau seluruh perubahan, lalu konfirmasi. Hasil dibaca ulang d
 
 - **PWA yang dapat dipasang** — pasang ke layar utama; app shell dan dependensi format tersedia offline setelah dimuat sekali.
 - **Penyimpanan & Offline** — pilih *Hemat* (default), *Siap sebagian*, atau *Unduh semuanya*. MeInsert otomatis memakai mode hemat jika browser mengaktifkan Save-Data.
+- **Preset metadata lokal** — preset yang disimpan atau diimpor dapat memuat nilai metadata lokal seperti nama kreator dan hak cipta; preset tetap di browser sampai dihapus lewat menu preset atau data situs dibersihkan.
 
 ## Keterbatasan
 
@@ -250,7 +252,7 @@ git clone https://github.com/mifada2543/meinsert.git MeInsert
 Gunakan menu browser **Install / Tambahkan ke layar utama** untuk memasang PWA.
 
 > [!NOTE]
-> Kunjungan pertama tetap online sampai browser selesai menyimpan halaman dan aset utamanya. Setelah itu halaman bisa dibuka offline. Library vendor dan ExifTool WASM (~27 MB) diambil saat pertama dipakai lalu disimpan. Di pengaturan **Penyimpanan & Offline** Anda bisa memilih mode Hemat, Siap sebagian, atau Unduh semuanya.
+> Kunjungan pertama tetap online sampai browser selesai menyimpan halaman dan aset utamanya. Setelah itu halaman bisa dibuka offline. Library vendor dan ExifTool WASM (~27 MB) diambil saat pertama dipakai lalu disimpan. Verifikasi integritas SHA-256 engine WASM memerlukan Web Crypto; tanpa `crypto.subtle` unduhan engine gagal, bukan memakai fallback validasi struktural. Di pengaturan **Penyimpanan & Offline** Anda bisa memilih mode Hemat, Siap sebagian, atau Unduh semuanya.
 
 Menjalankan server lokal tanpa XAMPP:
 
@@ -267,7 +269,7 @@ Catatan hosting: `.htaccess` untuk Apache/XAMPP, `_headers` untuk Netlify/Cloudf
 3. Seharusnya **tidak ada permintaan ke alamat lain**; semua proses terjadi di browser Anda.
 4. Setelah kunjungan pertama, aktifkan mode pesawat: halaman dan editor tetap bisa dipakai.
 
-Aturan keamanan konten (`Content-Security-Policy`) juga memblokir permintaan keluar, sehingga pemeriksaan ini bukan sekadar janji.
+Aturan keamanan konten (`Content-Security-Policy`) dikirim lewat tag meta di enam halaman (`index`, `single`, `batch`, `about`, `privacy`, `Terms`) dan dikonfigurasi pula di `_headers` / `.htaccess` untuk host; keduanya memblokir permintaan keluar, sehingga pemeriksaan ini bukan sekadar janji. Konfigurasi di repo adalah konfigurasi hosting — status aktif di produksi harus diverifikasi dari respons langsung.
 
 Panduan lengkap beserta penjelasan beacon analitik host produksi: [docs/security.md](docs/security.md). Pemeriksaan otomatis: `node tests/e2e/security.mjs`.
 
