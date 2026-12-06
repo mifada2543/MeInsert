@@ -92,16 +92,16 @@ for (const version of [9, 8, 7, 6, 5, 4, 3]) {
   });
 }
 
-test('migration chooses v9 before v8 and image fetch routing uses the fresh shell copy', async () => {
+test('migration chooses v9 before v8 and image adapter stays optional while camera mapping is shell', async () => {
   const { worker, current, fetched } = harness([8, 9]);
   await worker.migratePreviousEngineCache();
   assert.deepEqual(fetched.map(({ url }) => url).sort(), [image, engine].map(href).sort());
   assert.equal(await (await current.match(href(office))).text(), `v9:${office}`);
-  assert.ok(worker.SHELL_URLS.includes(`./${image}`));
+  assert.equal(worker.SHELL_URLS.includes(`./${image}`), false);
+  assert.ok(worker.SHELL_URLS.includes('./assets/js/core/camera-controls.js'));
   assert.ok(worker.optionalPathSet().has(new URL(href(image)).pathname));
-  // Even a stale optional image cannot shadow the current shell's static dependency.
-  await current.put(href(image), new Response('stale optional image'));
-  assert.equal(await (await worker.cacheFirst({ url: href(image) })).text(), 'shell:fresh-image');
+  // The migrated fresh optional copy is what image fetches serve.
+  assert.equal(await (await worker.cacheFirst({ url: href(image) })).text(), `fresh:${href(image)}`);
 });
 
 test('offline migration never copies stale image or ExifTool bridge as a fallback', async () => {

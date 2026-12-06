@@ -6,5 +6,5 @@
   "assets/vendor/brotli-decode.mjs": "sha384-M1QfU7wHXj4ergNAyKCYfBwMSSS8CkBz8esiHyASjDyk9kc7GTZgiNTylfbPAb0F",
   "assets/vendor/exiftool-wasm/index.js": "sha384-eRwOe1I/HBdLIOdG99rh/tr1z+6g11fotnkh59OakGpHafjwZ6LpNlt4AWUkY2pH",
   "assets/vendor/exiftool-wasm/zeroperl-522d094a89cc.wasm.br": "sha384-BJF4TIcZnGyNYDnGerWvRCBIcdvjU+m044QgON51BN7eU20Rffag4OLmUXaitbcd",
-  "sw.js": "sha384-TmQhUcKMNqqp/G2e4sG0eW33t8hD6f+YGSieJ4KuTbmkPm8b8Rw+adDZxE5loJ8w"
+  "sw.js": "sha384-K7zNNQtAny4H/67kH/QB4VxxX/g7BBYAzSGQ6Xi4vc7ZTYcBdh9d7R0ph3A6xy2L"
 }

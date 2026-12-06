@@ -87,9 +87,10 @@ Behavior to know about:
   Only stale `meinsert-*` caches are removed; both active caches are preserved.
 - For v2.1.4, v9 to v10 migration refreshes `formats/image.js` and
   `engines/exiftool.js`, reusing unchanged WASM/vendor/media. Migration from v8
-  also refreshes Office; earlier refresh rules remain cumulative. `image.js`
-  belongs to the shell for the editor's static import and remains listed in the
-  optional image feature.
+  also refreshes Office; earlier refresh rules remain cumulative. The editor's
+  camera-tag mapping lives in the lightweight shell module
+  `core/camera-controls.js`; `image.js` itself stays in the optional image
+  feature and is loaded on demand, never for unrelated formats such as MP3.
 - For v2.1.3, migration from engine v8 to v9 refreshes `formats/office.js` and
   reuses unchanged image/media entries. Older caches retain the earlier refresh
   rules too. Office is in `OFFLINE_FEATURES.office.urls`; updating only the shell

@@ -43,8 +43,9 @@ paket Office opsional. Migrasi
 dari v9 menyegarkan `formats/image.js` dan `engines/exiftool.js`, sambil memakai
 ulang WASM/vendor/media yang tidak berubah. Dari v8, `formats/office.js` juga
 disegarkan; v7 ke bawah tetap mengikuti aturan refresh terdahulu secara kumulatif.
-`image.js` harus tetap masuk `SHELL_URLS` untuk impor statis editor dan tetap
-tercantum dalam paket gambar opsional.
+`image.js` harus tetap di luar `SHELL_URLS` (pemetaan tag kamera berada pada
+modul shell `core/camera-controls.js`) dan hanya tercantum dalam paket gambar
+opsional, agar format lain tidak ikut menarik adapter gambar.
 
 ### Pra-rilis
 

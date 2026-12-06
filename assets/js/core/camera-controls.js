@@ -8,6 +8,26 @@ export const CAMERA_PRESETS = Object.freeze({
   focalLength: ['14 mm', '18 mm', '24 mm', '28 mm', '35 mm', '50 mm', '85 mm', '100 mm', '135 mm', '200 mm', '300 mm', '400 mm', '600 mm'],
   exposureCompensation: ['-3 EV', '-2 EV', '-1 EV', '-2/3 EV', '-1/3 EV', '+0 EV', '+1/3 EV', '+2/3 EV', '+1 EV', '+2 EV', '+3 EV'],
 });
+const EXPOSURE_TAG_NAMES = Object.freeze({
+  iso: ['ISO'],
+  shutter: ['ExposureTime'],
+  fNumber: ['FNumber'],
+  focalLength: ['FocalLength'],
+  exposureCompensation: ['ExposureCompensation'],
+  flash: ['Flash'],
+  whiteBalance: ['WhiteBalance'],
+});
+const XMP_FLASH_TAG_NAMES = Object.freeze(['FlashFired', 'FlashReturn', 'FlashMode', 'FlashFunction', 'FlashRedEyeMode']);
+const EXPOSURE_TAG_TO_ID = new Map();
+for (const [id, names] of Object.entries(EXPOSURE_TAG_NAMES)) {
+  for (const name of names) {
+    for (const prefix of ['EXIF', 'ExifIFD', 'XMP-exif']) EXPOSURE_TAG_TO_ID.set(`${prefix}:${name}`.toLowerCase(), id);
+  }
+}
+for (const name of XMP_FLASH_TAG_NAMES) EXPOSURE_TAG_TO_ID.set(`xmp-exif:${name.toLowerCase()}`, 'flash');
+export function exposureFieldForTag(tag) {
+  return EXPOSURE_TAG_TO_ID.get(String(tag ?? '').trim().replace(/#$/, '').toLowerCase()) || null;
+}
 export const FLASH_PARTS = Object.freeze([
   { id: 'fired', shift: 0, mask: 1, values: [0, 1] },
   { id: 'mode', shift: 3, mask: 24, values: [0, 1, 2, 3] },

@@ -31,7 +31,6 @@ const SHELL_URLS = [
   './assets/js/editor/editor-shell.js',
   './assets/js/editor/editor-changes.js',
   './assets/js/editor/editor-view.js',
-  './assets/js/formats/image.js',
   './assets/js/editor/editor-file.js',
   './assets/js/editor/editor-save.js',
   './assets/js/core/change-plan.js',

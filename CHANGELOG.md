@@ -59,8 +59,9 @@ mengikuti [Semantic Versioning](https://semver.org/lang/id/).
   ke `meinsert-engine-v10`. Migrasi v9 menyegarkan `formats/image.js` serta
   `engines/exiftool.js` tanpa mengunduh ulang WASM/vendor/media yang tidak berubah;
   migrasi dari v8 ke bawah juga mempertahankan refresh kumulatif adapter lama.
-  `image.js` kini masuk precache shell untuk impor statis editor, tetapi tetap
-  tercantum dalam paket gambar opsional. Semua penanda versi, badge README, tombol
+  Pemetaan tag kamera editor berada pada modul shell ringan
+  `core/camera-controls.js`; `image.js` tetap hanya dalam paket gambar
+  opsional agar format lain (mis. MP3) tidak ikut memuatnya. Semua penanda versi, badge README, tombol
   `about.html`, dan ekspektasi E2E diselaraskan.
 
 ### Fixed

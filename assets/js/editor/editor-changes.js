@@ -8,7 +8,7 @@ import { canRedo, canUndo } from '../core/history.js';
 import { PDF_STANDARD_KEYS, cloneSidecar, cloneTrim } from './editor-state.js';
 import { setEditingNavigation, singleEditing } from '../ui/editing-navigation.js';
 import { setReloadUnsafe } from '../core/reload-guard.js';
-import { exposureFieldForTag } from '../formats/image.js';
+import { exposureFieldForTag } from '../core/camera-controls.js';
 // ExifTool also accepts unqualified tag names and native EXIF/XMP aliases.
 const EXPOSURE_WRITE_ALIASES = new Map([
   ['iso', 'iso'], ['isospeedratings', 'iso'], ['photographicsensitivity', 'iso'],
