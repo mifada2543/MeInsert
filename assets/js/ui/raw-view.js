@@ -14,6 +14,7 @@ function rowDetails(row) {
 export function renderRaw(container, { raw = [], rawFull, query = '', onEdit, onRemove, isRemoved }) {
   const full = Boolean(rawFull);
   raw = rawFull || raw || [];
+  const hasStatus = full || raw.some((row) => row.rw);
   clear(container);
   if (!raw.length) {
     container.append(el('div', { className: 'empty-state' },
@@ -67,16 +68,16 @@ export function renderRaw(container, { raw = [], rawFull, query = '', onEdit, on
       ),
       value,
     );
-    if (full) {
+    if (hasStatus) {
       const status = el('td', { className: 'raw-status' });
       const actions = el('div', { className: 'raw-actions' });
       let edit;
-      if (row.editable) actions.append(edit = el('button', {
+      if (row.editable && (full || row.rw)) actions.append(edit = el('button', {
         className: 'button ghost small raw-edit', type: 'button', disabled: !onEdit,
         textContent: translated(() => t('ui.edit', { v0: row.tag })),
         on: { click: () => onEdit?.(row) },
       }));
-      if (row.removable && !row.protected) {
+      if (full && row.removable && !row.protected) {
         const marker = el('span', { className: 'raw-pending', textContent: translated(() => t('ui.willBeRemoved')) });
         const removed = () => isRemoved ? Boolean(isRemoved(row)) : pending.has(row);
         const remove = el('button', {
@@ -101,7 +102,13 @@ export function renderRaw(container, { raw = [], rawFull, query = '', onEdit, on
         actions.append(remove);
         status.append(marker);
       }
-      if (row.protected || (!row.editable && !row.removable)) {
+      if (row.rw) {
+        status.append(row.editable
+          ? el('span', { className: 'raw-rw', textContent: 'RW' })
+          : el('span', { className: 'raw-readonly' }, icon('lock'),
+            translated(() => t('ui.rawReadOnly')),
+          ));
+      } else if (full && (row.protected || (!row.editable && !row.removable))) {
         status.append(el('span', { className: 'raw-readonly' }, icon('lock'),
           translated(() => t('ui.rawReadOnly')),
         ));
@@ -137,7 +144,7 @@ export function renderRaw(container, { raw = [], rawFull, query = '', onEdit, on
     el('thead', {}, el('tr', {},
       el('th', { textContent: 'Tag' }),
       el('th', { textContent: translated(() => (t('ui.value'))) }),
-      full ? el('th', { textContent: translated(() => t('rawDiff.status')) }) : null,
+      hasStatus ? el('th', { textContent: translated(() => t('rawDiff.status')) }) : null,
     )),
     tbody,
   ));

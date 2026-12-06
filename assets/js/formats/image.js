@@ -29,6 +29,238 @@ export function xmpOnly(subtype) {
 function xmpCamera(subtype) {
   return xmpOnly(subtype);
 }
+/* Field info kamera yang dibaca dari file dan ditampilkan read-only. */
+const EXPOSURE_NUMBER_RE = /^[+-]?(?:\d+(?:\.\d+)?|\.\d+)(?:\s*\/\s*\d+(?:\.\d+)?)?$/;
+function exposureNumber(value) {
+  const text = asString(value).trim();
+  if (!EXPOSURE_NUMBER_RE.test(text)) return NaN;
+  const [numerator, denominator = '1'] = text.split('/');
+  return Number(denominator) ? Number(numerator) / Number(denominator) : NaN;
+}
+function exposureNumberText(number) {
+  return String(Number(number.toFixed(9)));
+}
+function normalizeIso(value) {
+  const text = asString(value).trim().replace(/^ISO\s+/i, '');
+  return /^\d+$/.test(text) && Number(text) > 0 ? String(Number(text)) : '';
+}
+function parseIso(value) {
+  const normalized = normalizeIso(value);
+  if (!normalized || Number(normalized) > 65535) invalidExposure('iso');
+  return normalized;
+}
+function invalidExposure(id) {
+  throw new AppError('INVALID_EXPOSURE', `Nilai kamera "${id}" tidak valid atau tidak didukung.`);
+}
+function shutterSeconds(value) {
+  const text = asString(value).trim();
+  if (!text) return NaN;
+  const fraction = text.match(/^(\d+(?:\.\d+)?)\s*\/\s*(\d+(?:\.\d+)?)$/);
+  if (fraction) {
+    const numerator = Number(fraction[1]);
+    const denominator = Number(fraction[2]);
+    return denominator ? numerator / denominator : NaN;
+  }
+  const number = exposureNumber(text.replace(/\s*s(?:ec(?:onds?)?)?\.?$/i, '').trim());
+  return Number.isFinite(number) ? number : NaN;
+}
+function normalizeShutter(value) {
+  const text = asString(value).trim();
+  const seconds = shutterSeconds(text);
+  if (!Number.isFinite(seconds) || seconds <= 0) return '';
+  if (seconds < 1) {
+    const reciprocal = 1 / seconds;
+    return `1/${Math.abs(reciprocal - Math.round(reciprocal)) < 0.00001 ? Math.round(reciprocal) : exposureNumberText(reciprocal)}`;
+  }
+  return `${exposureNumberText(seconds)} s`;
+}
+function parseShutter(value) {
+  const seconds = shutterSeconds(value);
+  if (!Number.isFinite(seconds) || seconds <= 0) invalidExposure('shutter');
+  return String(seconds);
+}
+function normalizeFNumber(value) {
+  const text = asString(value).trim();
+  const match = text.match(/^(?:f\s*\/?\s*)?(\d+(?:\.\d+)?)$/i);
+  return match && Number(match[1]) > 0 ? `f/${exposureNumberText(Number(match[1]))}` : '';
+}
+function parseFNumber(value) {
+  const text = asString(value).trim().replace(/^f\s*\/?\s*/i, '').trim();
+  const number = exposureNumber(text);
+  if (!Number.isFinite(number) || number <= 0) invalidExposure('fNumber');
+  return exposureNumberText(number);
+}
+function normalizeFocalLength(value) {
+  const text = asString(value).trim();
+  const match = text.match(/^(\d+(?:\.\d+)?)\s*(?:mm)?$/i);
+  return match && Number(match[1]) > 0 ? `${exposureNumberText(Number(match[1]))} mm` : '';
+}
+function parseFocalLength(value) {
+  const text = asString(value).trim().replace(/\s*mm\s*$/i, '').trim();
+  const number = exposureNumber(text);
+  if (!Number.isFinite(number) || number <= 0) invalidExposure('focalLength');
+  return exposureNumberText(number);
+}
+function normalizeExposureCompensation(value) {
+  const number = exposureNumber(asString(value).replace(/\s*EV$/i, ''));
+  if (!Number.isFinite(number)) return '';
+  return `${number < 0 ? '-' : '+'}${exposureNumberText(Math.abs(number))} EV`;
+}
+function parseExposureCompensation(value) {
+  const number = exposureNumber(asString(value).replace(/\s*EV$/i, ''));
+  if (!Number.isFinite(number)) invalidExposure('exposureCompensation');
+  return String(number);
+}
+const FLASH_LABELS = new Map([
+  [0, 'Mati'],
+  [1, 'Flash menyala'],
+  [5, 'Flash menyala, pantulan tidak terdeteksi'],
+  [7, 'Flash menyala, pantulan terdeteksi'],
+  [8, 'Wajib menyala, tidak menyala'],
+  [9, 'Wajib menyala, flash menyala'],
+  [13, 'Wajib menyala, pantulan tidak terdeteksi'],
+  [15, 'Wajib menyala, pantulan terdeteksi'],
+  [16, 'Dinonaktifkan, tidak menyala'],
+  [20, 'Dinonaktifkan, tidak menyala, pantulan tidak terdeteksi'],
+  [24, 'Auto, tidak menyala'],
+  [25, 'Auto, flash menyala'],
+  [29, 'Auto, flash menyala, pantulan tidak terdeteksi'],
+  [31, 'Auto, flash menyala, pantulan terdeteksi'],
+  [32, 'Tanpa fungsi flash'],
+  [48, 'Dinonaktifkan, tanpa fungsi flash'],
+  [65, 'Flash menyala, red-eye'],
+  [69, 'Flash menyala, red-eye, pantulan tidak terdeteksi'],
+  [71, 'Flash menyala, red-eye, pantulan terdeteksi'],
+  [73, 'Wajib menyala, red-eye'],
+  [77, 'Wajib menyala, red-eye, pantulan tidak terdeteksi'],
+  [79, 'Wajib menyala, red-eye, pantulan terdeteksi'],
+  [80, 'Dinonaktifkan, red-eye'],
+  [88, 'Auto, tidak menyala, red-eye'],
+  [89, 'Auto, flash menyala, red-eye'],
+  [93, 'Auto, flash menyala, red-eye, pantulan tidak terdeteksi'],
+  [95, 'Auto, flash menyala, red-eye, pantulan terdeteksi'],
+]);
+const FLASH_ENGLISH = new Map([
+  ['no flash', 0],
+  ['flash did not fire', 0],
+  ['flash fired', 1],
+  ['flash fired, return not detected', 5],
+  ['flash fired, return detected', 7],
+  // Exact PrintConv strings from Image::ExifTool::Exif::flash.
+  ...[
+    [0, 'No Flash'], [1, 'Fired'], [5, 'Fired, Return not detected'], [7, 'Fired, Return detected'],
+    [8, 'On, Did not fire'], [9, 'On, Fired'], [13, 'On, Return not detected'], [15, 'On, Return detected'],
+    [16, 'Off, Did not fire'], [20, 'Off, Did not fire, Return not detected'],
+    [24, 'Auto, Did not fire'], [25, 'Auto, Fired'], [29, 'Auto, Fired, Return not detected'], [31, 'Auto, Fired, Return detected'],
+    [32, 'No flash function'], [48, 'Off, No flash function'],
+    [65, 'Fired, Red-eye reduction'], [69, 'Fired, Red-eye reduction, Return not detected'], [71, 'Fired, Red-eye reduction, Return detected'],
+    [73, 'On, Red-eye reduction'], [77, 'On, Red-eye reduction, Return not detected'], [79, 'On, Red-eye reduction, Return detected'],
+    [80, 'Off, Red-eye reduction'], [88, 'Auto, Did not fire, Red-eye reduction'], [89, 'Auto, Fired, Red-eye reduction'],
+    [93, 'Auto, Fired, Red-eye reduction, Return not detected'], [95, 'Auto, Fired, Red-eye reduction, Return detected'],
+    [65, 'Flash fired, red-eye reduction'],
+  ].map(([code, label]) => [label.toLowerCase(), code]),
+]);
+const FLASH_LABEL_TO_CODE = new Map([...FLASH_LABELS].map(([code, label]) => [label.toLowerCase(), code]));
+function flashCode(value) {
+  const text = asString(value).trim();
+  const lower = text.toLowerCase();
+  if (FLASH_LABEL_TO_CODE.has(lower)) return FLASH_LABEL_TO_CODE.get(lower);
+  if (FLASH_ENGLISH.has(lower)) return FLASH_ENGLISH.get(lower);
+  if (/^\d+$/.test(text)) return Number(text);
+  const match = text.match(/^(?:Kode:\s*(\d+)|Unknown \((0x[0-9a-f]+|\d+)\))$/i);
+  return match ? Number(match[1] ?? match[2]) : null;
+}
+function normalizeFlash(value) {
+  const code = flashCode(value);
+  if (code === null) return asString(value).trim();
+  return FLASH_LABELS.get(code) || `Kode: ${code}`;
+}
+function parseFlash(value) {
+  const code = flashCode(value);
+  if (!Number.isInteger(code) || code < 0 || code > 65535) invalidExposure('flash');
+  return String(code);
+}
+const WHITE_BALANCE_LABELS = new Map([[0, 'Auto'], [1, 'Manual']]);
+function normalizeWhiteBalance(value) {
+  const text = asString(value).trim();
+  const lower = text.toLowerCase();
+  if (lower === 'auto') return 'Auto';
+  if (lower === 'manual') return 'Manual';
+  if (/^\d+$/.test(text)) {
+    const code = Number(text);
+    return WHITE_BALANCE_LABELS.get(code) || `Kode: ${code}`;
+  }
+  const match = text.match(/^(?:Kode:\s*(\d+)|Unknown \((\d+)\))$/i);
+  return match ? `Kode: ${Number(match[1] ?? match[2])}` : text;
+}
+function parseWhiteBalance(value) {
+  const text = asString(value).trim();
+  const lower = text.toLowerCase();
+  if (lower === 'auto') return '0';
+  if (lower === 'manual') return '1';
+  const match = text.match(/^(?:Kode:\s*)?(\d+)$/i);
+  if (!match || Number(match[1]) > 65535) invalidExposure('whiteBalance');
+  return String(Number(match[1]));
+}
+const EXPOSURE_DEFINITIONS = [
+  { id: 'iso', label: 'ISO', exifTag: 'EXIF:ISO', xmpTag: 'XMP-exif:ISO', normalize: normalizeIso, parse: parseIso },
+  { id: 'shutter', label: 'Kecepatan rana', exifTag: 'EXIF:ExposureTime', xmpTag: 'XMP-exif:ExposureTime', normalize: normalizeShutter, parse: parseShutter },
+  { id: 'fNumber', label: 'Bukaan lensa', exifTag: 'EXIF:FNumber', xmpTag: 'XMP-exif:FNumber', normalize: normalizeFNumber, parse: parseFNumber },
+  { id: 'focalLength', label: 'Panjang fokus', exifTag: 'EXIF:FocalLength', xmpTag: 'XMP-exif:FocalLength', normalize: normalizeFocalLength, parse: parseFocalLength },
+  { id: 'exposureCompensation', label: 'Kompensasi eksposur', exifTag: 'EXIF:ExposureCompensation', xmpTag: 'XMP-exif:ExposureCompensation', normalize: normalizeExposureCompensation, parse: parseExposureCompensation },
+  { id: 'flash', label: 'Flash', exifTag: 'EXIF:Flash', xmpTag: 'XMP-exif:Flash', normalize: normalizeFlash, parse: parseFlash },
+  { id: 'whiteBalance', label: 'Keseimbangan warna', exifTag: 'EXIF:WhiteBalance', xmpTag: 'XMP-exif:WhiteBalance', normalize: normalizeWhiteBalance, parse: parseWhiteBalance },
+];
+const EXPOSURE_IDS = EXPOSURE_DEFINITIONS.map(({ id }) => id);
+const EXPOSURE_NORMALIZE = Object.fromEntries(EXPOSURE_DEFINITIONS.map(({ id, normalize }) => [id, normalize]));
+const EXPOSURE_PARSE = Object.fromEntries(EXPOSURE_DEFINITIONS.map(({ id, parse }) => [id, parse]));
+const EXPOSURE_READ_ALIASES = Object.fromEntries(EXPOSURE_DEFINITIONS.map(({ id, exifTag, xmpTag }) => [
+  id,
+  [exifTag, `ExifIFD:${exifTag.slice(exifTag.indexOf(':') + 1)}`, xmpTag],
+]));
+const EXPOSURE_TAG_TO_ID = new Map();
+const XMP_FLASH_PARTS = ['FlashFired', 'FlashReturn', 'FlashMode', 'FlashFunction', 'FlashRedEyeMode'];
+function xmpFlashCode(tags) {
+  if (!XMP_FLASH_PARTS.some((name) => Object.hasOwn(tags, `XMP-exif:${name}`))) return undefined;
+  const part = (name, labels = {}) => {
+    const value = tags[`XMP-exif:${name}`];
+    if (value == null) return 0;
+    if (typeof value === 'boolean') return Number(value);
+    const text = asString(value).toLowerCase();
+    if (text === 'true' || text === 'yes') return 1;
+    if (text === 'false' || text === 'no') return 0;
+    const unknown = text.match(/^unknown \((\d+)\)$/);
+    return labels[text] ?? (unknown ? Number(unknown[1]) : exposureNumber(value));
+  };
+  const values = [part('FlashFired'), part('FlashReturn', { 'no return detection': 0, 'return not detected': 2, 'return detected': 3 }),
+    part('FlashMode', { unknown: 0, on: 1, off: 2, auto: 3 }), part('FlashFunction'), part('FlashRedEyeMode')];
+  if (values.some((value) => !Number.isInteger(value))) return undefined;
+  return values[0] | (values[1] << 1) | (values[2] << 3) | (values[3] << 5) | (values[4] << 6);
+}
+for (const name of XMP_FLASH_PARTS) EXPOSURE_TAG_TO_ID.set(`xmp-exif:${name.toLowerCase()}`, 'flash');
+for (const definition of EXPOSURE_DEFINITIONS) {
+  for (const tag of EXPOSURE_READ_ALIASES[definition.id]) {
+    EXPOSURE_TAG_TO_ID.set(tag.toLowerCase(), definition.id);
+  }
+}
+export function exposureFieldForTag(tag) {
+  return EXPOSURE_TAG_TO_ID.get(asString(tag).trim().replace(/#$/, '').toLowerCase()) || null;
+}
+function exposureFieldsFor(subtype) {
+  const xmp = xmpCamera(subtype);
+  return EXPOSURE_DEFINITIONS.map(({ id, label, exifTag, xmpTag, normalize, parse }) => ({
+    id,
+    section: 'kamera',
+    label,
+    type: 'text',
+    native: xmp ? xmpTag : exifTag,
+    readOnly: true,
+    unlockable: true,
+    normalize,
+    parse,
+  }));
+}
+export const EXPOSURE_FIELDS = exposureFieldsFor('jpeg');
 export function sectionsFor(subtype) {
   const base = [
     {
@@ -91,6 +323,7 @@ export function fieldsFor(subtype) {
         { id: 'lens', section: 'kamera', label: 'Lensa', type: 'text', native: 'EXIF:LensModel', placeholder: 'RF 24-70mm F2.8 L IS USM', maxLength: 150 },
         { id: 'dateTaken', section: 'kamera', label: 'Tanggal pengambilan', type: 'date', native: 'EXIF:DateTimeOriginal' },
       ];
+  camera.push(...exposureFieldsFor(subtype));
   if (xmpOnly(subtype)) return [...common, ...camera];
   const withComment = [
     ...common,
@@ -126,6 +359,7 @@ const READ_MAP = {
   label: ['Xmp.xmp.Label', 'XMP-xmp:Label'],
   identifier: ['XMP-dc:Identifier', 'IPTC:ObjectName'],
   location: ['XMP-iptcCore:Location', 'IPTC:Location'],
+  ...EXPOSURE_READ_ALIASES,
 };
 const READ_FIELDS = Object.entries(READ_MAP);
 const GPS_LAT_REF = ['GPS:GPSLatitudeRef', 'EXIF:GPSLatitudeRef', 'ExifIFD:GPSLatitudeRef', 'Composite:GPSLatitudeRef'];
@@ -145,6 +379,10 @@ const CAMERA_XMP_READ = {
   model: ['XMP-tiff:Model', 'EXIF:Model', 'IFD0:Model'],
   lens: ['XMP-aux:Lens', 'EXIF:LensModel', 'ExifIFD:LensModel'],
   dateTaken: preferReadTag('XMP-exif:DateTimeOriginal', READ_MAP.dateTaken),
+  ...Object.fromEntries(EXPOSURE_DEFINITIONS.map(({ id, xmpTag }) => [
+    id,
+    preferReadTag(xmpTag, READ_MAP[id]),
+  ])),
 };
 const CONTAINER_GPS_KEYS = ['Keys:GPSCoordinates', 'ItemList:GPSCoordinates', 'UserData:GPSCoordinates', 'QuickTime:GPSCoordinates'];
 const CONTAINER_GPS_KEY_SET = new Set(CONTAINER_GPS_KEYS);
@@ -280,6 +518,8 @@ function firstUsableTag(tags, keys, normalize, empty = '') {
   return empty;
 }
 export function mapTags(tags, subtype) {
+  const flash = xmpFlashCode(tags);
+  if (flash !== undefined) tags = { ...tags, 'XMP-exif:Flash': flash };
   const xmp = xmpOnly(subtype);
   const out = {};
   for (const [id, baseKeys] of READ_FIELDS) {
@@ -292,6 +532,7 @@ export function mapTags(tags, subtype) {
     else if (id === 'gpsLongitude') out[id] = coordinateFromTags(tags, keys, GPS_LON_REF, 'longitude');
     else if (id === 'gpsAltitude') out[id] = altitudeFromKeys(tags, keys);
     else if (id === 'rating') out[id] = firstUsableTag(tags, keys, gpsNumber);
+    else if (EXPOSURE_NORMALIZE[id]) out[id] = firstUsableTag(tags, keys, EXPOSURE_NORMALIZE[id]);
     else out[id] = firstUsableTag(tags, keys, asString);
   }
   if (out.gpsLatitude === '' && out.gpsLongitude === '') {
@@ -359,9 +600,16 @@ export function buildTagMap(payload, subtype) {
     identifier: ['XMP-dc:Identifier'],
     location: ['XMP-iptcCore:Location'],
   };
+  for (const definition of EXPOSURE_DEFINITIONS) {
+    map[definition.id] = [xmp ? definition.xmpTag : definition.exifTag];
+  }
   for (const [id, keys] of Object.entries(map)) {
     if (xmp && id === 'comment') continue;
     if (remove.has(id)) {
+      if (xmp && id === 'flash') {
+        clear(XMP_FLASH_PARTS.map((name) => `XMP-exif:${name}`));
+        continue;
+      }
       clear(keys);
       continue;
     }
@@ -388,6 +636,17 @@ export function buildTagMap(payload, subtype) {
       add(keys[1], altitude < 0 ? 'Below Sea Level' : 'Above Sea Level');
     } else if (id === 'rating') {
       add(keys[0], gpsNumber(value));
+    } else if (EXPOSURE_PARSE[id]) {
+      const parsed = EXPOSURE_PARSE[id](value);
+      if (xmp && id === 'flash') {
+        const code = Number(parsed);
+        // XMP's five components can represent only the seven EXIF flash bits.
+        if (code > 127) invalidExposure('flash');
+        const parts = [code & 1, (code >> 1) & 3, (code >> 3) & 3, (code >> 5) & 1, (code >> 6) & 1];
+        XMP_FLASH_PARTS.forEach((name, index) => add(`XMP-exif:${name}#`, String(parts[index])));
+      } else {
+        add(`${keys[0]}${id === 'flash' || id === 'whiteBalance' ? '#' : ''}`, parsed);
+      }
     } else if (id === 'gpsDate') {
       add(keys[0], toGpsDate(value));
     } else {
@@ -459,6 +718,9 @@ export async function write(file, payload, options = {}, report = () => {}) {
   const tagsAfter = await readTags(outputFile);
   const after = mapTags(tagsAfter, options.subtype);
   const warnings = verify(payload, after, options.subtype);
+  if (EXPOSURE_IDS.some((id) => Object.hasOwn(payload?.set || {}, id))) {
+    warnings.push('Data kamera ditulis manual, bukan data asli kamera.');
+  }
   return {
     blob,
     fields: after,
@@ -490,4 +752,7 @@ async function dispose() {
   const { disposeExifToolRuntime } = await import('../engines/exiftool.js');
   await disposeExifToolRuntime();
 }
-export default { meta, sections, fields, sectionsFor, fieldsFor, xmpOnly, read, write, dispose };
+export default {
+  meta, sections, fields, sectionsFor, fieldsFor, xmpOnly,
+  EXPOSURE_FIELDS, exposureFieldForTag, read, write, dispose,
+};

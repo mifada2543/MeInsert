@@ -29,6 +29,34 @@ combination.
 
 ## Global limits
 
+- **Photo camera data** — ISO, shutter speed, aperture, focal length, exposure
+  compensation, flash, and white balance are read-only by default. Only the
+  single-file editor's **Image data** tab (after **Raw tags**, images only) can
+  unlock editing after confirmation, then asks again
+  before saving changes. Unlocking alone does not change any value. Manually
+  written values may no longer reflect the original capture; edited output is
+  not proof of authenticity. Batch does not SET these fields, including through
+  presets or per-file drafts; metadata cleaning/removal remains available. The
+  camera summary appears only when at least one value was read. ISO writes are
+  limited to 1–65535; XMP Flash codes are limited to 0–127 because its structured
+  representation contains seven bits. Unsupported or malformed values are rejected,
+  not silently corrected. Native MakerNotes are not rewritten to match manual edits.
+- **Camera controls and inherited values** — standard presets are conveniences,
+  not a list of the only valid capture settings. **Value from file** retains
+  nonstandard existing values unchanged; unlocking without edits does not
+  fabricate missing/unknown tags. **Custom** accepts strictly numeric ISO,
+  aperture, fractional/seconds shutter speed, focal length, and signed EV, with
+  units separate from input. Alphabetic or malformed input produces an inline
+  error and blocks saving, rather than silently substituting a preset.
+  Flash is not a single on/off switch: its card exposes fired, mode
+  (unknown/on/off/auto), return detection (none/reserved/not-detected/detected),
+  no-function, and red-eye through explicit selects. Unknown/reserved bits in an
+  inherited EXIF code must survive unchanged unless explicitly edited; retaining
+  a source value is not permission to write an unsupported new XMP Flash code.
+  White balance describes only the tag's automatic/manual enum; uncommon source
+  codes are retained, not coerced. It neither supplies an unreported Kelvin
+  temperature nor changes pixel colours. Native MakerNotes are preserved rather
+  than updated to agree with manual settings, subject to the format limits below.
 - **File size** — up to 4 GB per file. Larger files are rejected before reading
   (`assets/js/editor/editor-state.js#MAX_FILE_SIZE`, checked in
   `editor/editor-file.js`).

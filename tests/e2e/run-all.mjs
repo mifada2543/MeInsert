@@ -34,6 +34,7 @@ const allSuites = [
   'cut-media',
   'change-history',
   'gps-tab',
+  'image-exposure',
   'v2-roadmap',
   'audio-extract',
 ];

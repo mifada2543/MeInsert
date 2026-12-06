@@ -159,7 +159,7 @@ dekompresi, dan kerja metadata tetap lokal.
 
 Paket offline gambar eksplisit menyimpan payload `.br` mentah yang sama untuk
 portabilitas, dan worker memakai ulang paket tersimpan sebelum fetch. Cache engine
-PWA (`meinsert-engine-v9`) juga memakai ulang respons Brotli sesuai permintaan.
+PWA (`meinsert-engine-v10`) juga memakai ulang respons Brotli sesuai permintaan.
 Karena tidak ada host yang menetapkan `Content-Encoding`, Cache Storage menyimpan
 persis 3.638.320 byte terkompresi di semua tempat: itulah biaya transfer dan cache
 per engine. Seluruh paket offline gambar 4.822.717 byte, dan semua fitur opsional
@@ -211,6 +211,35 @@ jenis; `batch-processor.js` dan `batch-save-flow.js` menggerakkan baca/tulis wor
 dan verifikasi; `batch-report.js` menyusun laporan JSON/CSV; `batch-zip.js`
 mengalirkan ZIP ke disk lewat File System Access API bila tersedia, jika tidak
 memakai memori (fflate).
+
+Field kamera foto (`iso`, `shutter`, `fNumber`, `focalLength`,
+`exposureCompensation`, `flash`, `whiteBalance`) dibaca dari EXIF/XMP dan default
+**hanya baca**. Field ini berada pada tab **Data gambar** setelah **Tag mentah**,
+khusus gambar di editor satu file. Penulisan hanya terjadi setelah dua
+konfirmasi pengguna (izinkan mengedit, lalu tetap simpan data buatan). Di batch,
+field bertanda `unlockable` tidak dirender sebagai input dan detail menampilkan
+seksi ringkasan "Info kamera (hanya baca)". Membuka kunci saja tidak mengubah data;
+nilai yang benar-benar diubah mungkin tidak lagi mencerminkan pengambilan foto.
+SET kamera dari draf grup maupun `itemPatches` diblokir; operasi penghapusan
+metadata tetap tersedia.
+
+Kontrol angka kamera memisahkan satuan dari nilai serta menyediakan preset standar
+dan nilai **Kustom** tervalidasi ketat: ISO bulat, bukaan/panjang fokus numerik,
+rana pecahan atau detik, serta kompensasi eksposur (EV) bertanda. Kesalahan inline
+memblokir simpan. Pilihan **Nilai dari file** mempertahankan nilai bawaan persis,
+terpisah dari daftar preset; membuka editor/kunci tidak memilih preset terdekat,
+menormalisasi nilai nonstandar, atau mengisi tag kosong/tidak diketahui dengan
+default.
+
+Kartu flash menampilkan setiap komponen EXIF Flash melalui kontrol eksplisit:
+fired, mode (unknown/on/off/auto), deteksi return
+(none/reserved/not-detected/detected), no-function, dan red-eye. Edit komponen
+harus mempertahankan bit unknown/reserved bawaan, bukan menyusun ulang kode hanya
+dari flag umum. White balance adalah enum EXIF otomatis/manual; kode bawaan yang
+tidak umum dipertahankan tanpa pemaksaan nilai. Tag ini tidak dianggap menyimpan
+Kelvin atau mengedit warna piksel. MakerNotes asli tetap dipertahankan, bukan
+diselaraskan dengan field kamera yang diubah manual; batas preservasi umum per
+format tetap berlaku.
 
 ### `assets/js/ui/**` — komponen UI bersama
 
@@ -341,9 +370,9 @@ lalu merakit ZIP dan laporan JSON/CSV alih-alih satu unduhan.
 `sw.js` memperlakukan aplikasi sebagai PWA offline-first dengan precache dan
 **dua cache independen**:
 
-- **Cache shell** (`CACHE_VERSION`, saat ini `meinsert-v84`) menyimpan app shell
+- **Cache shell** (`CACHE_VERSION`, saat ini `meinsert-v85`) menyimpan app shell
   yang selalu dibutuhkan. **Cache engine** (`ENGINE_VERSION`, saat ini
-  `meinsert-engine-v9`) menyimpan engine format opsional yang diunduh sesuai
+  `meinsert-engine-v10`) menyimpan engine format opsional yang diunduh sesuai
   permintaan. Pemisahan berarti pembaruan shell tidak pernah membuang engine yang
   sudah dibayar pengguna, dan membersihkan engine opsional tidak pernah menghapus
   aset shell. Kedua penanda dicerminkan oleh `CURRENT_VERSION` dan
@@ -364,11 +393,13 @@ lalu merakit ZIP dan laporan JSON/CSV alih-alih satu unduhan.
   dipakai ulang setelahnya. Terakhir worker menghapus cache `meinsert-*` lama
   kecuali dua cache *aktif*, lalu memanggil `clients.claim()` untuk mengontrol
   halaman saat ini.
-- **Migrasi v8 → v9** — `migratePreviousEngineCache` mengenali cache v8,
-  menyegarkan `assets/js/formats/office.js`, dan memakai ulang entri gambar/media
-  yang tidak berubah. Migrasi dari v7 dan sebelumnya tetap mempertahankan aturan
-  penyegaran lama. Office termasuk `OFFLINE_FEATURES.office.urls`, jadi bump shell
-  saja tidak cukup untuk membatalkan adapter yang tersimpan.
+- **Migrasi v9 → v10** — `migratePreviousEngineCache` memprioritaskan cache v9,
+  menyegarkan `assets/js/formats/image.js` dan `assets/js/engines/exiftool.js`,
+  serta memakai ulang WASM/vendor/media yang tidak berubah. Dari v8, adapter
+  Office juga disegarkan; aturan refresh versi sebelumnya tetap kumulatif.
+  `image.js` masuk `SHELL_URLS` agar impor statis editor bekerja offline dan
+  tetap tercantum dalam paket gambar opsional. Routing fetch gambar memakai
+  salinan shell terbaru; migrasi tidak menyalin adapter gambar lama ke engine v10.
 - **Fetch** — hanya request GET; apa pun lintas origin diabaikan. URL shell memakai
   **cache-first terhadap cache shell**; aset lain yang bisa di-cache (pustaka
   vendor, WASM, adapter format) memakai cache-first terhadap cache engine.

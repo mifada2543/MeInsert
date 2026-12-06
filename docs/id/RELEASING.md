@@ -37,11 +37,14 @@ berubah. Menambah URL ke `SHELL_URLS` tidak selalu perlu bump, karena mengubah
 `sw.js` sudah memicu `install`. `KNOWN_OPTIONAL_URLS` harus sama dengan gabungan
 `OFFLINE_FEATURES[*].urls`; tes manifest offline memeriksanya.
 
-Untuk v2.1.3, penanda aktif adalah shell `meinsert-v84` dan engine
-`meinsert-engine-v9`. Adapter Office termasuk paket Office opsional. Migrasi
-dari v8 harus menyegarkan `formats/office.js` sambil memakai ulang entri
-image/media yang tidak berubah; v7 ke bawah tetap mengikuti aturan refresh
-terdahulu juga.
+Untuk v2.1.4, penanda aktif adalah shell `meinsert-v85` dan engine
+`meinsert-engine-v10`; v2.1.3 memakai shell `meinsert-v84` dan engine v9. Adapter Office termasuk
+paket Office opsional. Migrasi
+dari v9 menyegarkan `formats/image.js` dan `engines/exiftool.js`, sambil memakai
+ulang WASM/vendor/media yang tidak berubah. Dari v8, `formats/office.js` juga
+disegarkan; v7 ke bawah tetap mengikuti aturan refresh terdahulu secara kumulatif.
+`image.js` harus tetap masuk `SHELL_URLS` untuk impor statis editor dan tetap
+tercantum dalam paket gambar opsional.
 
 ### Pra-rilis
 
@@ -59,7 +62,8 @@ npm run test:compat
 - [ ] Kedua badge README menampilkan versi tersebut.
 - [ ] `CACHE_VERSION` sama dengan `CURRENT_VERSION`; `ENGINE_VERSION` konsisten.
 - [ ] Aset opsional yang berubah disegarkan, bukan disalin basi saat migrasi;
-      jalankan `node --test tests/unit/office-cache-migration.test.js` untuk kasus v8.
+      jalankan `node --test tests/unit/office-cache-migration.test.js` untuk kasus
+      v9→v10, v8→v10, dan refresh kumulatif versi lebih lama.
 - [ ] Generator CSS dan kebijakan dijalankan bila sumbernya berubah.
 - [ ] Kehilangan data baru dicatat di
       [LIMITATIONS.md](LIMITATIONS.md).

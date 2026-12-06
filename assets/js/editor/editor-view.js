@@ -16,7 +16,9 @@ import { setEditorBadge, skeletonPanel, errorCard } from './editor-shell.js';
 import { syncActionBar } from './editor-changes.js';
 import { normalizeRawTag } from '../core/metadata-snapshot.js';
 import { isCommittedResult } from '../core/write-guard.js';
-import { cloneRows } from './editor-state.js';
+import { confirmAction } from '../ui/confirm.js';
+import { exposureFieldForTag } from '../formats/image.js';
+import { cloneRows, isExposureUnlocked, setExposureUnlocked } from './editor-state.js';
 import { beginChange, endChange, redo, undo } from '../core/history.js';
 import { t } from '../i18n/index.js';
 function fieldLabel(state, id) {
@@ -24,6 +26,7 @@ function fieldLabel(state, id) {
   return field?.label || id;
 }
 const NO_BROWSER_PREVIEW = new Set(['heic', 'dng', 'cr2', 'cr3', 'nef', 'arw', 'orf', 'rw2', 'raf', 'braw', 'r3d', 'arriraw']);
+const pendingUnlocks = new WeakSet();
 export function previewUrlFor(file, detection) {
   if (!file || !detection) return null;
   if (detection.id === 'rawVideo' || NO_BROWSER_PREVIEW.has(detection.subtype)) return null;
@@ -149,8 +152,11 @@ export function renderTabs(ctx) {
   const hasGps = Boolean(state.adapter && state.detection
     && fieldsBySection(state.adapter, state.detection.subtype).some((section) => section.id === 'lokasi'));
   if (state.activeTab === 'gps' && !hasGps) state.activeTab = 'metadata';
+  const hasImageData = state.adapter?.meta?.id === 'image';
+  if (state.activeTab === 'imageData' && !hasImageData) state.activeTab = 'metadata';
   for (const tab of els.tabs) {
     if (tab.dataset.tab === 'gps') tab.hidden = !hasGps;
+    if (tab.dataset.tab === 'imageData') tab.hidden = !hasImageData;
     const active = tab.dataset.tab === state.activeTab;
     tab.classList.toggle('is-active', active);
     tab.setAttribute('aria-selected', String(active));
@@ -170,12 +176,16 @@ export function renderTabs(ctx) {
 }
 function computePaneSignature(state, tab) {
   const signature = [state.readToken, state.status, state.adapter, state.detection, state.readResult];
+  const unlockedSignature = JSON.stringify([...(state.unlockedFields || [])].sort());
   if (tab === 'raw') {
     const raw = state.readResult?.rawFull || state.readResult?.raw;
-    return [...signature, raw, raw?.length || 0, JSON.stringify([...state.rawRemove])];
+    return [...signature, raw, raw?.length || 0, JSON.stringify([...state.rawRemove]), unlockedSignature];
   }
-  const fields = (state.adapter?.fields || []).filter((field) => (field.section === 'lokasi') === (tab === 'gps'));
+  const fields = (state.adapter?.fields || []).filter((field) => tab === 'imageData'
+    ? field.unlockable && state.adapter?.meta?.id === 'image'
+    : !field.unlockable && (field.section === 'lokasi') === (tab === 'gps'));
   signature.push(JSON.stringify(fields.map(({ id }) => [id, state.values[id], state.originalValues[id], state.removedFields.has(id)])));
+  if (tab === 'imageData') signature.push(unlockedSignature);
   if (tab === 'metadata') {
     signature.push(JSON.stringify(state.customRows), JSON.stringify([...state.removedCustom]),
       state.customOpen, state.coverAction, state.coverPreviewUrl, state.coverOriginal, state.coverChosen,
@@ -194,7 +204,7 @@ function ensurePanes(ctx) {
   els.editorPanes = {};
   els.editorStatus = el('div');
   els.panel.append(els.editorStatus);
-  for (const tab of ['metadata', 'gps', 'raw']) {
+  for (const tab of ['metadata', 'gps', 'raw', 'imageData']) {
     const pane = el('div', { dataset: { pane: tab }, hidden: true });
     els.editorPanes[tab] = pane;
     els.panel.append(pane);
@@ -235,7 +245,7 @@ export function renderWorkspace(ctx) {
     return;
   }
   if (!state.adapter || !state.readResult) return;
-  for (const tab of ['metadata', 'gps', 'raw']) {
+  for (const tab of ['metadata', 'gps', 'raw', 'imageData']) {
     const signature = computePaneSignature(state, tab);
     const previous = state.paneSignatures[tab];
     if (previous && signature.length === previous.length && signature.every((value, index) => Object.is(value, previous[index]))) continue;
@@ -280,15 +290,29 @@ function renderPane(ctx, tab, pane) {
     return;
   }
   if (tab === 'raw') {
+    const sourceRows = state.readResult?.rawFull || state.readResult?.raw || [];
+    const rows = sourceRows.map((row) => {
+      const copy = { ...row };
+      const id = state.adapter.meta.id === 'image' ? exposureFieldForTag(copy.tag) : null;
+      if (id) {
+        copy.rw = true;
+        copy.editable = !state.adapter.meta.readOnly && state.unlockedFields?.has(id) ? `field:${id}` : undefined;
+      }
+      return copy;
+    });
+    const rowProps = state.readResult?.rawFull
+      ? { rawFull: rows, raw: state.readResult.raw }
+      : { raw: rows };
     renderRaw(pane, {
       ...state.readResult,
+      ...rowProps,
       isRemoved: (row) => [...state.rawRemove].some((item) => typeof item === 'object' ? item.id === row.id : item === row.tag),
       onEdit: (row) => {
         if (state.processing || !row.editable) return;
         const separator = row.editable.indexOf(':');
         const kind = row.editable.slice(0, separator);
         const key = row.editable.slice(separator + 1);
-        state.activeTab = kind === 'field' && state.adapter.fields.find((field) => field.id === key)?.section === 'lokasi' ? 'gps' : 'metadata';
+        state.activeTab = kind === 'field' ? fieldTab(state, key) : 'metadata';
         renderTabs(ctx);
         let input;
         if (kind === 'field') {
@@ -322,6 +346,21 @@ function renderPane(ctx, tab, pane) {
     });
     return;
   }
+  if (tab === 'imageData') {
+    if (state.adapter?.meta?.id !== 'image') return;
+    const fields = state.adapter.fields.filter((field) => field.unlockable);
+    const form = el('div', { className: 'form-root' });
+    pane.append(form);
+    renderForm(form, {
+      adapter: { ...state.adapter, fields },
+      sections: fieldsBySection(state.adapter, state.detection.subtype)
+        .filter((section) => fields.some((field) => field.section === section.id)),
+      state,
+      handlers: exposureHandlers(ctx),
+      extras: false,
+    });
+    return;
+  }
   if (state.result) {
     pane.append(renderResultCard(state.result, { onDownload: ctx.onDownload }));
   }
@@ -341,12 +380,54 @@ function renderPane(ctx, tab, pane) {
   const sections = fieldsBySection(state.adapter, state.detection.subtype)
     .filter((section) => section.id !== 'lokasi');
   renderForm(form, {
-    adapter: state.adapter,
+    adapter: { ...state.adapter, fields: state.adapter.fields.filter((field) => !field.unlockable) },
     sections,
     state,
     handlers: ctx.handlers,
     coverInCard: previewKind(state.detection) === 'audio',
   });
+}
+function fieldTab(state, id) {
+  const field = state.adapter.fields.find((item) => item.id === id);
+  if (field?.unlockable && state.adapter.meta.id === 'image') return 'imageData';
+  return field?.section === 'lokasi' ? 'gps' : 'metadata';
+}
+function exposureHandlers(ctx) {
+  const { els, state } = ctx;
+  const onUnlockRequest = async () => {
+    if (pendingUnlocks.has(state) || state.processing || state.adapter?.meta?.readOnly) return;
+    pendingUnlocks.add(state);
+    const readToken = state.readToken;
+    const file = state.file;
+    const adapter = state.adapter;
+    try {
+      if (isExposureUnlocked(state)) {
+        setExposureUnlocked(state, false);
+      } else {
+        const confirmed = await confirmAction({
+          title: t('ui.exposureUnlockTitle'),
+          message: t('ui.exposureUnlockMessage'),
+          confirmLabel: t('ui.exposureUnlockConfirm'),
+          cancelLabel: t('ui.cancel'),
+        });
+        if (readToken !== state.readToken || file !== state.file || adapter !== state.adapter
+          || state.processing || state.status !== 'ready' || state.adapter?.meta?.readOnly) return;
+        if (!confirmed) {
+          state.paneSignatures.imageData = null;
+          state.paneSignatures.raw = null;
+          renderWorkspace(ctx);
+          syncActionBar(els, state);
+          return;
+        }
+        setExposureUnlocked(state, true);
+      }
+      renderWorkspace(ctx);
+      syncActionBar(els, state);
+    } finally {
+      pendingUnlocks.delete(state);
+    }
+  };
+  return { ...ctx.handlers, onUnlockRequest };
 }
 export function resetChanges(ctx) {
   const { els, state } = ctx;
@@ -389,17 +470,23 @@ export function createHandlers(ctx) {
   const { els, state } = ctx;
   return {
     onFieldChange(id, value) {
+      const field = state.adapter?.fields.find((item) => item.id === id);
+      if (state.processing || state.adapter?.meta?.readOnly || field?.readOnly
+        && (!field.unlockable || !state.unlockedFields.has(id))) return;
       beginChange(state.history, `field:${id}`, t('ui.changeHistoryField', { v0: fieldLabel(state, id) }));
       state.values[id] = value;
       state.removedFields.delete(id);
-      rememberPane(ctx, state.adapter.fields.find((field) => field.id === id)?.section === 'lokasi' ? 'gps' : 'metadata');
+      rememberPane(ctx, fieldTab(state, id));
       syncActionBar(els, state);
     },
     onFieldClear(id) {
+      const field = state.adapter?.fields.find((item) => item.id === id);
+      if (state.processing || state.adapter?.meta?.readOnly || field?.readOnly
+        && (!field.unlockable || !state.unlockedFields.has(id))) return;
       beginChange(state.history, null, t('ui.changeHistoryField', { v0: fieldLabel(state, id) }));
       state.values[id] = '';
       state.removedFields.add(id);
-      rememberPane(ctx, state.adapter.fields.find((field) => field.id === id)?.section === 'lokasi' ? 'gps' : 'metadata');
+      rememberPane(ctx, fieldTab(state, id));
       syncActionBar(els, state);
     },
     onAddCustom() {

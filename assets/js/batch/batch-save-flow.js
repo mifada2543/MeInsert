@@ -16,6 +16,9 @@ import { canSaveZipToDisk, openDirectZip, openZipTarget, saveZipStreaming, uniqu
 import { hasVerifiedBatchOutput, needsIntegrityReview, zipEligible } from './batch-item.js';
 import { batchDraftKey, setEditingNavigation } from '../ui/editing-navigation.js';
 import { setReloadUnsafe } from '../core/reload-guard.js';
+const CAMERA_FIELD_IDS = new Set([
+  'iso', 'shutter', 'fNumber', 'focalLength', 'exposureCompensation', 'flash', 'whiteBalance',
+]);
 export class BatchSaveFlow {
   operationCountFor(item) {
     const before = item.readResult?.fields || {};
@@ -77,7 +80,7 @@ export class BatchSaveFlow {
     const remove = [...(group?.remove || [])];
     if (group) {
       for (const field of group.fields) {
-        if (group.remove.has(field.id)) continue;
+        if (field.readOnly || field.unlockable || CAMERA_FIELD_IDS.has(field.id) || group.remove.has(field.id)) continue;
         const raw = asString(group.values[field.id]).trim();
         if (!raw) continue;
         set[field.id] = field.type === 'tags' ? asArray(raw) : raw;
@@ -86,7 +89,13 @@ export class BatchSaveFlow {
     const cross = this.crossPatchFor(item);
     for (const [id, value] of Object.entries(cross.set)) set[id] = value;
     for (const id of cross.remove) remove.push(id);
-    const individual = group?.itemPatches?.[item.id] || {};
+    // Ignore camera SETs from stale drafts/tools too; explicit removals remain supported.
+    const protectedIds = new Set([
+      ...CAMERA_FIELD_IDS,
+      ...(group?.fields || []).filter((field) => field.readOnly || field.unlockable).map((field) => field.id),
+    ]);
+    const individual = Object.fromEntries(Object.entries(group?.itemPatches?.[item.id] || {})
+      .filter(([id, value]) => value === null || !protectedIds.has(id)));
     const removals = new Set(remove.filter((id) => !Object.hasOwn(individual, id)));
     for (const [id, value] of Object.entries(individual)) {
       if (value === null) {
@@ -96,6 +105,7 @@ export class BatchSaveFlow {
         set[id] = value;
       }
     }
+    for (const id of protectedIds) delete set[id];
     const rawRemove = [...new Set([...(item.removeRaw || []), ...(group?.itemRawRemovals?.[item.id] || [])])];
     const operations = {
       set: Object.keys(set).length,

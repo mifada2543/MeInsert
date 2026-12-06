@@ -6,7 +6,7 @@
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;
   gap: 16px;
-  align-items: center;
+  align-items: start;
   margin-bottom: 20px;
   padding: 16px;
   border: 1px solid color-mix(in srgb, var(--success) 24%, var(--line));
@@ -29,17 +29,46 @@
   width: 22px;
   height: 22px;
 }
+.result-copy {
+  min-width: 0;
+}
+.result-reports {
+  grid-column: 1 / -1;
+  min-width: 0;
+  max-width: 100%;
+}
 .result-copy h2 {
   margin: 0;
   font-size: 13.5px;
   letter-spacing: -0.01em;
 }
-.result-copy p {
+.result-copy p,
+.result-reports p {
   margin: 3px 0 0;
   color: var(--muted);
   font-family: var(--mono);
   font-size: 10px;
   overflow-wrap: anywhere;
+}
+.result-file-name {
+  font-family: var(--mono);
+  overflow-wrap: anywhere;
+}
+.result-file-size {
+  display: inline-block;
+  margin-inline-start: 8px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: var(--surface-2);
+  color: var(--muted);
+  font-size: 9px;
+  white-space: nowrap;
+  vertical-align: 1px;
+}
+.result-copy details,
+.result-reports details {
+  max-width: 100%;
+  overflow: hidden;
 }
 .result-copy .result-warnings {
   margin-top: 6px;
@@ -151,6 +180,7 @@
 }
 .result-download {
   min-height: 36px;
+  align-self: start;
 }
 .result-download.is-warning {
   background: var(--warning);

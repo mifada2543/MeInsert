@@ -8,6 +8,24 @@ import { canRedo, canUndo } from '../core/history.js';
 import { PDF_STANDARD_KEYS, cloneSidecar, cloneTrim } from './editor-state.js';
 import { setEditingNavigation, singleEditing } from '../ui/editing-navigation.js';
 import { setReloadUnsafe } from '../core/reload-guard.js';
+import { exposureFieldForTag } from '../formats/image.js';
+// ExifTool also accepts unqualified tag names and native EXIF/XMP aliases.
+const EXPOSURE_WRITE_ALIASES = new Map([
+  ['iso', 'iso'], ['isospeedratings', 'iso'], ['photographicsensitivity', 'iso'],
+  ['isospeed', 'iso'], ['standardoutputsensitivity', 'iso'], ['recommendedexposureindex', 'iso'],
+  ['isospeedlatitudeyyy', 'iso'], ['isospeedlatitudezzz', 'iso'],
+  ['exposuretime', 'shutter'], ['shutterspeed', 'shutter'], ['shutterspeedvalue', 'shutter'],
+  ['fnumber', 'fNumber'], ['aperture', 'fNumber'], ['aperturevalue', 'fNumber'],
+  ['focallength', 'focalLength'], ['exposurecompensation', 'exposureCompensation'],
+  ['exposurebiasvalue', 'exposureCompensation'], ['flash', 'flash'], ['whitebalance', 'whiteBalance'],
+  ['flashfired', 'flash'], ['flashmode', 'flash'], ['flashreturn', 'flash'],
+  ['flashfunction', 'flash'], ['flashredeyemode', 'flash'],
+]);
+export function exposureFieldForWriteTag(tag) {
+  const name = asString(tag).trim().replace(/#$/, '');
+  return exposureFieldForTag(name)
+    || EXPOSURE_WRITE_ALIASES.get(name.split(/[:.]/).pop().toLowerCase()) || null;
+}
 export function inputSame(a, b, field) {
   if (field.type === 'tags') return JSON.stringify(asArray(a)) === JSON.stringify(asArray(b));
   return asString(a).trim() === asString(b).trim();
@@ -26,12 +44,14 @@ export function collectChanges(state, { validate = false } = {}) {
   const errors = [];
   const set = {};
   const remove = [];
+  let invalidFieldCount = 0;
   const fields = typeof state.adapter.fieldsFor === 'function'
     ? state.adapter.fieldsFor(state.detection.subtype)
     : (state.adapter?.fields || []);
   const xmpOnlyImage = validate && state.adapter?.meta?.id === 'image'
     && isXmpOnlyImageSubtype(state.detection?.subtype);
   for (const field of fields) {
+    if (field.unlockable && !state.unlockedFields?.has(field.id)) continue;
     const original = asString(state.originalValues[field.id]).trim();
     if (state.removedFields.has(field.id)) {
       if (original) remove.push(field.id);
@@ -42,7 +62,16 @@ export function collectChanges(state, { validate = false } = {}) {
     if (!current.trim()) {
       if (original) remove.push(field.id);
     } else {
-      set[field.id] = field.type === 'tags' ? asArray(current) : current;
+      try {
+        if (field.unlockable && typeof field.parse === 'function') field.parse(current);
+        set[field.id] = typeof field.normalize === 'function'
+          ? field.normalize(current)
+          : field.type === 'tags' ? asArray(current) : current;
+      } catch (error) {
+        // Typing may temporarily be invalid. Keep the draft dirty, never write it.
+        invalidFieldCount += 1;
+        if (validate) errors.push(error?.message || `Field "${field.label || field.id}" tidak valid.`);
+      }
     }
   }
   const sidecar = cloneSidecar(state.sidecar);
@@ -88,6 +117,11 @@ export function collectChanges(state, { validate = false } = {}) {
     const isNew = !originalKey;
     if (keyChanged) customRemove.add(originalKey);
     if (key && (isNew || keyChanged || valueChanged)) {
+      const exposureId = state.adapter?.meta?.id === 'image' ? exposureFieldForWriteTag(key) : null;
+      if (value.trim() && exposureId && !state.unlockedFields?.has(exposureId)) {
+        if (validate) errors.push(t('ui.exposureReadOnlyNote'));
+        continue;
+      }
       if (value.trim()) custom.push({ key, value });
       else if (originalKey) customRemove.add(originalKey);
     }
@@ -117,7 +151,7 @@ export function collectChanges(state, { validate = false } = {}) {
   const sidecarCount = sidecarChanged ? 1 : 0;
   const trim = cloneTrim(state.trim);
   const trimCount = trim ? 1 : 0;
-  const count = Object.keys(set).length + new Set(remove).size + custom.length + customRemove.size + rawRemove.length + coverCount + sidecarCount + trimCount;
+  const count = Object.keys(set).length + new Set(remove).size + custom.length + customRemove.size + rawRemove.length + coverCount + sidecarCount + trimCount + invalidFieldCount;
   return {
     payload: { set, remove: [...new Set(remove)], custom, customRemove: [...customRemove], rawRemove, ...(cover ? { cover } : {}), sidecar, ...(trim ? { trim } : {}) },
     errors,

@@ -74,7 +74,7 @@ Since `meinsert-v52`, the service worker uses two separate caches:
 | Cache | Version marker | Holds | Bump when |
 |---|---|---|---|
 | Shell | `CACHE_VERSION` (`sw.js`), equal to `CURRENT_VERSION` in `assets/js/core/build.js` | Always-needed app shell | The *content* of an already cached shell asset changes |
-| Engine | `ENGINE_VERSION` (`sw.js`), equal to `ENGINE_VERSION` in `build.js`, currently `meinsert-engine-v9` | Optional engines, adapters, and dependencies | Cached optional code or engine assets change, even without a WASM change |
+| Engine | `ENGINE_VERSION` (`sw.js`), equal to `ENGINE_VERSION` in `build.js`, currently `meinsert-engine-v10` | Optional engines, adapters, and dependencies | Cached optional code or engine assets change, even without a WASM change |
 
 The two are versioned independently: a shell update does not invalidate engines
 already downloaded, and clearing optional engines never deletes the shell. Always
@@ -85,6 +85,11 @@ Behavior to know about:
 - `activate` migrates once from the old `meinsert-v51` cache: entries outside
   `SHELL_URLS` are copied into the engine cache before the old cache is deleted.
   Only stale `meinsert-*` caches are removed; both active caches are preserved.
+- For v2.1.4, v9 to v10 migration refreshes `formats/image.js` and
+  `engines/exiftool.js`, reusing unchanged WASM/vendor/media. Migration from v8
+  also refreshes Office; earlier refresh rules remain cumulative. `image.js`
+  belongs to the shell for the editor's static import and remains listed in the
+  optional image feature.
 - For v2.1.3, migration from engine v8 to v9 refreshes `formats/office.js` and
   reuses unchanged image/media entries. Older caches retain the earlier refresh
   rules too. Office is in `OFFLINE_FEATURES.office.urls`; updating only the shell
@@ -104,9 +109,9 @@ Behavior to know about:
   keeps passing. Adding those formats changes the offline byte total too:
   register the new adapter URLs in `OFFLINE_FEATURES` and `KNOWN_OPTIONAL_URLS`,
   refresh their `bytes` values, then bump the shell cache together with
-  `CURRENT_VERSION` (this release: `meinsert-v84`). Bump `ENGINE_VERSION` for
+  `CURRENT_VERSION` (this release: `meinsert-v85`). Bump `ENGINE_VERSION` for
   changed optional adapters/dependencies and review migration refresh paths;
-  this release uses `meinsert-engine-v9`.
+  this release uses `meinsert-engine-v10`.
 - `KNOWN_OPTIONAL_URLS` in `sw.js` must equal the union of
   `OFFLINE_FEATURES[*].urls` exactly; the `offline-manifest` test enforces it.
 - Before fetching, the worker reuses an engine entry carrying

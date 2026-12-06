@@ -54,6 +54,7 @@ export async function openFile(ctx, file) {
   state.values = {};
   state.originalValues = {};
   state.removedFields.clear();
+  state.unlockedFields.clear();
   state.customRows = [];
   state.customBaseline = [];
   state.removedCustom.clear();
@@ -204,6 +205,7 @@ export async function goHome(ctx) {
   state.values = {};
   state.originalValues = {};
   state.removedFields.clear();
+  state.unlockedFields.clear();
   state.customRows = [];
   state.customBaseline = [];
   state.removedCustom.clear();

@@ -7,6 +7,8 @@ import { icon } from './icons.js';
 import { openLightbox } from './lightbox.js';
 import { asArray, asString } from '../core/tag-utils.js';
 import { coverAcceptFor, coverFormatsLabelFor } from '../core/image-utils.js';
+import { EXPOSURE_FIELDS } from '../formats/image.js';
+import { CAMERA_PRESETS, FLASH_PARTS, composeFlash, flashParts, numericCameraDraft } from '../core/camera-controls.js';
 function inputsEqual(a, b, field) {
   if (field.type === 'tags') {
     return JSON.stringify(asArray(a)) === JSON.stringify(asArray(b));
@@ -20,7 +22,35 @@ function fieldIsDirty(field, state) {
   return !inputsEqual(state.values[field.id], state.originalValues[field.id], field);
 }
 function fieldIsReadOnly(field, state) {
-  return Boolean(field.readOnly || state?.adapter?.meta?.readOnly);
+  if (state?.adapter?.meta?.readOnly) return true;
+  if (field.readOnly && field.unlockable) return !state?.unlockedFields?.has(field.id);
+  return Boolean(field.readOnly);
+}
+function cameraNumericParts(field, value) {
+  const text = asString(value).trim();
+  if (!text) return { mode: 'preset', number: '', denominator: '' };
+  if (field.id === 'shutter') {
+    const fraction = text.match(/^(\d+(?:\.\d+)?|\.\d+)\s*\/\s*(\d+(?:\.\d+)?|\.\d+)$/);
+    if (fraction) return { mode: 'fraction', number: fraction[1], denominator: fraction[2] };
+    const seconds = text.match(/^(\d+(?:\.\d+)?|\.\d+)\s*s$/i);
+    return seconds ? { mode: 'seconds', number: seconds[1], denominator: '' } : { mode: 'oddball', number: text, denominator: '' };
+  }
+  let raw = text;
+  if (field.id === 'fNumber') raw = text.replace(/^f\s*\/?\s*/i, '');
+  if (field.id === 'focalLength') raw = text.replace(/\s*mm$/i, '');
+  if (field.id === 'exposureCompensation') raw = text.replace(/\s*EV$/i, '');
+  const decimal = field.id === 'exposureCompensation' ? /^[+-]?(?:\d+(?:\.\d+)?|\.\d+)$/ : /^(?:\d+(?:\.\d+)?|\.\d+)$/;
+  return decimal.test(raw) ? { mode: 'seconds', number: raw, denominator: '' } : { mode: 'oddball', number: text, denominator: '' };
+}
+function fieldCode(field, value) {
+  if (typeof field.parse !== 'function' || !asString(value).trim()) return null;
+  try {
+    const code = Number(field.parse(value));
+    return Number.isInteger(code) ? code : null;
+  } catch { return null; }
+}
+function selectOption(value, label) {
+  return el('option', { value, textContent: label });
 }
 function customPlaceholder(adapterId) {
   switch (adapterId) {
@@ -57,9 +87,11 @@ function customHint(adapterId) {
   }
 }
 function buildField(field, state, handlers) {
+  const adapterReadOnly = Boolean(state?.adapter?.meta?.readOnly);
   const readOnly = fieldIsReadOnly(field, state);
+  const lockedUnlockable = Boolean(field.unlockable && !adapterReadOnly && !state?.unlockedFields?.has(field.id));
   const wrapper = el('div', {
-    className: `field ${field.type === 'textarea' || field.type === 'tags' ? 'is-full' : ''}`.trim(),
+    className: `field ${field.type === 'textarea' || field.type === 'tags' || field.id === 'flash' || field.id === 'whiteBalance' ? 'is-full' : ''} ${field.unlockable && !adapterReadOnly ? 'is-unlockable' : ''} ${lockedUnlockable ? 'is-locked' : ''}`.trim(),
     dataset: { fieldId: field.id },
   });
   const inputId = `field-${field.id}`;
@@ -85,6 +117,288 @@ function buildField(field, state, handlers) {
   );
   let input;
   const value = asString(state.values[field.id]);
+  if (field.unlockable && !adapterReadOnly) {
+    const requestUnlock = () => handlers.onUnlockRequest?.();
+    const lockedRequest = (event) => {
+      if (!lockedUnlockable) return;
+      event?.preventDefault?.();
+      requestUnlock();
+    };
+    if (lockedUnlockable) {
+      wrapper.addEventListener('click', (event) => {
+        if (!event.target.closest?.('button')) lockedRequest(event);
+      });
+    }
+    const commitValue = (next) => {
+      handlers.onFieldChange(field.id, next);
+      syncField(wrapper, field, state);
+    };
+    const presetValues = CAMERA_PRESETS[field.id];
+    if (presetValues) {
+      const parsed = cameraNumericParts(field, value);
+      const initialMode = !value ? 'preset' : parsed.mode === 'oddball' ? 'inherited' : presetValues.includes(value) ? 'preset' : 'custom';
+      const customError = el('p', { className: 'field-error camera-custom-error', role: 'alert', hidden: true, textContent: translated(() => (t('ui.cameraNumericInvalid'))) });
+      let numeratorInput;
+      let denominatorInput;
+      let shutterModeSelect;
+      let customInput;
+      function buildDraft() {
+        return field.id === 'shutter'
+          ? numericCameraDraft(field.id, numeratorInput.value, shutterModeSelect.value, denominatorInput.value)
+          : numericCameraDraft(field.id, customInput.value);
+      }
+      function handleDraft() {
+        if (lockedUnlockable) return;
+        const draft = buildDraft();
+        customError.hidden = draft !== null;
+        wrapper.classList.toggle('is-invalid', draft === null);
+        if (draft !== null) commitValue(draft);
+        else {
+          const rawDraft = field.id === 'shutter'
+            ? (denominatorInput.value ? `${numeratorInput.value}/${denominatorInput.value}` : numeratorInput.value)
+            : customInput.value;
+          if (rawDraft.trim()) commitValue(rawDraft);
+        }
+      }
+      function currentModeValue() {
+        const current = asString(state.values[field.id]);
+        if (!current) return '';
+        const currentParts = cameraNumericParts(field, current);
+        if (currentParts.mode === 'oddball') return 'inherited';
+        return presetValues.includes(current) ? current : 'custom';
+      }
+      const modeSelect = el('select', {
+        id: inputId,
+        name: `metadata-${field.id}`,
+        className: 'field-input camera-mode-select',
+        'aria-label': translated(() => (field.label)),
+        title: lockedUnlockable ? translated(() => (t('ui.exposureReadOnlyNote'))) : undefined,
+        on: {
+          click: lockedRequest,
+          change: (event) => {
+            if (lockedUnlockable) {
+              modeSelect.value = currentModeValue();
+              requestUnlock();
+              return;
+            }
+            const mode = event.target.value;
+            customBox.hidden = mode !== 'custom';
+            customError.hidden = true;
+            wrapper.classList.toggle('is-invalid', false);
+            if (mode === 'custom') {
+              (field.id === 'shutter' ? numeratorInput : customInput)?.focus?.();
+              handleDraft();
+            } else if (mode === 'inherited') {
+              commitValue(asString(state.originalValues[field.id] ?? value));
+            } else {
+              commitValue(mode);
+            }
+          },
+        },
+      });
+      if (initialMode === 'inherited') modeSelect.append(selectOption('inherited', translated(() => (t('ui.cameraValueFromFile', { v0: value })))));
+      modeSelect.append(selectOption('', translated(() => (t('ui.cameraNoValue')))));
+      for (const preset of presetValues) modeSelect.append(selectOption(preset, preset));
+      modeSelect.append(selectOption('custom', translated(() => (t('ui.cameraCustom')))));
+      modeSelect.value = initialMode === 'preset' ? value : initialMode;
+      let customBox;
+      if (field.id === 'shutter') {
+        shutterModeSelect = el('select', {
+          className: 'field-input camera-shutter-mode',
+          'aria-label': translated(() => (t('ui.cameraSeconds'))),
+          on: {
+            click: lockedRequest,
+            change: () => {
+              denominatorInput.hidden = shutterModeSelect.value !== 'fraction';
+              handleDraft();
+            },
+          },
+        });
+        shutterModeSelect.append(
+          selectOption('fraction', translated(() => (t('ui.cameraFraction')))),
+          selectOption('seconds', translated(() => (t('ui.cameraSeconds')))),
+        );
+        shutterModeSelect.value = parsed.mode === 'seconds' ? 'seconds' : 'fraction';
+        const customAttrs = {
+          type: 'text',
+          inputmode: 'decimal',
+          className: 'field-input camera-custom-number',
+          readOnly: lockedUnlockable || undefined,
+          autocomplete: 'off',
+          spellcheck: 'false',
+          on: { input: handleDraft, click: lockedRequest },
+        };
+        numeratorInput = el('input', { ...customAttrs, placeholder: '1', value: parsed.number, 'aria-label': translated(() => (t('ui.cameraNumerator'))) });
+        denominatorInput = el('input', { ...customAttrs, placeholder: '125', value: parsed.denominator, 'aria-label': translated(() => (t('ui.cameraDenominator'))) });
+        denominatorInput.hidden = shutterModeSelect.value !== 'fraction';
+        customBox = el('div', { className: 'camera-custom-row' }, shutterModeSelect, numeratorInput, denominatorInput);
+      } else {
+        customInput = el('input', {
+          type: 'text',
+          inputmode: field.id === 'iso' ? 'numeric' : 'decimal',
+          className: 'field-input camera-custom-number',
+          value: parsed.mode === 'oddball' ? '' : parsed.number,
+          placeholder: field.id === 'fNumber' ? '' : '',
+          autocomplete: 'off',
+          spellcheck: 'false',
+          readOnly: lockedUnlockable || undefined,
+          'aria-label': translated(() => (field.label)),
+          on: { input: handleDraft, click: lockedRequest },
+        });
+        customBox = el('div', { className: 'camera-custom-row is-single' }, customInput);
+      }
+      customBox.hidden = initialMode !== 'custom';
+      const control = el('div', { className: 'camera-control' }, modeSelect, customBox, customError);
+      input = modeSelect;
+      wrapper.append(head, control);
+      wrapper.querySelector('.field-clear')?.addEventListener('click', () => {
+        modeSelect.value = '';
+        customBox.hidden = true;
+        customError.hidden = true;
+        wrapper.classList.toggle('is-invalid', false);
+      });
+      if (field.helper) wrapper.append(el('p', { className: 'field-helper', textContent: translated(() => (field.helper)) }));
+      syncField(wrapper, field, state);
+      return wrapper;
+    }
+    if (field.id === 'flash') {
+      const code = fieldCode(field, value);
+      const parts = code === null ? null : flashParts(code);
+      const preserved = code === null ? 0 : code & ~127;
+      const summary = el('p', {
+        className: 'flash-summary',
+        textContent: translated(() => (asString(state.values[field.id]).trim() || t('ui.flashNoData'))),
+      });
+      const flashError = el('p', { className: 'field-error', role: 'alert', hidden: true, textContent: translated(() => (t('ui.flashIncomplete'))) });
+      const selects = {};
+      function revertFlash() {
+        for (const part of FLASH_PARTS) selects[part.id].value = parts ? String(parts[part.id]) : '';
+      }
+      function commitFlash() {
+        if (lockedUnlockable) {
+          revertFlash();
+          requestUnlock();
+          return;
+        }
+        const nextParts = {};
+        let complete = true;
+        for (const part of FLASH_PARTS) {
+          const raw = selects[part.id].value;
+          if (raw === '') complete = false;
+          else nextParts[part.id] = Number(raw);
+        }
+        flashError.hidden = complete;
+        wrapper.classList.toggle('is-invalid', !complete);
+        if (!complete) return;
+        try {
+          const nextCode = composeFlash(nextParts, code ?? 0);
+          const canonical = typeof field.normalize === 'function' ? field.normalize(String(nextCode)) : String(nextCode);
+          summary.textContent = canonical;
+          commitValue(canonical);
+        } catch {
+          flashError.hidden = false;
+          wrapper.classList.toggle('is-invalid', true);
+        }
+      }
+      const labels = {
+        fired: ['ui.flashDidNotFire', 'ui.flashFired'],
+        mode: ['ui.flashModeUnknown', 'ui.flashModeOn', 'ui.flashModeOff', 'ui.flashModeAuto'],
+        return: ['ui.flashReturnNone', 'ui.flashReturnReserved', 'ui.flashReturnNotDetected', 'ui.flashReturnDetected'],
+        function: ['ui.flashFunctionPresent', 'ui.flashFunctionAbsent'],
+        redEye: ['ui.flashRedEyeOff', 'ui.flashRedEyeOn'],
+      };
+      const headings = {
+        fired: 'ui.flashFiredStatus',
+        mode: 'ui.flashMode',
+        return: 'ui.flashReturn',
+        function: 'ui.flashFunction',
+        redEye: 'ui.flashRedEye',
+      };
+      const grid = el('div', { className: 'flash-grid' });
+      for (const part of FLASH_PARTS) {
+        const select = el('select', {
+          id: part.id === 'fired' ? inputId : `${inputId}-${part.id}`,
+          className: 'field-input flash-select',
+          'aria-label': translated(() => (t(headings[part.id]))),
+          title: lockedUnlockable ? translated(() => (t('ui.exposureReadOnlyNote'))) : undefined,
+          on: { click: lockedRequest, change: commitFlash },
+        });
+        if (code === null) select.append(selectOption('', '—'));
+        for (const optionValue of part.values) select.append(selectOption(String(optionValue), translated(() => (t(labels[part.id][optionValue])))));
+        select.value = parts ? String(parts[part.id]) : '';
+        selects[part.id] = select;
+        grid.append(el('label', { className: 'flash-control' }, translated(() => (t(headings[part.id]))), select));
+      }
+      const cardChildren = [summary, grid];
+      if (preserved) cardChildren.push(el('p', {
+        className: 'flash-preserved',
+        textContent: translated(() => (t('ui.flashPreservedBits', { v0: `0x${preserved.toString(16).toUpperCase()}` }))),
+      }));
+      cardChildren.push(flashError);
+      const card = el('div', { className: 'flash-card' }, ...cardChildren);
+      input = selects.fired;
+      wrapper.append(head, card);
+      wrapper.querySelector('.field-clear')?.addEventListener('click', () => {
+        revertFlash();
+        for (const part of FLASH_PARTS) selects[part.id].value = '';
+        summary.textContent = t('ui.flashNoData');
+        flashError.hidden = true;
+        wrapper.classList.toggle('is-invalid', false);
+      });
+      if (field.helper) wrapper.append(el('p', { className: 'field-helper', textContent: translated(() => (field.helper)) }));
+      syncField(wrapper, field, state);
+      return wrapper;
+    }
+    if (field.id === 'whiteBalance') {
+      const code = fieldCode(field, value);
+      const initialSelectValue = !value ? '' : code === 0 || code === 1 ? String(code) : code === null ? 'inherited' : `code:${code}`;
+      const select = el('select', {
+        id: inputId,
+        name: `metadata-${field.id}`,
+        className: 'field-input white-balance-select',
+        'aria-label': translated(() => (field.label)),
+        title: lockedUnlockable ? translated(() => (t('ui.exposureReadOnlyNote'))) : undefined,
+        on: {
+          click: lockedRequest,
+          change: (event) => {
+            if (lockedUnlockable) {
+              select.value = initialSelectValue;
+              requestUnlock();
+              return;
+            }
+            const selected = event.target.value;
+            if (selected === 'inherited' || selected.startsWith('code:')) {
+              commitValue(asString(state.originalValues[field.id] ?? value));
+            } else if (selected === '') {
+              handlers.onFieldClear(field.id);
+              syncField(wrapper, field, state);
+            } else {
+              commitValue(typeof field.normalize === 'function' ? field.normalize(selected) : selected);
+            }
+          },
+        },
+      });
+      if (initialSelectValue === 'inherited' || initialSelectValue.startsWith('code:')) {
+        select.append(selectOption(initialSelectValue, translated(() => (t('ui.cameraValueFromFile', { v0: value })))));
+      }
+      if (!value) select.append(selectOption('', translated(() => (t('ui.cameraNoValue')))));
+      select.append(
+        selectOption('0', translated(() => (t('ui.whiteBalanceAuto')))),
+        selectOption('1', translated(() => (t('ui.whiteBalanceManual')))),
+      );
+      select.value = initialSelectValue;
+      const card = el('div', { className: 'white-balance-card' },
+        select,
+        el('p', { className: 'camera-note', textContent: translated(() => (t('ui.whiteBalanceNote'))) }),
+      );
+      input = select;
+      wrapper.append(head, card);
+      wrapper.querySelector('.field-clear')?.addEventListener('click', () => { select.value = ''; });
+      if (field.helper) wrapper.append(el('p', { className: 'field-helper', textContent: translated(() => (field.helper)) }));
+      syncField(wrapper, field, state);
+      return wrapper;
+    }
+  }
   const common = {
     id: inputId,
     name: `metadata-${field.id}`,
@@ -95,14 +409,26 @@ function buildField(field, state, handlers) {
     placeholder: translated(() => (field.placeholder || '')),
     on: {
       input: (event) => {
+        if (lockedUnlockable) return;
         handlers.onFieldChange(field.id, event.target.value);
         syncField(wrapper, field, state);
       },
     },
   };
+  if (lockedUnlockable) {
+    const requestUnlock = () => handlers.onUnlockRequest?.();
+    common.on.click = (event) => { event.preventDefault(); requestUnlock(); };
+    common.on.keydown = (event) => {
+      if (event.key === 'Enter' || event.key === ' ') {
+        event.preventDefault();
+        requestUnlock();
+      }
+    };
+    common.title = translated(() => (t('ui.exposureReadOnlyNote')));
+  }
   if (readOnly) {
     common.readOnly = true;
-    common.disabled = true;
+    if (!lockedUnlockable) common.disabled = true;
   }
   if (field.maxLength) common.maxLength = field.maxLength;
   if (field.min !== undefined) common.min = field.min;
@@ -135,6 +461,10 @@ export function syncFormState(container, state) {
   for (const field of state.adapter.fields) {
     const wrapper = container.querySelector(`[data-field-id="${CSS.escape(field.id)}"]`);
     if (!wrapper) continue;
+    if (wrapper.querySelector('.camera-mode-select') || wrapper.querySelector('.flash-card') || wrapper.querySelector('.white-balance-card')) {
+      syncField(wrapper, field, state);
+      continue;
+    }
     const input = wrapper.querySelector('.field-input');
     if (input) input.value = asString(state.values[field.id]);
     syncField(wrapper, field, state);
@@ -297,6 +627,20 @@ export function renderForm(container, { adapter, sections, state, handlers, cove
     const sectionFields = adapter.fields.filter((field) => field.section === section.id);
     if (!sectionFields.length) continue;
     index += 1;
+    const adapterReadOnly = Boolean(adapter?.meta?.readOnly);
+    const unlockable = sectionFields.filter((field) => field.unlockable && !adapterReadOnly);
+    const exposureBlock = unlockable.length ? el('div', { className: 'exposure-unlock' },
+      el('p', { className: 'exposure-unlock-warning', textContent: translated(() => (t('ui.exposureWarningInline'))) }),
+      el('label', {},
+        el('input', {
+          className: 'exposure-unlock-switch',
+          type: 'checkbox',
+          checked: EXPOSURE_FIELDS.every((field) => Boolean(state?.unlockedFields?.has(field.id))),
+          on: { change: () => handlers.onUnlockRequest?.() },
+        }),
+        translated(() => (t('ui.exposureUnlockToggle'))),
+      ),
+    ) : null;
     const block = el('section', { className: 'form-section' },
       el('div', { className: 'section-head' },
         el('div', {},
@@ -305,6 +649,7 @@ export function renderForm(container, { adapter, sections, state, handlers, cove
         ),
         el('span', { className: 'section-index', textContent: translated(() => (String(index).padStart(2, '0'))) }),
       ),
+      exposureBlock,
       el('div', { className: 'field-grid' }, ...sectionFields.map((field) => buildField(field, state, handlers))),
     );
     container.append(block);

@@ -3,7 +3,7 @@
 /* reference build: MeInsert TWVJbnNlcnQ6bWlmYWRhMjU0MzoyMDI2 */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { confirmNavigation, isConfirmOpen, closeConfirm } from '../../assets/js/ui/confirm.js';
+import { confirmNavigation, confirmAction, isConfirmOpen, closeConfirm } from '../../assets/js/ui/confirm.js';
 test('confirmNavigation resolves false without DOM', async () => {
   closeConfirm();
   const result = await confirmNavigation({ title: 't', message: 'm' });
@@ -13,6 +13,14 @@ test('confirmNavigation resolves false without DOM', async () => {
 test('confirm module exports stable helpers', async () => {
   const mod = await import('../../assets/js/ui/confirm.js');
   assert.equal(typeof mod.confirmNavigation, 'function');
+  assert.equal(typeof mod.confirmAction, 'function');
   assert.equal(typeof mod.closeConfirm, 'function');
   assert.equal(typeof mod.isConfirmOpen, 'function');
+});
+test('confirmAction is a stable alias of confirmNavigation', async () => {
+  assert.equal(confirmAction, confirmNavigation);
+  closeConfirm();
+  const result = await confirmAction({ title: 't', message: 'm', confirmLabel: 'yes', cancelLabel: 'no' });
+  assert.equal(result, false);
+  assert.equal(isConfirmOpen(), false);
 });

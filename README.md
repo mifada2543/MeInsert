@@ -14,7 +14,7 @@ Tanpa server. Tanpa upload. Tanpa akun.
 [Demo langsung](https://meinsert.my.id/) · [Editor satu file](https://meinsert.my.id/single.html) · [Mode batch](https://meinsert.my.id/batch.html) · [Dokumentasi](#dokumentasi-lanjutan)
 
 [![CI](https://github.com/mifada2543/meinsert/actions/workflows/ci.yml/badge.svg)](https://github.com/mifada2543/meinsert/actions/workflows/ci.yml)
-[![Versi](https://img.shields.io/badge/version-v2.1.3-blue?style=flat-square)](./package.json)
+[![Versi](https://img.shields.io/badge/version-v2.1.4-blue?style=flat-square)](./package.json)
 [![Lisensi](https://img.shields.io/badge/Lisensi-Source_Available-orange?style=flat-square)](./LICENSE)
 [![Client-side](https://img.shields.io/badge/100%25-client--side-lightgrey?style=flat-square)](#cara-memverifikasi-klaim-lokal)
 [![PWA](https://img.shields.io/badge/PWA-offline--ready-7B3FF2?style=flat-square)](https://meinsert.my.id/)
@@ -175,6 +175,23 @@ Buka beranda, lalu pilih **Satu file** untuk edit satuan atau **Banyak file** un
 ### 2. Edit metadata
 
 Field muncul dinamis sesuai format. Ubah yang Anda butuhkan, tambah **tag kustom**, ganti sampul, atau kosongkan field untuk menghapus tag.
+
+Data kamera foto (ISO, kecepatan rana, bukaan lensa, panjang fokus, kompensasi
+eksposur, flash, dan white balance) default **hanya baca**. Hanya editor satu file
+yang menawarkan edit, dengan konfirmasi saat membuka kunci dan sebelum menyimpan
+perubahan. Membuka kunci saja tidak mengubah data; nilai yang diubah manual mungkin
+tidak lagi mencerminkan pengambilan foto asli. Di batch, data kamera hanya
+ditampilkan pada ringkasan detail bila tersedia, bukan sebagai input grup.
+
+Field angka memakai pilihan nilai standar atau **Kustom** dengan validasi angka
+ketat (ISO, bukaan, rana dalam pecahan/detik, panjang fokus, dan EV bertanda),
+dengan satuan terpisah dan pesan kesalahan di field; nilai tidak valid memblokir
+simpan. **Nilai dari file** dipertahankan apa adanya, bukan dibulatkan ke preset;
+nilai kosong/tidak diketahui tidak diisi default. Kartu flash memisahkan seluruh
+komponen EXIF, termasuk bit reserved, sedangkan white balance hanya menawarkan
+kode otomatis/manual yang dilaporkan tag, bukan Kelvin atau perubahan warna piksel.
+Kode bawaan yang tidak umum tetap dipertahankan. MakerNotes asli tidak disesuaikan
+dengan perubahan manual.
 
 ### 3. Simpan dan unduh
 

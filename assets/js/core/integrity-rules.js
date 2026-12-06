@@ -149,6 +149,13 @@ export function nativeTagsForField(field) {
   }
   for (const match of native.matchAll(/\b[A-Z][A-Za-z0-9_-]*:[A-Za-z0-9_]+\b/g)) {
     tags.add(match[0].toLowerCase());
+    const exifExposure = match[0].match(/^EXIF:(ISO|ExposureTime|FNumber|FocalLength|ExposureCompensation|Flash|WhiteBalance)$/i);
+    if (exifExposure) tags.add(`exififd:${exifExposure[1].toLowerCase()}`);
+    if (/^XMP-exif:Flash$/i.test(match[0])) {
+      for (const part of ['FlashFired', 'FlashReturn', 'FlashMode', 'FlashFunction', 'FlashRedEyeMode']) {
+        tags.add(`xmp-exif:${part.toLowerCase()}`);
+      }
+    }
   }
   for (const match of native.matchAll(/\b(?:dc|cp|dcterms|meta|xmp|iptc|tiff|exif):[A-Za-z][A-Za-z0-9_-]*/g)) {
     tags.add(match[0].toLowerCase());

@@ -11,6 +11,7 @@
 }
 .editor-head {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: flex-start;
   gap: 16px;
@@ -19,10 +20,25 @@
 }
 .tabs {
   display: flex;
+  flex: 1 1 auto;
+  min-width: 0;
+  max-width: 100%;
+  overflow-x: auto;
   gap: 4px;
   margin-bottom: -1px;
 }
+.editor-head:has(#tabImageData:not([hidden])) {
+  row-gap: 8px;
+  padding-bottom: 10px;
+}
+.editor-head:has(#tabImageData:not([hidden])) .tabs {
+  flex-basis: 100%;
+}
+.editor-head:has(#tabImageData:not([hidden])) .editor-head-tools {
+  margin-bottom: 0;
+}
 .tab {
+  flex: 0 0 auto;
   position: relative;
   display: inline-flex;
   align-items: center;

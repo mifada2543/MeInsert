@@ -4,6 +4,7 @@
 import { el, qs } from '../ui/dom.js';
 import { showToast } from '../ui/toast.js';
 import { openReviewDialog } from '../ui/review-dialog.js';
+import { confirmAction } from '../ui/confirm.js';
 import { rawSnapshotDiff } from '../core/snapshot-diff.js';
 import { createSnapshot } from '../core/metadata-snapshot.js';
 import { buildChangePlan } from '../core/change-plan.js';
@@ -15,9 +16,9 @@ import { preserveFailedWrite, allowResultDownload } from '../core/write-guard.js
 import { asString } from '../core/tag-utils.js';
 import { t } from '../i18n/index.js';
 import { isQuickSaveEligible, quickSaveEnabled } from '../ui/quick-save.js';
-import { cloneRows, cloneSidecar, defaultOutputName, makeRows, sanitizeBasename, valuesFromFields } from './editor-state.js';
+import { cloneRows, cloneSidecar, defaultOutputName, EXPOSURE_FIELD_IDS, makeRows, sanitizeBasename, valuesFromFields } from './editor-state.js';
 import { setStatus, setProgress, showProgress } from './editor-shell.js';
-import { collectChanges, syncActionBar } from './editor-changes.js';
+import { collectChanges, exposureFieldForWriteTag, syncActionBar } from './editor-changes.js';
 import {
   previewUrlFor,
   refreshCoverPreview,
@@ -110,7 +111,19 @@ export function recordWriteResult(ctx, result, afterSnapshot) {
   state.baselineSnapshot = afterSnapshot;
   return true;
 }
+const pendingSaves = new WeakSet();
 export async function saveMetadata(ctx) {
+  // Keep cancellation available during an actual write, but serialize approval dialogs.
+  if (ctx.state.processing) return saveMetadataInternal(ctx);
+  if (pendingSaves.has(ctx.state)) return;
+  pendingSaves.add(ctx.state);
+  try {
+    return await saveMetadataInternal(ctx);
+  } finally {
+    pendingSaves.delete(ctx.state);
+  }
+}
+async function saveMetadataInternal(ctx) {
   const { client, els, state } = ctx;
   if (state.adapter?.meta?.readOnly) {
     showToast(t('ui.rawVideoWriteBlocked'), 'info');
@@ -136,6 +149,28 @@ export async function saveMetadata(ctx) {
   if (!count) {
     showToast('Belum ada perubahan. Ubah minimal satu field terlebih dahulu.', 'info', 4200);
     return;
+  }
+  const writesExposureField = state.adapter.meta.id === 'image' && (
+    EXPOSURE_FIELD_IDS.some((id) => Object.hasOwn(payload.set, id) || payload.remove.includes(id))
+    || payload.custom.some((row) => exposureFieldForWriteTag(row.key)));
+  const readToken = state.readToken;
+  const file = state.file;
+  const adapter = state.adapter;
+  const sameSource = () => readToken === state.readToken && file === state.file && adapter === state.adapter;
+  const payloadSignature = JSON.stringify(payload);
+  const stillCurrent = () => {
+    if (!sameSource() || state.status !== 'ready' || state.processing || state.adapter?.meta?.readOnly) return false;
+    const current = collectChanges(state, { validate: true });
+    return !current.errors.length && JSON.stringify(current.payload) === payloadSignature;
+  };
+  if (writesExposureField && !state.adapter?.meta?.readOnly) {
+    const confirmed = await confirmAction({
+      title: t('ui.exposureSaveTitle'),
+      message: t('ui.exposureSaveMessage'),
+      confirmLabel: t('ui.exposureSaveConfirm'),
+      cancelLabel: t('ui.cancel'),
+    });
+    if (!confirmed || !stillCurrent()) return;
   }
   let filename = ensureOutputName(ctx);
   state.outputName = filename;
@@ -184,11 +219,12 @@ export async function saveMetadata(ctx) {
     return;
   }
   const wantsQuickSave = quickSaveEnabled();
-  const skipReview = wantsQuickSave && isQuickSaveEligible(plan) && memory.level !== 'block';
+  const skipReview = !writesExposureField && wantsQuickSave && isQuickSaveEligible(plan) && memory.level !== 'block';
   let reviewResult = null;
   if (!skipReview) {
     if (wantsQuickSave) showToast(t('ui.reviewNeededForThisChange'), 'info', 5000);
     reviewResult = await openReviewDialog({ plans: [plan], mode: 'single' });
+    if (!stillCurrent()) return;
     const confirmed = typeof reviewResult === 'object' && reviewResult !== null ? Boolean(reviewResult.confirmed) : Boolean(reviewResult);
     if (!confirmed) {
       setStatus(els, `${state.detection.label} · perubahan belum disimpan`);
@@ -226,6 +262,7 @@ export async function saveMetadata(ctx) {
     if (payload.trim) {
       const trim = payload.trim;
       plan.trimProof = await mediaRangeProof(state.file, trim.start, trim.end);
+      if (!sameSource()) return;
       writeOptions.timeoutMs = 600_000;
     }
     const result = await client.write(
@@ -235,6 +272,7 @@ export async function saveMetadata(ctx) {
       plan.payload,
       writeOptions,
       (progress) => {
+        if (!sameSource()) return;
         if (progress.pct !== undefined) {
           setProgress(els, progress.pct, progress.stage || 'Memproses…');
         } else if (progress.stage) {
@@ -243,6 +281,7 @@ export async function saveMetadata(ctx) {
         if (progress.stage) setStatus(els, progress.stage);
       },
     );
+    if (!sameSource()) return;
     result.filename = filename;
     const afterSnapshot = createSnapshot({
       adapter: state.adapter,
@@ -254,8 +293,9 @@ export async function saveMetadata(ctx) {
     recordWriteResult(ctx, result, afterSnapshot);
     state.processing = false;
     state.status = 'ready';
-    state.saveError = null;
-    renderWorkspace(ctx);
+      state.saveError = null;
+      if (state.activeTab === 'imageData') state.activeTab = 'metadata';
+      renderWorkspace(ctx);
     syncActionBar(els, state);
     showProgress(els, false);
     const integrityStatus = result.integrity?.status;
@@ -270,13 +310,15 @@ export async function saveMetadata(ctx) {
       showToast('Metadata tersimpan dan seluruh metadata lain tetap utuh.', 'success', 6000);
     }
   } catch (error) {
+    if (!sameSource()) return;
     state.processing = false;
     showProgress(els, false);
     if (error?.code === 'CANCELLED') {
       setStatus(els, `${state.detection.label} · dibatalkan`);
       showToast('Pemrosesan dibatalkan.', 'info', 3500);
     } else {
-      state.saveError = error;
+        state.saveError = error;
+        if (state.activeTab === 'imageData') state.activeTab = 'metadata';
       setStatus(els, error?.message || 'Gagal menyimpan metadata.', true);
       renderWorkspace(ctx);
       const toast = showToast(error?.message || 'Gagal menyimpan metadata.', 'error', 8000);

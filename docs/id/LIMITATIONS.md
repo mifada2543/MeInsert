@@ -30,6 +30,35 @@ jaminan untuk setiap kombinasi berkas, codec, chapter, atau tag.
 
 ## Batas global
 
+- **Data kamera foto** — ISO, kecepatan rana, bukaan lensa, panjang fokus,
+  kompensasi eksposur, flash, dan white balance default hanya baca. Hanya editor
+  satu file, pada tab **Data gambar** setelah **Tag mentah** (khusus gambar),
+  yang dapat membuka edit setelah konfirmasi dan meminta konfirmasi
+  lagi sebelum menyimpan perubahan. Membuka kunci saja tidak mengubah nilai.
+  Nilai yang ditulis manual mungkin tidak lagi mencerminkan pengambilan foto;
+  hasil edit bukan bukti keaslian. Batch tidak menyediakan SET untuk field ini,
+  termasuk lewat preset atau draf per-file; pembersihan/penghapusan metadata
+  tetap tersedia. Ringkasan kamera hanya muncul bila ada nilai yang terbaca.
+  Penulisan ISO dibatasi 1–65535; kode Flash XMP dibatasi 0–127 karena struktur
+  tersebut merepresentasikan tujuh bit. Nilai tidak valid/tidak didukung ditolak,
+  bukan dikoreksi diam-diam. MakerNotes asli tidak ditulis ulang mengikuti edit manual.
+- **Kontrol kamera dan nilai bawaan** — preset standar adalah kemudahan, bukan
+  daftar seluruh pengaturan pengambilan foto yang valid. **Nilai dari file**
+  mempertahankan nilai nonstandar apa adanya; membuka kunci tanpa edit tidak
+  menciptakan tag kosong/tidak diketahui. **Kustom** menerima angka ketat untuk
+  ISO, bukaan, rana pecahan/detik, panjang fokus, dan EV bertanda, dengan satuan
+  terpisah dari input. Huruf atau input salah format memunculkan kesalahan inline
+  dan memblokir simpan, bukan diganti diam-diam dengan preset.
+  Flash bukan sekadar sakelar on/off: kartunya menampilkan fired, mode
+  (unknown/on/off/auto), deteksi return (none/reserved/not-detected/detected),
+  no-function, dan red-eye melalui pilihan eksplisit. Bit unknown/reserved pada
+  kode EXIF bawaan harus tetap utuh kecuali diedit secara eksplisit; mempertahankan
+  nilai sumber bukan izin menulis kode Flash XMP baru yang tidak didukung.
+  White balance hanya menjelaskan enum otomatis/manual pada tag; kode sumber yang
+  tidak umum dipertahankan tanpa pemaksaan nilai. Kontrol ini tidak menyediakan
+  suhu Kelvin yang tidak dilaporkan dan tidak mengubah warna piksel. MakerNotes
+  asli dipertahankan, bukan disesuaikan dengan pengaturan manual, dengan batas
+  format yang dijelaskan di bawah.
 - **Ukuran berkas** — maksimal 4 GB per berkas. Berkas lebih besar ditolak
   sebelum dibaca (`assets/js/editor/editor-state.js#MAX_FILE_SIZE`, dicek di
   `editor/editor-file.js`).

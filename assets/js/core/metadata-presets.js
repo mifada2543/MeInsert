@@ -58,7 +58,8 @@ export function presetFromValues(name, values) {
 
 export function fieldsForPreset(adapter, detection) {
   if (adapter?.meta?.readOnly) return [];
-  return adapter?.fieldsFor?.(detection?.subtype) || adapter?.fields || [];
+  return (adapter?.fieldsFor?.(detection?.subtype) || adapter?.fields || [])
+    .filter((field) => !field.readOnly && !field.unlockable);
 }
 
 const crossAliases = new Map([['creator', 'artist'], ['author', 'artist'], ['rights', 'copyright'], ['track', 'trackNumber']]);

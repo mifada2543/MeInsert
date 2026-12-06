@@ -5,6 +5,11 @@ import { downloadBlob, el } from './dom.js';
 import { t, translated } from '../i18n/index.js';
 import { labeledInput, toolButton } from './presets.js';
 
+function shorten(value, limit = 240) {
+  const text = String(value ?? '—');
+  return text.length > limit ? `${text.slice(0, limit)}…` : text;
+}
+
 export function renderRawDiff(diff) {
   if (!diff) return null;
   const unchanged = el('input', { type: 'checkbox' });
@@ -15,11 +20,11 @@ export function renderRawDiff(diff) {
     const entries = rows.slice(0, 250).map(({ group, tag, status, before, after }) => el('tr', {},
       el('th', { scope: 'row' }, [group, tag].filter(Boolean).join(' / ')),
       el('td', {}, text(`rawDiff.${status}`)),
-      el('td', {}, before ?? '—'),
-      el('td', {}, after ?? '—'),
+      el('td', { className: 'raw-diff-value', title: String(before ?? '—') }, shorten(before, 240)),
+      el('td', { className: 'raw-diff-value', title: String(after ?? '—') }, shorten(after, 240)),
     ));
     table.replaceChildren(rows.length ? el('table', {},
-      el('thead', {}, el('tr', {}, ...['batchTools.field', 'rawDiff.status', 'rawDiff.before', 'rawDiff.after']
+      el('thead', {}, el('tr', {}, ...['rawDiff.tag', 'rawDiff.status', 'rawDiff.before', 'rawDiff.after']
         .map((key) => el('th', { scope: 'col' }, text(key))))),
       el('tbody', {}, ...entries),
     ) : el('p', {}, text('rawDiff.empty')));

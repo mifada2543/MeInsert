@@ -69,15 +69,51 @@ HEIC, gambar RAW, dan RAW video diuji lewat suite unit
 Bila fixture tidak tersedia (misalnya sampel BRAW/R3D berlisensi), laporkan kasus
 tersebut secara eksplisit sebagai `SKIP:` — skip **bukan** lulus.
 
-Untuk regresi editor/Office v2.1.3, jalankan:
+Untuk regresi editor/Office v2.1.4, jalankan:
 
 ```bash
 node --test tests/unit/custom-collapse.test.js tests/unit/tab-panes.test.js tests/unit/raw-view.test.js tests/unit/office-raw-full.test.js tests/unit/office-cache-migration.test.js tests/unit/batch-office-locators.test.js
 ```
 
+Suite `image-exposure` (`tests/e2e/image-exposure.mjs`) memeriksa tab **Data gambar**
+setelah **Tag mentah** yang khusus muncul untuk gambar, field kamera
+foto default read-only, konfirmasi sebelum membuka edit dan sebelum menyimpan,
+serta tampilan kamera read-only di batch. Jalankan terpisah dengan
+`node tests/e2e/image-exposure.mjs` atau melalui `test:e2e:all`. Tes unit
+`tab-panes.test.js` juga memeriksa bahwa payload batch tidak menerima SET kamera
+dari draf grup/per-file, tanpa menghilangkan operasi penghapusan.
+
+Ekspektasi regresi kontrol kamera (unit dan pemeriksaan browser lanjutan):
+
+- Periksa preset standar dan **Kustom** untuk ISO, bukaan, rana pecahan/detik,
+  panjang fokus, dan EV bertanda; satuan tetap di luar input angka. Huruf, format
+  salah, atau nilai di luar rentang menampilkan kesalahan inline dan menolak simpan.
+- Round-trip nilai bawaan nonstandar melalui **Nilai dari file** tanpa pemaksaan
+  preset terdekat. Membuka editor/kunci tanpa edit tidak boleh membuat change plan
+  kamera, termasuk saat menyimpan field lain; tag kosong/tidak diketahui tetap
+  kosong/tidak diketahui, bukan memperoleh default buatan.
+- Uji setiap komponen flash: fired, keempat mode, keempat status return (termasuk
+  reserved), no-function, dan red-eye. Pastikan edit komponen eksplisit dan
+  round-trip tanpa perubahan mempertahankan bit EXIF unknown/reserved lainnya.
+- Periksa white balance otomatis/manual serta kode bawaan tidak umum; membuka
+  atau mengedit field lain tidak boleh memaksanya menjadi kode umum. Jangan
+  mengharapkan kontrol Kelvin atau piksel berubah. Verifikasi MakerNotes tetap
+  dipertahankan dalam cakupan fixture yang didukung, bukan ditulis ulang mengikuti
+  pengaturan manual.
+- Pertahankan pengujian kunci default, kedua konfirmasi, pembatalan, dan batch
+  read-only; uji perilaku tanpa bergantung pada selector kontrol tertentu.
+
+Untuk verifikasi dokumentasi saja, jalankan `node --test tests/unit/readme-parity.test.js`.
+Ekspektasi ini sendiri tidak membuktikan implementasi atau cakupan browser lolos;
+catat suite yang benar-benar dijalankan.
+
 Tes unit ini mencakup status disclosure, pemakaian ulang pane, tampilan raw,
-inspeksi Office, dan migrasi cache. Tes migrasi memeriksa refresh adapter Office
-dari v8 sambil memakai ulang entri image/media. Hasil unit tidak membuktikan
+inspeksi Office, dan migrasi cache. Tes migrasi menjalankan source service worker
+dengan cache/fetch tiruan: v9→v10 menyegarkan adapter gambar dan jembatan ExifTool,
+v8→v10 juga menyegarkan Office, dan aturan versi sebelumnya tetap kumulatif.
+WASM terverifikasi dan vendor/media yang tidak berubah dipakai ulang. Kasus
+migrasi offline tidak boleh menyalin adapter gambar/jembatan lama sebagai fallback.
+Hasil unit tidak membuktikan
 latensi perpindahan tab atau kelancaran audio di browser. Pemeriksaan browser
 lanjutan perlu menguji DOM pane yang dipertahankan, Tag kustom tertutup default,
 struktur/relationships/inventory Office yang read-only, dan edit metadata yang
@@ -86,8 +122,9 @@ didukung; inspector bukan editor isi dokumen atau padanan lengkap ExifTool.
 `tests/e2e/workspace-tabs.mjs` (bagian dari `test:e2e:all`) menguji 600+ tag
 Office pada CPU throttle 4×, draf/pencarian yang dipertahankan, status disclosure,
 dan audio saat berpindah tab. Simulasi ini tidak menggantikan pengujian di HP
-fisik. Skenario offline-real v8→v9 memeriksa request server untuk membuktikan
-refresh Office tanpa mengunduh ulang WASM/media, lalu membuka Office offline.
+fisik. Skenario offline-real dari cache v8 ke engine aktif memeriksa request server
+untuk membuktikan refresh Office tanpa mengunduh ulang WASM/media, lalu membuka
+Office offline. Pada v2.1.4, gambar dan jembatan ExifTool juga disegarkan.
 
 ### Seleksi dan sharding
 

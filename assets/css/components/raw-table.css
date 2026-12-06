@@ -146,6 +146,25 @@
   color: var(--muted);
   font-size: 10px;
 }
+.raw-rw {
+  display: inline-flex;
+  align-items: center;
+  margin-inline-end: 6px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--brand) 16%, var(--surface));
+  color: var(--brand);
+  font-family: var(--mono);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: .04em;
+  vertical-align: middle;
+}
+.raw-rw + .raw-readonly,
+.raw-readonly + .raw-rw {
+  display: inline-flex;
+  vertical-align: middle;
+}
 .raw-readonly .icon {
   width: 12px;
   height: 12px;

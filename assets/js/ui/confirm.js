@@ -118,3 +118,4 @@ export function closeConfirm() {
 export function isConfirmOpen() {
   return Boolean(current);
 }
+export const confirmAction = confirmNavigation;

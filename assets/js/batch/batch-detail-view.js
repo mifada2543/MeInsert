@@ -11,6 +11,11 @@ const MP3_DELETABLE_FRAMES = new Set([
   'TIT2', 'TPE1', 'TALB', 'TPE2', 'TYER', 'TDRC', 'TCON', 'TRCK', 'TPOS',
   'TCOM', 'COMM', 'USLT', 'TCOP', 'TSSE',
 ]);
+const CAMERA_FIELDS = [
+  ['iso', 'ISO'], ['shutter', 'Kecepatan rana'], ['fNumber', 'Bukaan lensa'],
+  ['focalLength', 'Panjang fokus'], ['exposureCompensation', 'Kompensasi eksposur'],
+  ['flash', 'Flash'], ['whiteBalance', 'Keseimbangan warna'],
+];
 const RAW_LOCKED = [
   { pattern: /^QuickTime:(Duration|ImageWidth|ImageHeight|CreateDate|ModifyDate)$/i, reason: 'Tag turunan QuickTime; tidak bisa dihapus selektif.' },
   { pattern: /^(File|SourceFile|FileType|Directory|FileName|FileSize)/i, reason: 'Tag berasal dari filesystem; bukan metadata file.' },
@@ -132,6 +137,23 @@ export class BatchDetailView {
       dl.append(el('dt', { textContent: translated(() => (term)) }), el('dd', { textContent: String(value) }));
     }
     panel.append(dl);
+    const cameraFields = CAMERA_FIELDS
+      .map(([id, label]) => {
+        const value = item.readResult?.fields?.[id];
+        if (value === undefined || value === null || String(value).trim() === '') return null;
+        return [label, value];
+      })
+      .filter(Boolean);
+    if (cameraFields.length) {
+      const camera = el('div', { className: 'batch-camera-info' });
+      camera.append(el('h3', { textContent: translated(() => (t('ui.cameraInfoReadOnly'))) }));
+      const grid = el('dl', { className: 'batch-info-grid' });
+      for (const [term, value] of cameraFields) {
+        grid.append(el('dt', { textContent: translated(() => (term)) }), el('dd', { textContent: String(value) }));
+      }
+      camera.append(grid);
+      panel.append(camera);
+    }
     if (item.warnings?.length) {
       const warnings = el('div', { className: 'batch-warning-list' });
       warnings.append(el('h3', { textContent: translated(() => t('ui.warnings')) }));

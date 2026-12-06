@@ -24,7 +24,7 @@ di [README.md](../../README.md). Kontributor perlu membaca aturan keras di
 [CONTRIBUTING.md](../../CONTRIBUTING.md) sebelum membuka pull request. Maintainer
 memakai [RELEASING.md](RELEASING.md) untuk checklist sinkronisasi versi dan
 [deployment.md](deployment.md) untuk header tiap host. Rilis saat ini:
-**v2.1.3** — lihat [changelog](../../CHANGELOG.md#213--2026-12-05).
+**v2.1.4** — lihat [changelog](../../CHANGELOG.md#214--2026-12-06).
 
 ### Peta dokumen
 

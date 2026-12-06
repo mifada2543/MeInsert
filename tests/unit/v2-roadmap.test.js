@@ -6,7 +6,7 @@ import test from 'node:test';
 import { strToU8, zipSync } from '../../assets/vendor/fflate.mjs';
 import { detectFile } from '../../assets/js/core/detector.js';
 import { readZipDirectory } from '../../assets/js/core/zip-directory.js';
-import { presetPatch, validatePreset } from '../../assets/js/core/metadata-presets.js';
+import { fieldsForPreset, presetPatch, validatePreset } from '../../assets/js/core/metadata-presets.js';
 import { rawSnapshotDiff } from '../../assets/js/core/snapshot-diff.js';
 import { nextTrackPatch, replaceBatchText } from '../../assets/js/batch/batch-transform.js';
 import { BatchProcessor } from '../../assets/js/batch/batch-processor.js';
@@ -23,6 +23,23 @@ test('preset projection filters capabilities and maps creator to a PDF author', 
   assert.deepEqual(Object.keys(preset), ['version', 'name', 'fields']);
   assert.deepEqual(presetPatch(preset, { fields: [{ id: 'author' }] }, { id: 'pdf' }), { author: 'Mifada' });
   assert.throws(() => validatePreset({ version: 1, name: 'x', fields: [{ id: '__proto__', value: 'y' }] }));
+});
+
+test('presets cannot apply read-only or unlockable camera fields', () => {
+  const adapter = { fieldsFor: () => [
+    { id: 'title' },
+    { id: 'iso', readOnly: true, unlockable: true },
+    { id: 'flash', unlockable: true },
+    { id: 'technical', readOnly: true },
+  ] };
+  const preset = { fields: [
+    { id: 'title', value: 'Allowed' },
+    { id: 'iso', value: '400' },
+    { id: 'flash', value: '1' },
+    { id: 'technical', value: 'blocked' },
+  ] };
+  assert.deepEqual(fieldsForPreset(adapter, { id: 'image' }).map(({ id }) => id), ['title']);
+  assert.deepEqual(presetPatch(preset, adapter, { id: 'image' }), { title: 'Allowed' });
 });
 
 test('batch literal replacement treats dots and replacement tokens as ordinary text', async () => {

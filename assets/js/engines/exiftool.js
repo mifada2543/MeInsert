@@ -64,7 +64,14 @@ export async function readTags(file) {
   let result;
   try {
     result = await parseMetadata(file, {
-      args: ['-json', '-G1', '-s', '-a', '-m', '-q'],
+      // Request these before -all: ExifTool keeps the first tag request's
+      // conversion. Only camera numbers bypass PrintConv; GPS stays unchanged.
+      args: ['-json', '-G1', '-s', '-a', '-m', '-q',
+        '-EXIF:ExposureTime#', '-XMP-exif:ExposureTime#',
+        '-EXIF:FNumber#', '-XMP-exif:FNumber#',
+        '-EXIF:FocalLength#', '-XMP-exif:FocalLength#',
+        '-EXIF:ExposureCompensation#', '-XMP-exif:ExposureCompensation#',
+        '-EXIF:Flash#', '-EXIF:WhiteBalance#', '-XMP-exif:WhiteBalance#', '-all'],
       transform: jsonTransform,
       fetch: makeEngineFetch(),
     });

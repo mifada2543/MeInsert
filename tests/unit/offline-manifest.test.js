@@ -143,6 +143,23 @@ test('shared shell modules are precached and free of vendored assets', async () 
     assert.doesNotMatch(url, /vendor\/|\.wasm(?:\.gz|\.br)?$/, `vendored asset leaked into the shared shell: ${url}`);
   }
 });
+test('static shell dependencies are available without optional engine downloads', async () => {
+  const shell = await shellUrls();
+  const queue = ['./assets/js/app.js'];
+  const seen = new Set();
+  while (queue.length) {
+    const url = queue.shift();
+    if (seen.has(url)) continue;
+    seen.add(url);
+    const source = await read(toDiskPath(url));
+    const imports = [...source.matchAll(/\bfrom\s*(['"])(\.[^'"]+)\1|\bimport\s*(['"])(\.[^'"]+)\3/g)];
+    for (const match of imports) {
+      const target = `./${resolveImport(toDiskPath(url), match[2] || match[4])}`;
+      assert.ok(shell.has(target), `static shell dependency missing: ${url} → ${target}`);
+      queue.push(target);
+    }
+  }
+});
 test('every optional engine URL exists on disk', async () => {
   const missing = [];
   for (const feature of OFFLINE_FEATURES) {

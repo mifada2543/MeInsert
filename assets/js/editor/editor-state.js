@@ -8,6 +8,9 @@ export const PDF_STANDARD_KEYS = new Set([
   'Title', 'Author', 'Subject', 'Keywords', 'Creator', 'Producer',
   'CreationDate', 'ModDate', 'Trapped', 'Metadata',
 ]);
+export const EXPOSURE_FIELD_IDS = Object.freeze([
+  'iso', 'shutter', 'fNumber', 'focalLength', 'exposureCompensation', 'flash', 'whiteBalance',
+]);
 export function createEditorState() {
   const state = {
     file: null,
@@ -21,6 +24,7 @@ export function createEditorState() {
     values: {},
     originalValues: {},
     removedFields: new Set(),
+    unlockedFields: new Set(),
     rawRemove: new Set(),
     customRows: [],
     customBaseline: [],
@@ -72,9 +76,35 @@ export function createEditorState() {
       state.sidecar = cloneSidecar(snapshot.sidecar);
       state.trim = cloneTrim(snapshot.trim);
       state.outputBase = snapshot.outputBase;
+      // History restores edits, never permission to write locked camera fields.
+      for (const id of EXPOSURE_FIELD_IDS) {
+        if (state.unlockedFields.has(id)) continue;
+        if (Object.hasOwn(state.values, id) || Object.hasOwn(state.originalValues, id)) {
+          state.values[id] = state.originalValues[id] ?? '';
+        }
+        state.removedFields.delete(id);
+      }
     },
   });
   return state;
+}
+export function isExposureUnlocked(state) {
+  return EXPOSURE_FIELD_IDS.every((id) => Boolean(state?.unlockedFields?.has(id)));
+}
+export function setExposureUnlocked(state, enabled) {
+  if (!state) return null;
+  if (!state.unlockedFields) state.unlockedFields = new Set();
+  if (!state.values) state.values = {};
+  if (enabled) {
+    for (const id of EXPOSURE_FIELD_IDS) state.unlockedFields.add(id);
+    return state.unlockedFields;
+  }
+  for (const id of EXPOSURE_FIELD_IDS) {
+    state.unlockedFields.delete(id);
+    state.values[id] = state.originalValues?.[id] ?? '';
+    state.removedFields?.delete(id);
+  }
+  return state.unlockedFields;
 }
 export function cloneRows(rows) {
   return rows.map((row) => ({ ...row }));

@@ -70,15 +70,49 @@ HEIC, RAW still images, and RAW video are covered by the unit suites
 formats. If a fixture is unavailable (for example a licensed BRAW/R3D sample),
 report the case explicitly as `SKIP:` — a skip is **not** a pass.
 
-For the v2.1.3 editor/Office regression checks, run:
+For the v2.1.4 editor/Office regression checks, run:
 
 ```bash
 node --test tests/unit/custom-collapse.test.js tests/unit/tab-panes.test.js tests/unit/raw-view.test.js tests/unit/office-raw-full.test.js tests/unit/office-cache-migration.test.js tests/unit/batch-office-locators.test.js
 ```
 
+The `image-exposure` suite (`tests/e2e/image-exposure.mjs`) checks photo camera
+fields are read-only by default in the image-only **Image data** tab after
+**Raw tags**, confirmation before unlocking and before saving,
+and read-only camera information in batch mode. Run it with
+`node tests/e2e/image-exposure.mjs` or via `test:e2e:all`. The unit suite
+`tab-panes.test.js` also checks that batch payloads reject camera SETs from
+group/per-file drafts without dropping removal operations.
+
+Camera-control regression expectations (unit and browser follow-up):
+
+- Check standard presets and **Custom** for ISO, aperture, fractional/seconds
+  shutter speed, focal length, and signed EV; units stay outside numeric input.
+  Alphabetic, malformed, or out-of-range edits show inline errors and deny save.
+- Round-trip nonstandard inherited values through **Value from file** without
+  nearest-preset coercion. Opening/unlocking without editing must produce no
+  camera change plan, including when saving an unrelated field; blank/unknown
+  tags must remain absent/unknown, not receive a fabricated default.
+- Exercise every flash component: fired, all four modes, all four return states
+  (including reserved), no-function, and red-eye. Check explicit component edits
+  and no-op round-trips retain unrelated unknown/reserved EXIF bits.
+- Check automatic/manual white balance and an uncommon inherited code; opening
+  or editing another field must not coerce it. Do not expect Kelvin controls or
+  changed pixels. Verify MakerNotes remain preserved within the supported fixture
+  scope and are not rewritten to match manual settings.
+- Retain the default lock, both confirmations, cancellation, and batch read-only
+  checks; use behaviour assertions rather than relying on control selectors.
+
+For documentation-only verification, run `node --test tests/unit/readme-parity.test.js`.
+These expectations do not by themselves establish that implementation or browser
+coverage passes; record the suites actually executed.
+
 These unit checks cover disclosure state, pane reuse, raw presentation, Office
-inspection, and cache migration. The migration test checks that v8 refreshes the
-Office adapter while reusing image/media entries. Unit results do not establish
+inspection, and cache migration. Migration tests execute service-worker source
+with mocked caches/fetch: v9→v10 refreshes the image adapter and ExifTool bridge,
+v8→v10 also refreshes Office, and earlier refresh rules remain cumulative.
+Verified WASM and unchanged vendor/media are reused. Offline migration must not
+copy the stale image adapter/bridge as a fallback. Unit results do not establish
 browser switching latency or audio smoothness. Browser follow-up should check
 retained pane DOM, the initially closed custom-tag disclosure, read-only Office
 structure/relationships/inventory, and supported metadata edits without treating
@@ -87,9 +121,10 @@ the inspector as a document-content editor or complete ExifTool equivalent.
 `tests/e2e/workspace-tabs.mjs` (included in `test:e2e:all`) checks 600+ Office
 tags at 4× CPU throttling, retained drafts/search, disclosure state, and audio
 playback across tab switches. This simulation does not replace testing on a
-physical phone. The offline-real v8→v9 scenario checks server requests to prove
-that Office is refreshed without downloading WASM/media again, then opens Office
-offline.
+physical phone. The offline-real scenario from v8 to the active engine checks
+server requests to prove that Office is refreshed without downloading WASM/media
+again, then opens Office offline. In v2.1.4, image and the ExifTool bridge are also
+refreshed.
 
 ### Selection and sharding
 

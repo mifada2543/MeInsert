@@ -1,8 +1,8 @@
 /* MeInsert — Edit metadata file tanpa upload, 100% di browser. */
 /* Copyright (C) 2026 mifada2543 — MeInsert Source-Available License v1.0 (see LICENSE) — Source: https://github.com/mifada2543/meinsert */
 /* reference build: MeInsert TWVJbnNlcnQ6bWlmYWRhMjU0MzoyMDI2 */
-const CACHE_VERSION = 'meinsert-v84';
-const ENGINE_VERSION = 'meinsert-engine-v9';
+const CACHE_VERSION = 'meinsert-v85';
+const ENGINE_VERSION = 'meinsert-engine-v10';
 const LEGACY_SHELL_VERSION = 'meinsert-v51';
 const BROTLI_WASM_PATH = './assets/vendor/exiftool-wasm/zeroperl-522d094a89cc.wasm.br';
 const BROTLI_WASM_BYTES = 3638320;
@@ -31,6 +31,7 @@ const SHELL_URLS = [
   './assets/js/editor/editor-shell.js',
   './assets/js/editor/editor-changes.js',
   './assets/js/editor/editor-view.js',
+  './assets/js/formats/image.js',
   './assets/js/editor/editor-file.js',
   './assets/js/editor/editor-save.js',
   './assets/js/core/change-plan.js',
@@ -39,6 +40,7 @@ const SHELL_URLS = [
   './assets/js/core/format-map.js',
   './assets/js/core/format-capabilities.js',
   './assets/js/core/image-engine-build.js',
+  './assets/js/core/camera-controls.js',
   './assets/js/core/history.js',
   './assets/js/core/image-utils.js',
   './assets/js/core/integrity-rules.js',
@@ -243,7 +245,7 @@ self.addEventListener('install', (event) => {
 });
 async function migratePreviousEngineCache() {
   const keys = await caches.keys();
-  const previous = ['meinsert-engine-v8', 'meinsert-engine-v7', 'meinsert-engine-v6', 'meinsert-engine-v5', 'meinsert-engine-v4', 'meinsert-engine-v3'].find((key) => keys.includes(key));
+  const previous = ['meinsert-engine-v9', 'meinsert-engine-v8', 'meinsert-engine-v7', 'meinsert-engine-v6', 'meinsert-engine-v5', 'meinsert-engine-v4', 'meinsert-engine-v3'].find((key) => keys.includes(key));
   if (!previous) return;
   const legacyV3 = previous === 'meinsert-engine-v3';
   const legacy = await caches.open(previous);
@@ -253,9 +255,9 @@ async function migratePreviousEngineCache() {
   const allowed = optionalPathSet();
   const scope = self.registration.scope;
   const brotliHref = new URL(BROTLI_WASM_PATH, scope).href;
-  const changedPaths = ['./assets/js/formats/office.js'];
-  if (previous !== 'meinsert-engine-v8') changedPaths.push('./assets/js/formats/image.js');
-  if (!['meinsert-engine-v8', 'meinsert-engine-v7'].includes(previous)) changedPaths.push('./assets/js/formats/vorbis-common.js');
+  const changedPaths = ['./assets/js/formats/image.js', './assets/js/engines/exiftool.js'];
+  if (previous !== 'meinsert-engine-v9') changedPaths.push('./assets/js/formats/office.js');
+  if (!['meinsert-engine-v9', 'meinsert-engine-v8', 'meinsert-engine-v7'].includes(previous)) changedPaths.push('./assets/js/formats/vorbis-common.js');
   if (legacyV3 || previous === 'meinsert-engine-v4') {
     changedPaths.push('./assets/js/formats/epub.js', './assets/js/formats/svg.js');
   }
@@ -309,7 +311,7 @@ async function migratePreviousEngineCache() {
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), INSTALL_FETCH_TIMEOUT_MS);
     try {
-      await Promise.allSettled(missing.map((href) => fetchAndStore(current, href, controller.signal)));
+      await Promise.allSettled([...new Set(missing)].map((href) => fetchAndStore(current, href, controller.signal)));
     } finally {
       clearTimeout(timer);
     }

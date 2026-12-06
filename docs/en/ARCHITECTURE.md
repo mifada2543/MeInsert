@@ -158,7 +158,7 @@ no gzip fallback. The request, decompression and metadata work stay local.
 
 The explicit image offline pack caches the same raw `.br` payload for
 portability, and a worker reuses a cached pack before fetching. The PWA engine
-cache (`meinsert-engine-v9`) also reuses the on-demand Brotli response. Because
+cache (`meinsert-engine-v10`) also reuses the on-demand Brotli response. Because
 no host sets `Content-Encoding`, Cache Storage holds exactly the same
 3,638,320 compressed bytes everywhere: that is the per-transfer and per-cache
 cost of the engine. The whole image offline pack is 4.822.717 bytes, and every
@@ -209,6 +209,35 @@ Both views use an `application/pdf` blob URL and offer an “Open in a new tab�
 `batch-save-flow.js` drive worker reads/writes and verification;
 `batch-report.js` builds JSON/CSV reports; `batch-zip.js` streams a ZIP to disk
 via the File System Access API when available, otherwise in memory (fflate).
+
+Photo camera fields (`iso`, `shutter`, `fNumber`, `focalLength`,
+`exposureCompensation`, `flash`, `whiteBalance`) are read from EXIF/XMP and are
+**read-only by default**. They appear in the image-only **Image data** tab after
+**Raw tags** in the single-file editor. Writing happens only after
+two confirmations (allow editing, then save the synthetic data anyway). In batch
+mode, `unlockable` fields are never rendered as inputs; the detail summary shows
+a "Camera info (read only)" section instead. Unlocking alone does not change
+data; actually edited values may no longer reflect the original capture. Camera
+SETs from group drafts and `itemPatches` are blocked; metadata removal remains
+available.
+
+Camera numeric controls separate units from values and offer standard presets
+plus a strictly validated **Custom** value: integer ISO, numeric aperture/focal
+length, fractional or seconds shutter speed, and signed exposure compensation
+(EV). Inline validation errors block saving. A separate **Value from file**
+choice retains the exact inherited value independently of the preset list;
+opening/unlocking the editor does not select the nearest preset, normalise a
+nonstandard value, or fill an absent/unknown tag with a default.
+
+The flash card exposes every EXIF Flash component through explicit controls:
+fired, mode (unknown/on/off/auto), return detection
+(none/reserved/not-detected/detected), no-function, and red-eye. Component edits
+must preserve inherited unknown/reserved bits instead of rebuilding a code from
+only the common flags. White balance is an EXIF automatic/manual enum, with an
+inherited uncommon code retained without coercion. Neither Kelvin nor pixel
+colour editing is inferred from that tag. Native MakerNotes remain preserved,
+not synchronised to manually changed camera fields; the general format-specific
+preservation limits still apply.
 
 ### `assets/js/ui/**` — shared UI components
 
@@ -338,8 +367,8 @@ assembles a ZIP and JSON/CSV report instead of a single download.
 `sw.js` treats the app as a precached, offline-first PWA with **two independent
 caches**:
 
-- **Shell cache** (`CACHE_VERSION`, currently `meinsert-v84`) holds the always-needed
-  app shell. **Engine cache** (`ENGINE_VERSION`, currently `meinsert-engine-v9`) holds
+- **Shell cache** (`CACHE_VERSION`, currently `meinsert-v85`) holds the always-needed
+  app shell. **Engine cache** (`ENGINE_VERSION`, currently `meinsert-engine-v10`) holds
   the optional format engines downloaded on demand. Separating them means a
   shell update never discards engines the user already paid to download, and
   clearing optional engines never removes shell assets. The two version markers
@@ -361,11 +390,13 @@ caches**:
   the new engine cache and reused from then on. Finally the worker deletes old
   `meinsert-*` caches except the two *active* caches, and calls
   `clients.claim()` to take control of the current page.
-- **v8 → v9 migration** — `migratePreviousEngineCache` recognizes the v8 cache,
-  refreshes `assets/js/formats/office.js`, and reuses unchanged image/media
-  entries. Migration from v7 and earlier retains the earlier refresh rules too.
-  Office is part of `OFFLINE_FEATURES.office.urls`, so a shell bump alone is
-  not sufficient to invalidate its cached adapter.
+- **v9 → v10 migration** — `migratePreviousEngineCache` prioritizes the v9 cache,
+  refreshes `assets/js/formats/image.js` and `assets/js/engines/exiftool.js`, and
+  reuses unchanged WASM/vendor/media. From v8, Office is also refreshed; earlier
+  refresh rules remain cumulative. `image.js` is in `SHELL_URLS` for offline
+  static editor imports and remains in the optional image feature. Image fetches
+  use the current shell copy; migration never copies the stale image adapter
+  into engine v10.
 - **Fetch** — GET requests only; anything cross-origin is ignored. A
   shell URL uses **cache-first against the shell cache**; any other cacheable
   asset (vendor library, WASM, format adapter) uses cache-first against the

@@ -217,7 +217,10 @@ export class BatchGroupsView {
       }, translated(() => (t('ui.clearInputs')))),
     ));
     const grid = el('div', { className: 'field-grid batch-field-grid' });
-    for (const field of group.fields) grid.append(this.renderBatchField(group, field));
+    for (const field of group.fields) {
+      if (field.unlockable) continue;
+      grid.append(this.renderBatchField(group, field));
+    }
     form.append(grid);
     return form;
   }

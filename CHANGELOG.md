@@ -10,6 +10,7 @@ mengikuti [Semantic Versioning](https://semver.org/lang/id/).
 
 ## Daftar isi
 
+- [2.1.4 — 2026-12-06](#214--2026-12-06)
 - [2.1.3 — 2026-12-05](#213--2026-12-05)
 - [2.1.2 — 2026-12-05](#212--2026-12-05)
 - [2.1.1 — 2026-12-01](#211--2026-12-01)
@@ -21,6 +22,52 @@ mengikuti [Semantic Versioning](https://semver.org/lang/id/).
 - [1.4.1 — 2026-11-21](#141--2026-11-21)
 - [1.4.0 — 2026-11-21](#140--2026-11-21)
 - [1.3.0 — 2026-11-18](#130--2026-11-18)
+
+## [2.1.4] — 2026-12-06
+
+### Added
+
+- Tujuh field kamera foto kini terbaca dan ditampilkan: `iso`, `shutter`,
+  `fNumber`, `focalLength`, `exposureCompensation`, `flash`, dan
+  `whiteBalance`. Di editor satu file, ketujuh field default **hanya baca** dan
+  berada pada tab **Data gambar**, tepat setelah **Tag mentah**, khusus berkas gambar.
+- Akses tulis di editor satu file hanya diberikan lewat konfirmasi ganda:
+  pengguna mengizinkan pengeditan data kamera terlebih dahulu, lalu menyetujui
+  penyimpanan perubahan data kamera buatan. Membuka kunci saja tidak mengubah
+  data; nilai yang benar-benar diubah mungkin tidak lagi mencerminkan pengambilan
+  foto asli. Membatalkan konfirmasi simpan membatalkan proses simpan tersebut.
+
+### Changed
+
+- Field kamera numerik memakai pilihan standar atau **Kustom** dengan angka ketat,
+  satuan terpisah, kesalahan inline, dan penolakan simpan untuk nilai tidak valid.
+  ISO, bukaan, rana pecahan/detik, panjang fokus, dan EV bertanda tidak menerima
+  teks bebas. **Nilai dari file** tetap utuh tanpa dipaksa ke preset terdekat;
+  membuka edit tanpa perubahan tidak mengisi nilai kosong/tidak diketahui.
+- Flash memakai kartu komponen EXIF: status menyala, mode unknown/on/off/auto,
+  deteksi return none/reserved/not-detected/detected, bit no-function, dan red-eye.
+  Edit memakai pilihan eksplisit, bukan teks bebas, dengan bit unknown/reserved
+  kode bawaan tetap dipertahankan. White balance memakai pilihan kode EXIF
+  otomatis/manual dan mempertahankan kode bawaan yang tidak umum, bukan Kelvin
+  atau koreksi warna piksel. MakerNotes asli tidak disesuaikan dengan edit manual.
+- Mode batch bersifat **read-only** untuk data kamera: field `unlockable` tidak
+  dirender sebagai input yang bisa diedit di form grup, dan ringkasan detail
+  menampilkan bagian "Info kamera (hanya baca)". Tidak ada checkbox, badge
+  edit kamera, atau tab Metadata baru di mode batch. SET kamera dari draf grup
+  atau per-file diabaikan; operasi pembersihan/penghapusan tetap tersedia.
+- Versi aplikasi naik ke **2.1.4**, cache shell ke `meinsert-v85`, dan cache engine
+  ke `meinsert-engine-v10`. Migrasi v9 menyegarkan `formats/image.js` serta
+  `engines/exiftool.js` tanpa mengunduh ulang WASM/vendor/media yang tidak berubah;
+  migrasi dari v8 ke bawah juga mempertahankan refresh kumulatif adapter lama.
+  `image.js` kini masuk precache shell untuk impor statis editor, tetapi tetap
+  tercantum dalam paket gambar opsional. Semua penanda versi, badge README, tombol
+  `about.html`, dan ekspektasi E2E diselaraskan.
+
+### Fixed
+
+- Kartu hasil (`result-card`) menyajikan ringkasan metadata tersimpan dan
+  temuan integritas secara konsisten, termasuk keterangan bahwa metadata lain
+  tidak diubah dan status unduhan yang sudah tersedia.
 
 ## [2.1.3] — 2026-12-05
 
