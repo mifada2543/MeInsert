@@ -4,6 +4,8 @@
 
 # Launch notes (drafts for the owner)
 
+[Bahasa Indonesia](../id/launch-notes.md)
+
 > [!NOTE]
 > **These are drafts only.** The owner performs all posting, sets the GitHub
 > repository description and topics, and configures the social preview image
@@ -14,7 +16,6 @@
 - [GitHub repository description](#github-repository-description)
 - [Suggested GitHub topics](#suggested-github-topics)
 - [Show HN — draft (English)](#show-hn--draft-english)
-- [Show HN — draft (Bahasa Indonesia)](#show-hn--draft-bahasa-indonesia)
 
 ## GitHub repository description
 
@@ -22,12 +23,6 @@ English (≤350 characters):
 
 ```
 Edit image, PDF, audio, video and Office metadata locally in your browser. 100% client-side for files — no upload, no account. Official site uses Cloudflare Web Analytics for page traffic. Works offline as a PWA. Source-available license. Live: https://meinsert.my.id/
-```
-
-Bahasa Indonesia (padanan, ≤350 karakter):
-
-```
-Edit metadata gambar, PDF, audio, video, dan dokumen Office langsung di browser Anda. 100% sisi klien untuk berkas — tanpa upload atau akun. Situs resmi memakai Cloudflare Web Analytics untuk statistik kunjungan halaman. Berfungsi offline sebagai PWA. Lisensi source-available. Live: https://meinsert.my.id/
 ```
 
 ## Suggested GitHub topics
@@ -82,44 +77,3 @@ Live app: https://meinsert.my.id/
 
 Happy to answer questions about the architecture or the format-specific
 trade-offs.
-
-## Show HN — draft (Bahasa Indonesia)
-
-> [!TIP]
-> Draf, belum dipublikasikan. Konfirmasi URL live dan versi sebelum memposting.
-
-**Show HN: MeInsert — edit metadata file di browser, tanpa upload**
-
-Halo HN,
-
-Saya membuat MeInsert karena ingin membersihkan metadata foto, PDF, musik, dan
-video tanpa mengirim file tersebut ke sebuah situs.
-
-MeInsert adalah editor metadata 100% di sisi klien: semuanya berjalan di browser
-memakai JavaScript vanilla, WASM, dan Web Worker. File tidak pernah diunggah,
-tidak ada akun, dan editor berkas tidak mengirim analitik atau permintaan ke
-luar domain — Anda bisa mengeceknya di tab Network DevTools. Situs resmi
-memakai Cloudflare Web Analytics hanya untuk statistik halaman publik, dan
-aplikasinya tetap bisa dipakai offline sebagai PWA yang bisa dipasang.
-
-Format yang didukung: JPEG, PNG, WebP, TIFF, PDF, MP3, FLAC, Ogg Vorbis/Opus,
-MP4/M4A/MOV, MKV/WebM, serta dokumen Office (DOCX/XLSX/PPTX/ODT/ODS/ODP).
-Anda bisa mengubah field umum, menambah custom tag,
-dan mengganti atau menghapus sampul. Sebelum menyimpan, tersedia dialog tinjauan
-yang menunjukkan persis apa yang berubah; setelah penulisan, hasil dibaca lagi
-dan dibandingkan dengan berkas asli agar terlihat apa yang tetap utuh. File asli
-tidak pernah ditimpa — Anda mengunduh file baru.
-
-Aplikasi ini tidak sempurna. Beberapa codec dan container tidak bisa menjaga
-semuanya: PDF bertanda tangan kehilangan validitas tanda tangannya, chapter dan
-attachment MKV/WebM tidak ikut terbawa, dan beberapa frame ID3 yang tidak umum
-mungkin hilang. Kasus-kasus ini didokumentasikan dan ditampilkan di laporan
-integritas, bukan disembunyikan.
-
-Kodenya memakai MeInsert Source-Available License v1.0 dan sumbernya ada di GitHub:
-https://github.com/mifada2543/meinsert
-
-Aplikasi live: https://meinsert.my.id/
-
-Saya dengan senang hati menjawab pertanyaan soal arsitektur atau kompromi tiap
-format.

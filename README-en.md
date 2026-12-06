@@ -27,7 +27,7 @@ No backend. No uploads. No account.
 
 **New in v2.0** · local metadata presets, batch find and replace and track numbering,
 direct batch ZIP in supported browsers, read-back raw diffs, and EPUB and SVG
-metadata. See [feature limits](docs/LIMITATIONS.md#meinsert-20).
+metadata. See [feature limits](docs/en/LIMITATIONS.md#meinsert-20).
 
 Every mode runs in your browser, with no account.
 
@@ -80,7 +80,7 @@ Formats are detected from the **file contents**, not just the extension, so a wr
 | Video | MP4 / M4A / MOV, MKV / WebM | ItemList + XMP through ExifTool; Matroska SimpleTag with stream-copy remuxing |
 | Office | DOCX, XLSX, PPTX, ODT, ODS, ODP | Patches only the metadata XML parts; all other ZIP entries are verified byte-for-byte |
 
-Technical details and per-format limits are in the [limitations documentation](docs/LIMITATIONS.md).
+Technical details and per-format limits are in the [limitations documentation](docs/en/LIMITATIONS.md).
 
 ### GPS & metadata IPTC/XMP
 
@@ -110,7 +110,7 @@ marked with an explicit uncertainty warning.
 CinemaDNG inside MOV/MKV containers keeps using the `mp4`/`mkv` adapters, not the
 RAW adapter. Every flow still runs on your device and works offline once cached;
 nothing is uploaded. Details are in the
-[limitations documentation](docs/LIMITATIONS.md).
+[limitations documentation](docs/en/LIMITATIONS.md).
 
 ### Cover art / thumbnails
 
@@ -140,7 +140,7 @@ The **Lyrics & subtitles** button opens a two-column editor: media preview on th
 | MP4 / M4A | `©lyr` + WebVTT track |
 | MKV / WebM | WebVTT track |
 
-The `STYLE` block and cue settings are written too. Colours and backgrounds are guaranteed in the preview and the `.vtt` file; internal players may differ. Details are in the [limitations documentation](docs/LIMITATIONS.md).
+The `STYLE` block and cue settings are written too. Colours and backgrounds are guaranteed in the preview and the `.vtt` file; internal players may differ. Details are in the [limitations documentation](docs/en/LIMITATIONS.md).
 
 ### Cut audio/video
 
@@ -203,7 +203,7 @@ Select **Save**, review the changes, and confirm. The output is read again and v
 ### User experience
 
 - **Light/dark theme** — follows the system or a manual preference, with no flash on load.
-- **PDF preview** — the inline view uses a sandboxed `<iframe>`. If the inline viewer is empty, an **Open in a new tab** link is available to view the file outside the page.
+- **PDF preview** — the inline view uses an `<iframe>` without a `sandbox` attribute for compatibility with Chrome’s built-in PDF viewer. If the inline viewer is empty, an **Open in a new tab** link is available to view the file outside the page.
 - **Format chips & drop cards** — hover a format chip to see its usage category; the summaries on the Single and Batch drop cards share the same chip design.
 - **Settings panel** — click the gear to open it and click again to close; the page behind the card blurs slightly and the gear spins while it is active.
 - **Continuous media preview** — changing a thumbnail or discarding changes does not stop audio/video preview.
@@ -228,7 +228,7 @@ MeInsert rewrites metadata locally and verifies the result, but some data cannot
 - **Specific formats:** MKV/WebM chapters and attachments are generally not carried over; FLAC-in-Ogg and Speex are unsupported; encrypted PDFs are unsupported and encrypted Office files are rejected.
 - **Players:** some players do not show Ogg/Opus cover art or embedded subtitle colours.
 
-Full per-format details: [docs/LIMITATIONS.md](docs/LIMITATIONS.md).
+Full per-format details: [docs/en/LIMITATIONS.md](docs/en/LIMITATIONS.md).
 
 ## Interface language
 
@@ -262,7 +262,7 @@ Run a local server without XAMPP:
 npm run serve  # http://localhost:8000
 ```
 
-Hosting note: `.htaccess` is for Apache/XAMPP, `_headers` is for Netlify/Cloudflare Pages, and GitHub Pages ignores both. See the [deployment guide](docs/deployment.md).
+Hosting note: `.htaccess` is for Apache/XAMPP, `_headers` is for Netlify/Cloudflare Pages, and GitHub Pages ignores both. See the [deployment guide](docs/en/deployment.md).
 
 ## How to verify the local-only claim
 
@@ -271,9 +271,9 @@ Hosting note: `.htaccess` is for Apache/XAMPP, `_headers` is for Netlify/Cloudfl
 3. There should be **no requests to any other address**; everything happens in your browser.
 4. After the first visit, switch on airplane mode: the pages and editor still work.
 
-The Content Security Policy is delivered by a meta tag on six pages (`index`, `single`, `batch`, `about`, `privacy`, `Terms`) and is also configured in `_headers` / `.htaccess` for hosts; both block outgoing requests, so this check is more than a promise. The repo files are hosting configuration — whether they are active in production must be verified from the live response.
+The Content Security Policy is delivered by a meta tag on six pages (`index`, `single`, `batch`, `about`, `privacy`, `Terms`) and is also configured in `_headers` / `.htaccess` for hosts; directives such as `connect-src 'self'` restrict connections from the page, and `script-src` permits the host-injected Cloudflare beacon. The repo files only apply on hosts that support them; GitHub Pages ignores both, so production HTTP headers come from the edge. The 2026-12-06 check still showed HTTP CSP `frame-ancestors 'none'` only and no `Permissions-Policy`; SEC-003 (audit finding: production HTTP CSP is incomplete) remains open.
 
-Full guide plus a note about the production host's analytics beacon: [docs/security.md](docs/security.md). Automated check: `node tests/e2e/security.mjs`.
+Full guide plus a note about the production host's analytics beacon: [docs/en/security.md](docs/en/security.md). Automated check: `node tests/e2e/security.mjs`.
 
 ## Further documentation
 
@@ -281,16 +281,16 @@ Technical depth is kept out of this README to keep it short.
 
 | Document | Contents |
 |---|---|
-| [Documentation map](docs/README.md) | Start here: every document, its audience, and language. |
-| [Troubleshooting](docs/TROUBLESHOOTING.md) | Common symptoms, causes, and safe actions. |
-| [Testing guide](docs/TESTING.md) | Test layers, commands, and environment variables. |
-| [Release checklist](docs/RELEASING.md) | Version and cache sync for maintainers. |
-| [Architecture and project layout](docs/ARCHITECTURE.md) | Workflow, modules, workers, and WASM. |
-| [Limitations and compatibility findings](docs/LIMITATIONS.md) | Per-format limits, verification, and harness evidence. |
-| [Verifying the local-only claim](docs/security.md) | DevTools, airplane mode, and CSP. |
-| [Deployment and hosting headers](docs/deployment.md) | `.htaccess`, `_headers`, GitHub Pages, and `/sw.js` caching. |
+| [Documentation map](docs/en/README.md) | Start here: every document, its audience, and language. |
+| [Troubleshooting](docs/en/TROUBLESHOOTING.md) | Common symptoms, causes, and safe actions. |
+| [Testing guide](docs/en/TESTING.md) | Test layers, commands, and environment variables. |
+| [Release checklist](docs/en/RELEASING.md) | Version and cache sync for maintainers. |
+| [Architecture and project layout](docs/en/ARCHITECTURE.md) | Workflow, modules, workers, and WASM. |
+| [Limitations and compatibility findings](docs/en/LIMITATIONS.md) | Per-format limits, verification, and harness evidence. |
+| [Verifying the local-only claim](docs/en/security.md) | DevTools, airplane mode, and CSP. |
+| [Deployment and hosting headers](docs/en/deployment.md) | `.htaccess`, `_headers`, GitHub Pages, and `/sw.js` caching. |
 | [About page](about.html) | A quick explanation for new users. |
-| [Launch notes](docs/launch-notes.md) | Release summary. |
+| [Launch notes](docs/en/launch-notes.md) | Release summary. |
 | [Contributing guide](CONTRIBUTING.md) | Project rules, npm scripts, and how to add a format. |
 | [Changelog](CHANGELOG.md) | Change history. |
 
@@ -369,7 +369,7 @@ MeInsert only provides a *tool* for reading and writing standard tags. You are r
 | Privacy Policy | [ID/EN page](privacy.html) | [Indonesian](PRIVACY.md) · [English](PRIVACY-en.md) |
 | Security | [SECURITY.md](SECURITY.md) | [security.txt](.well-known/security.txt) |
 
-**The official application engine does not send or upload file contents, edited metadata, cover art, or processing outputs to a server.** The official site uses **Cloudflare Web Analytics** for public-page traffic and site-performance statistics, not to inspect files or metadata changes. Search engine crawling does not require analytics. See the [Privacy Policy](PRIVACY-en.md) and [docs/security.md](docs/security.md) for details and local-processing verification steps.
+**The official application engine does not send or upload file contents, edited metadata, cover art, or processing outputs to a server.** The official site uses **Cloudflare Web Analytics** for public-page traffic and site-performance statistics, not to inspect files or metadata changes. Search engine crawling does not require analytics. See the [Privacy Policy](PRIVACY-en.md) and [docs/en/security.md](docs/en/security.md) for details and local-processing verification steps.
 
 **Forgery for deception or unlawful purposes is prohibited.** Established violations may result in penalties under applicable law and lawful proceedings; MeInsert does not automatically impose punishment. The use policy does not add restrictions to the MeInsert Source-Available License v1.0.
 

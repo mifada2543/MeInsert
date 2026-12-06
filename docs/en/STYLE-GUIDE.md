@@ -4,6 +4,8 @@
 
 # Documentation style guide
 
+[Bahasa Indonesia](../id/STYLE-GUIDE.md)
+
 > How Markdown is written in this repository so every page looks and reads the
 > same. Applies to all `*.md` files that MeInsert authors itself.
 
@@ -45,7 +47,7 @@ Every page follows this order:
 > [!NOTE]
 > The `reference build:` comment is a non-functional provenance marker. Keep it
 > on files that already carry it; see
-> [CONTRIBUTING.md](../CONTRIBUTING.md#the-reference-build-marker).
+> [CONTRIBUTING.md](../../CONTRIBUTING.md#the-reference-build-marker).
 
 ## Formatting rules
 
@@ -68,10 +70,9 @@ Every page follows this order:
 - **Whole-page pairs** (`README.md` / `README-en.md`, `TERMS.md` / `TERMS-en.md`,
   and so on): keep the two files structurally identical and cross-link them at
   the top.
-- **Single-file bilingual pages** (`SECURITY.md`, `docs/security.md`,
-  `docs/deployment.md`): put a language switch under the title, then one `##`
-  section per language (`## English`, `## Bahasa Indonesia`) with identical
-  `###` subsections. Do not interleave paragraphs of both languages.
+- **Documents in language folders** (`docs/en/*.md` and `docs/id/*.md`): keep
+  one language per file and cross-link the other version under the title. The
+  structure, section order, tables, and lists must match across versions.
 - Translate meaning, not word order. Keep identifiers, commands, and file names
   untranslated.
 
@@ -81,7 +82,7 @@ Some files are consumed by code or served raw, so they have extra rules.
 
 | Files | Constraint | Enforced by |
 |---|---|---|
-| `README.md`, `README-en.md` | Same heading-level sequence; same set of `docs/*.md` links; version badge equals `package.json`; no wording that presents a shipped feature as upcoming. | `tests/unit/readme-parity.test.js` |
+| `README.md`, `README-en.md` | Same heading-level sequence; the same set of `docs/*.md` links after normalising the `docs/en/` and `docs/id/` prefixes; version badge equals `package.json`; no wording that presents a shipped feature as upcoming. | `tests/unit/readme-parity.test.js` |
 | `PRIVACY*.md`, `TERMS*.md` | Rendered by `scripts/build-policies.mjs`. Only a first-line `# MeInsert — …` title, a navigation line, `##` headings, paragraphs, `-` and `1.` lists, links, **bold**, and `code`. No tables, blockquotes, or HTML. Regenerate with `npm run build:policies`. | `npm run check:policies` |
 | `NOTICE*.md`, `assets/THIRD_PARTY_LICENSES.md` | Linked from every page footer and served as plain text, so they must stay readable raw: no HTML and no alert syntax. | Manual review |
 | `LICENSE`, `NOTICE*.md` | Binding and bilingual; the plain-language summary must not contradict the license text. The second watermark line must name the current license. | Manual review, `tests/unit/watermark.test.js` |

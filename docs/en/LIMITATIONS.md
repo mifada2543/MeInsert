@@ -4,6 +4,8 @@
 
 # Limitations and known losses
 
+[Bahasa Indonesia](../id/LIMITATIONS.md)
+
 > **Short version:** MeInsert verifies every write, but it cannot promise that
 > every unsupported tag, signature, or container feature survives. The integrity
 > report shown after saving is the authoritative result for each file.
@@ -19,8 +21,8 @@
 
 MeInsert rewrites metadata locally and verifies the result, but some data cannot
 be preserved. This page consolidates the caveats summarized in the "Keterbatasan" /
-"Limitations" sections of [`README.md`](../README.md) /
-[`README-en.md`](../README-en.md) and the findings of the real-file compatibility
+"Limitations" sections of [`README.md`](../../README.md) /
+[`README-en.md`](../../README-en.md) and the findings of the real-file compatibility
 harness (`tests/compat/README.md`). These are bounded observations from a
 fixture matrix, not a guarantee for every file, codec, chapter, or tag
 combination.

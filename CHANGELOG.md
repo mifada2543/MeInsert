@@ -26,6 +26,8 @@ mengikuti [Semantic Versioning](https://semver.org/lang/id/).
 
 ### Fixed
 
+- Pratinjau PDF inline kembali memakai iframe tanpa atribut `sandbox` agar viewer PDF bawaan Chrome dapat berjalan. Penguatan sandbox iframe (SEC-005) masih terbuka.
+
 - Perpindahan tab tanpa rebuild form editor.
 - Office `rawFull` dan penghapusan tag berbasis locator yang aman.
 - Nilai tag kustom Office bertipe angka/boolean divalidasi; tag kustom ODF baru ditulis di dalam `office:meta`.
@@ -35,6 +37,8 @@ mengikuti [Semantic Versioning](https://semver.org/lang/id/).
 - Raw view memakai halaman berisi maksimal 100 baris; pencarian tetap mencakup seluruh tag dan atribut.
 - Tag kustom memakai panel yang dapat dibuka/tutup, default tertutup.
 - Versi aplikasi 2.1.3, cache shell `meinsert-v84`, dan engine `meinsert-engine-v9`; migrasi menyegarkan adapter Office tanpa mengunduh ulang media yang masih valid.
+- Dokumentasi hosting diperjelas: `_headers`/`.htaccess` tidak dibaca GitHub Pages, CSP lengkap di repo hanya berupa meta CSP, dan header HTTP produksi per 2026-12-06 masih `frame-ancestors 'none'` tanpa `Permissions-Policy`. SEC-003 (label audit untuk header HTTP produksi yang belum lengkap) tetap terbuka sampai CSP HTTP lengkap dan `Permissions-Policy` terverifikasi di `meinsert.my.id`.
+- Dokumentasi dipisah menjadi `docs/en/` dan `docs/id/`, satu bahasa per file, dengan versi Indonesia juga untuk dokumen yang sebelumnya hanya berbahasa Inggris. Semua tautan internal dan tes parity README diperbarui.
 
 ## [2.1.2] — 2026-12-05
 

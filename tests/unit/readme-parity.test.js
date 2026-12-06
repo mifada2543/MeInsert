@@ -21,7 +21,8 @@ function docsLinks(text) {
     ...[...withoutFences(text).matchAll(/href\s*=\s*["']([^"']+)["']/gi)].map((m) => m[1]),
   ];
   for (const url of urls) {
-    const path = url.split(/[#?]/)[0].replace(/^\.\//, '');
+    const path = url.split(/[#?]/)[0].replace(/^\.\//, '')
+      .replace(/^docs\/(?:en|id)\//, 'docs/');
     if (path.includes('docs/') && path.endsWith('.md')) found.add(path);
   }
   return [...found].sort();

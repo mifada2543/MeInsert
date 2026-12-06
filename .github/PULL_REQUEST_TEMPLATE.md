@@ -27,4 +27,4 @@
 
 - [ ] Tests run locally: `npm run lint && npm test && npm run check:css && npm run check:policies`.
 - [ ] New or changed behavior is covered by a unit test and, where relevant, `npm run test:compat`.
-- [ ] Documentation updated (`README.md` / `README-en.md`, `docs/LIMITATIONS.md`) where applicable.
+- [ ] Documentation updated (`README.md` / `README-en.md`, `docs/en/LIMITATIONS.md` / `docs/id/LIMITATIONS.md`) where applicable.

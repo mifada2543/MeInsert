@@ -27,7 +27,7 @@ Tanpa server. Tanpa upload. Tanpa akun.
 
 **Baru di v2.0** · preset metadata lokal, cari/ganti dan penomoran trek di Batch,
 proses langsung ke ZIP pada browser yang mendukung, raw diff setelah verifikasi,
-serta metadata EPUB dan SVG. Lihat [catatan batas fitur](docs/LIMITATIONS.md#meinsert-20).
+serta metadata EPUB dan SVG. Lihat [catatan batas fitur](docs/id/LIMITATIONS.md#meinsert-20).
 
 Semua mode berjalan di browser Anda, tanpa akun.
 
@@ -80,7 +80,7 @@ Format dikenali dari **isi berkas**, bukan hanya ekstensi, sehingga berkas yang 
 | Video | MP4 / M4A / MOV, MKV / WebM | ItemList + XMP (ExifTool); Matroska SimpleTag (remux lossless) |
 | Office | DOCX, XLSX, PPTX, ODT, ODS, ODP | Hanya menambal bagian XML metadata; semua entri ZIP lain diverifikasi byte-for-byte |
 
-Detail teknis dan batas tiap format ada di [dokumentasi keterbatasan](docs/LIMITATIONS.md).
+Detail teknis dan batas tiap format ada di [dokumentasi keterbatasan](docs/id/LIMITATIONS.md).
 
 ### GPS & metadata IPTC/XMP
 
@@ -111,7 +111,7 @@ ekstensi, aplikasi menampilkan peringatan bahwa identitas format belum pasti.
 CinemaDNG di dalam kontainer MOV/MKV tetap memakai adapter `mp4`/`mkv`, bukan
 adapter RAW. Semua alur tetap berjalan di perangkat Anda dan berfungsi offline
 setelah cache terpasang; tidak ada yang diunggah. Detail ada di
-[dokumentasi keterbatasan](docs/LIMITATIONS.md).
+[dokumentasi keterbatasan](docs/id/LIMITATIONS.md).
 
 ### Sampul / thumbnail
 
@@ -141,7 +141,7 @@ Tombol **Lirik & Subtitle** di editor membuka editor dua kolom: pratinjau media 
 | MP4 / M4A | `©lyr` + track WebVTT |
 | MKV / WebM | Track WebVTT |
 
-Blok `STYLE` dan cue settings ikut ditulis. Warna dan latar dijamin pada pratinjau dan file `.vtt`; pemutar internal mungkin berbeda. Detail ada di [dokumentasi keterbatasan](docs/LIMITATIONS.md).
+Blok `STYLE` dan cue settings ikut ditulis. Warna dan latar dijamin pada pratinjau dan file `.vtt`; pemutar internal mungkin berbeda. Detail ada di [dokumentasi keterbatasan](docs/id/LIMITATIONS.md).
 
 ### Potong audio/video
 
@@ -204,7 +204,7 @@ Klik **Simpan**, tinjau seluruh perubahan, lalu konfirmasi. Hasil dibaca ulang d
 ### Pengalaman pengguna
 
 - **Tema gelap/terang** — ikut sistem atau manual, tanpa flicker saat memuat.
-- **Pratinjau PDF** — tampilan inline memakai `<iframe>` sandbox. Jika pratinjau inline kosong, tautan **Buka di tab baru** tetap tersedia untuk membuka berkas di luar halaman.
+- **Pratinjau PDF** — tampilan inline memakai `<iframe>` tanpa atribut `sandbox` agar viewer PDF bawaan Chrome dapat berjalan. Jika pratinjau inline kosong, tautan **Buka di tab baru** tetap tersedia untuk membuka berkas di luar halaman.
 - **Chip format & kartu unggah** — arahkan kursor ke chip format untuk melihat kategori penggunaannya; ringkasan di kartu unggah Single dan Batch memakai gaya chip yang sama.
 - **Panel Pengaturan** — klik gear untuk membuka, klik lagi untuk menutup. Halaman di luar card sedikit blur dan gear berputar saat panel aktif.
 - **Pratinjau media kontinu** — mengganti thumbnail atau membatalkan perubahan tidak menghentikan pratinjau audio/video.
@@ -229,7 +229,7 @@ MeInsert menulis ulang metadata secara lokal dan memverifikasi hasilnya, tetapi 
 - **Format tertentu:** chapter dan attachment MKV/WebM umumnya tidak ikut terbawa; FLAC-in-Ogg dan Speex tidak didukung; PDF terenkripsi tidak didukung dan Office terenkripsi ditolak.
 - **Pemutar:** sebagian pemutar tidak menampilkan sampul Ogg/Opus atau warna subtitle yang tertanam.
 
-Rincian lengkap per format: [docs/LIMITATIONS.md](docs/LIMITATIONS.md).
+Rincian lengkap per format: [docs/id/LIMITATIONS.md](docs/id/LIMITATIONS.md).
 
 ## Bahasa antarmuka
 
@@ -263,7 +263,7 @@ Menjalankan server lokal tanpa XAMPP:
 npm run serve  # http://localhost:8000
 ```
 
-Catatan hosting: `.htaccess` untuk Apache/XAMPP, `_headers` untuk Netlify/Cloudflare Pages, dan GitHub Pages mengabaikan keduanya. Lihat [panduan deployment](docs/deployment.md).
+Catatan hosting: `.htaccess` untuk Apache/XAMPP, `_headers` untuk Netlify/Cloudflare Pages, dan GitHub Pages mengabaikan keduanya. Lihat [panduan deployment](docs/id/deployment.md).
 
 ## Cara memverifikasi klaim lokal
 
@@ -272,9 +272,9 @@ Catatan hosting: `.htaccess` untuk Apache/XAMPP, `_headers` untuk Netlify/Cloudf
 3. Seharusnya **tidak ada permintaan ke alamat lain**; semua proses terjadi di browser Anda.
 4. Setelah kunjungan pertama, aktifkan mode pesawat: halaman dan editor tetap bisa dipakai.
 
-Aturan keamanan konten (`Content-Security-Policy`) dikirim lewat tag meta di enam halaman (`index`, `single`, `batch`, `about`, `privacy`, `Terms`) dan dikonfigurasi pula di `_headers` / `.htaccess` untuk host; keduanya memblokir permintaan keluar, sehingga pemeriksaan ini bukan sekadar janji. Konfigurasi di repo adalah konfigurasi hosting — status aktif di produksi harus diverifikasi dari respons langsung.
+Aturan keamanan konten (`Content-Security-Policy`) dikirim lewat tag meta di enam halaman (`index`, `single`, `batch`, `about`, `privacy`, `Terms`) dan dikonfigurasi pula di `_headers` / `.htaccess` untuk host; direktif seperti `connect-src 'self'` membatasi koneksi jaringan dari halaman, dan `script-src` mengizinkan beacon Cloudflare yang disuntikkan host. Konfigurasi di repo hanya berlaku pada host yang mendukungnya; GitHub Pages mengabaikan keduanya, sehingga header HTTP produksi ditentukan di edge. Cek 2026-12-06 masih menunjukkan CSP HTTP hanya `frame-ancestors 'none'` tanpa `Permissions-Policy`; SEC-003 (temuan audit: CSP HTTP produksi belum lengkap) tetap terbuka.
 
-Panduan lengkap beserta penjelasan beacon analitik host produksi: [docs/security.md](docs/security.md). Pemeriksaan otomatis: `node tests/e2e/security.mjs`.
+Panduan lengkap beserta penjelasan beacon analitik host produksi: [docs/id/security.md](docs/id/security.md). Pemeriksaan otomatis: `node tests/e2e/security.mjs`.
 
 ## Dokumentasi lanjutan
 
@@ -282,16 +282,16 @@ Detail teknis dipisahkan dari README agar halaman ini tetap ringkas.
 
 | Dokumen | Isi |
 |---|---|
-| [Peta dokumentasi](docs/README.md) | Tempat mulai: dokumen, audiens, dan bahasanya. |
-| [Pemecahan masalah](docs/TROUBLESHOOTING.md) | Gejala umum, penyebab, dan tindakan aman. |
-| [Panduan pengujian](docs/TESTING.md) | Lapisan tes, perintah, dan variabel lingkungan. |
-| [Checklist rilis](docs/RELEASING.md) | Sinkronisasi versi dan cache untuk maintainer. |
-| [Arsitektur & struktur proyek](docs/ARCHITECTURE.md) | Alur kerja, modul, worker, dan WASM. |
-| [Keterbatasan & temuan kompatibilitas](docs/LIMITATIONS.md) | Batas per format, verifikasi, dan bukti harness. |
-| [Verifikasi klaim lokal](docs/security.md) | DevTools, mode pesawat, dan CSP. |
-| [Deployment & header hosting](docs/deployment.md) | `.htaccess`, `_headers`, GitHub Pages, dan cache `/sw.js`. |
+| [Peta dokumentasi](docs/id/README.md) | Tempat mulai: dokumen, audiens, dan bahasanya. |
+| [Pemecahan masalah](docs/id/TROUBLESHOOTING.md) | Gejala umum, penyebab, dan tindakan aman. |
+| [Panduan pengujian](docs/id/TESTING.md) | Lapisan tes, perintah, dan variabel lingkungan. |
+| [Checklist rilis](docs/id/RELEASING.md) | Sinkronisasi versi dan cache untuk maintainer. |
+| [Arsitektur & struktur proyek](docs/id/ARCHITECTURE.md) | Alur kerja, modul, worker, dan WASM. |
+| [Keterbatasan & temuan kompatibilitas](docs/id/LIMITATIONS.md) | Batas per format, verifikasi, dan bukti harness. |
+| [Verifikasi klaim lokal](docs/id/security.md) | DevTools, mode pesawat, dan CSP. |
+| [Deployment & header hosting](docs/id/deployment.md) | `.htaccess`, `_headers`, GitHub Pages, dan cache `/sw.js`. |
 | [Halaman Tentang](about.html) | Penjelasan singkat untuk pengguna baru. |
-| [Catatan peluncuran](docs/launch-notes.md) | Ringkasan rilis. |
+| [Catatan peluncuran](docs/id/launch-notes.md) | Ringkasan rilis. |
 | [Panduan kontribusi](CONTRIBUTING.md) | Aturan proyek, skrip npm, dan cara menambah format. |
 | [Catatan perubahan](CHANGELOG.md) | Riwayat perubahan. |
 
@@ -370,7 +370,7 @@ MeInsert hanya menyediakan *alat* untuk membaca dan menulis tag standar. Anda be
 | Kebijakan Privasi | [Halaman ID/EN](privacy.html) | [Indonesia](PRIVACY.md) · [English](PRIVACY-en.md) |
 | Keamanan | [SECURITY.md](SECURITY.md) | [security.txt](.well-known/security.txt) |
 
-**Isi berkas, metadata yang diedit, sampul, dan hasil pemrosesan tidak dikirim atau diunggah ke server oleh engine aplikasi resmi.** Situs resmi menggunakan **Cloudflare Web Analytics** untuk statistik kunjungan halaman publik dan performa situs, bukan untuk membaca berkas atau perubahan metadata. Crawling mesin pencari tidak memerlukan analytics. Baca [Kebijakan Privasi](PRIVACY.md) dan [docs/security.md](docs/security.md) untuk rincian dan cara memverifikasi klaim pemrosesan lokal.
+**Isi berkas, metadata yang diedit, sampul, dan hasil pemrosesan tidak dikirim atau diunggah ke server oleh engine aplikasi resmi.** Situs resmi menggunakan **Cloudflare Web Analytics** untuk statistik kunjungan halaman publik dan performa situs, bukan untuk membaca berkas atau perubahan metadata. Crawling mesin pencari tidak memerlukan analytics. Baca [Kebijakan Privasi](PRIVACY.md) dan [docs/id/security.md](docs/id/security.md) untuk rincian dan cara memverifikasi klaim pemrosesan lokal.
 
 **Pemalsuan untuk menipu atau melakukan pelanggaran hukum dilarang.** Pelanggaran yang terbukti dapat dikenai sanksi sesuai hukum dan proses pihak berwenang; MeInsert tidak menjatuhkan hukuman otomatis. Kebijakan penggunaan tidak menambahkan pembatasan pada Lisensi MeInsert Source-Available v1.0.
 

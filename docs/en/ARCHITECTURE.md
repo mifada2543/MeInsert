@@ -4,9 +4,13 @@
 
 # Architecture
 
+[Bahasa Indonesia](../id/ARCHITECTURE.md)
+
+[Bahasa Indonesia](../id/ARCHITECTURE.md)
+
 > A map of how MeInsert is organized: source layout, the single-file pipeline,
 > and the offline strategy. For user-facing behavior see the
-> [README](../README-en.md); for per-format caveats see
+> [README](../../README-en.md); for per-format caveats see
 > [LIMITATIONS.md](LIMITATIONS.md).
 
 ## Contents
@@ -102,7 +106,7 @@ existing ID3v2.3/v2.4 tag surgically, preserving untouched frames verbatim;
 `core/id3-sylt.js` handles synchronized-lyrics frames. Each module default-exports
 an adapter descriptor
 (`meta`, `fields`/`fieldsFor`, `sections`/`sectionsFor`, `read`, `write`, and
-optional `dispose`). See [CONTRIBUTING.md](../CONTRIBUTING.md#adding-a-new-format)
+optional `dispose`). See [CONTRIBUTING.md](../../CONTRIBUTING.md#adding-a-new-format)
 for the exact exported shape.
 
 The image adapter also resolves several new subtypes. **HEIC/HEIF** writes XMP
@@ -199,8 +203,8 @@ browser performance measurements are still needed.
 `batch-view.js` / `batch-controller` orchestration, `batch-item.js`,
 `batch-groups-view.js`, `batch-detail-view.js`, `batch-preview.js`, and
 `batch-history.js` manage selection, grouping, preview, and undo per group;
-PDF previews in both single and batch views use a sandboxed iframe with a typed
-`blob:` URL and an "open in a new tab" link for empty inline viewers.
+PDF previews in both single and batch views use the browser’s native PDF viewer in an iframe without a `sandbox` attribute.
+Both views use an `application/pdf` blob URL and offer an “Open in a new tab” link.
 `batch-limits.js` enforces per-type limits; `batch-processor.js` and
 `batch-save-flow.js` drive worker reads/writes and verification;
 `batch-report.js` builds JSON/CSV reports; `batch-zip.js` streams a ZIP to disk
@@ -341,7 +345,10 @@ caches**:
   clearing optional engines never removes shell assets. The two version markers
   are mirrored by `CURRENT_VERSION` and `ENGINE_VERSION` in
   `assets/js/core/build.js`; the worker is a classic script and cannot import
-  the module, so tests keep the copies in sync.
+  the module, so tests keep the copies in sync. The page also detects a stale
+  worker by comparing the worker build with the page build. That matters on
+  GitHub Pages, where `_headers` is ignored and `/sw.js` was still served with
+  `cache-control: max-age=14400` plus edge caching on 2026-12-06.
 - **Install** — precaches `SHELL_URLS` (HTML pages, CSS bundle, all JS modules,
   including `core/zip-directory.js`, fonts, icons, and policy Markdown) into the
   shell cache. Precache fetches use `cache: 'reload'` and

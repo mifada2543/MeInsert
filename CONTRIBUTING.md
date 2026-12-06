@@ -181,7 +181,7 @@ with a bulk search-and-replace). Keep it on every new source file.
 
 6. **Document it.** Update the format tables and notes in `README.md` and
    `README-en.md`, and add the format's known-loss/compatibility caveats to
-   `docs/LIMITATIONS.md`.
+   `docs/en/LIMITATIONS.md` / `docs/id/LIMITATIONS.md`.
 
 ## Adding a dependency
 
@@ -203,17 +203,17 @@ Runtime libraries are vendored, never imported from `node_modules`.
 ## Documentation
 
 Markdown files follow the conventions in the
-[documentation style guide](docs/STYLE-GUIDE.md): one H1 per file, language
+[documentation style guide](docs/en/STYLE-GUIDE.md): one H1 per file, language
 sections kept separate in bilingual pages, and no decorative emoji in headings.
 Two rules are enforced by tests: `README.md` and `README-en.md` must keep the
-same heading-level sequence and link to the same `docs/*.md` pages
+same heading-level sequence and link to the same `docs/*.md` pages after the `docs/en/` and `docs/id/` prefixes are normalised
 (`tests/unit/readme-parity.test.js`), and generated policy pages must match
 their Markdown sources (`npm run check:policies`).
 
-Start with the [documentation map](docs/README.md). New contributors should
-also read the [testing guide](docs/TESTING.md) before adding coverage, and use
-the [troubleshooting guide](docs/TROUBLESHOOTING.md) when a local check fails.
-Maintainers follow the [release checklist](docs/RELEASING.md).
+Start with the [English documentation map](docs/en/README.md) and [Indonesian documentation map](docs/id/README.md). New contributors should
+also read the [testing guide](docs/en/TESTING.md) before adding coverage, and use
+the [troubleshooting guide](docs/en/TROUBLESHOOTING.md) when a local check fails.
+Maintainers follow the [release checklist](docs/en/RELEASING.md).
 
 ## Licensing
 

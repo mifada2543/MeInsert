@@ -82,7 +82,7 @@ separate matter and are described in [PRIVACY-en.md](PRIVACY-en.md).
 
 The Content-Security-Policy meta tag on every page enforces
 `connect-src 'self'`, so the application itself cannot make requests to any
-other origin. See [docs/security.md](docs/security.md) for how to verify this.
+other origin. See [docs/en/security.md](docs/en/security.md) for how to verify this.
 
 ---
 
@@ -155,5 +155,5 @@ memuat situs adalah hal terpisah dan dijelaskan di [PRIVACY.md](PRIVACY.md).
 
 Meta tag Content-Security-Policy pada setiap halaman memberlakukan
 `connect-src 'self'`, sehingga aplikasi sendiri tidak dapat mengirim permintaan
-ke origin lain. Lihat [docs/security.md](docs/security.md) untuk cara
+ke origin lain. Lihat [docs/id/security.md](docs/id/security.md) untuk cara
 memverifikasinya.
