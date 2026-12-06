@@ -176,8 +176,10 @@ Buka beranda, lalu pilih **Satu file** untuk edit satuan atau **Banyak file** un
 
 Field muncul dinamis sesuai format. Ubah yang Anda butuhkan, tambah **tag kustom**, ganti sampul, atau kosongkan field untuk menghapus tag.
 
-Data kamera foto (ISO, kecepatan rana, bukaan lensa, panjang fokus, kompensasi
-eksposur, flash, dan white balance) default **hanya baca**. Hanya editor satu file
+Data kamera foto berada pada tab **Data gambar** tepat setelah **Tag mentah**
+(khusus berkas gambar) di editor satu file: ISO, kecepatan rana, bukaan lensa,
+panjang fokus, kompensasi eksposur, flash, dan white balance. Ketujuhnya default
+**hanya baca**. Hanya editor satu file
 yang menawarkan edit, dengan konfirmasi saat membuka kunci dan sebelum menyimpan
 perubahan. Membuka kunci saja tidak mengubah data; nilai yang diubah manual mungkin
 tidak lagi mencerminkan pengambilan foto asli. Di batch, data kamera hanya

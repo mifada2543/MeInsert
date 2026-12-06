@@ -17,7 +17,7 @@ import { syncActionBar } from './editor-changes.js';
 import { normalizeRawTag } from '../core/metadata-snapshot.js';
 import { isCommittedResult } from '../core/write-guard.js';
 import { confirmAction } from '../ui/confirm.js';
-import { exposureFieldForTag } from '../formats/image.js';
+import { exposureFieldForTag } from '../core/camera-controls.js';
 import { cloneRows, isExposureUnlocked, setExposureUnlocked } from './editor-state.js';
 import { beginChange, endChange, redo, undo } from '../core/history.js';
 import { t } from '../i18n/index.js';

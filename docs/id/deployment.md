@@ -94,8 +94,9 @@ Perilaku yang perlu diketahui:
 - Untuk v2.1.4, migrasi v9 ke v10 menyegarkan `formats/image.js` dan
   `engines/exiftool.js`, memakai ulang WASM/vendor/media yang tidak berubah.
   Migrasi dari v8 juga menyegarkan Office; aturan refresh versi lebih lama tetap
-  kumulatif. `image.js` masuk shell untuk impor statis editor sekaligus tetap
-  terdaftar dalam paket gambar opsional.
+  kumulatif. Pemetaan tag kamera editor berada pada modul shell ringan
+  `core/camera-controls.js`; `image.js` sendiri tetap dalam paket gambar
+  opsional dan dimuat sesuai kebutuhan, tidak untuk format lain seperti MP3.
 - Untuk v2.1.3, migrasi engine v8 ke v9 menyegarkan `formats/office.js` dan
   memakai ulang entri image/media yang tidak berubah. Cache lebih lama tetap
   mengikuti aturan refresh terdahulu juga. Office ada di

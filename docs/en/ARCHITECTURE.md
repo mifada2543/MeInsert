@@ -393,10 +393,11 @@ caches**:
 - **v9 → v10 migration** — `migratePreviousEngineCache` prioritizes the v9 cache,
   refreshes `assets/js/formats/image.js` and `assets/js/engines/exiftool.js`, and
   reuses unchanged WASM/vendor/media. From v8, Office is also refreshed; earlier
-  refresh rules remain cumulative. `image.js` is in `SHELL_URLS` for offline
-  static editor imports and remains in the optional image feature. Image fetches
-  use the current shell copy; migration never copies the stale image adapter
-  into engine v10.
+  refresh rules remain cumulative. `image.js` stays out of `SHELL_URLS`: the
+  editor's camera-tag mapping lives in the shell module
+  `core/camera-controls.js`, and the image adapter remains an optional,
+  on-demand feature. Migration never copies the stale image adapter into
+  engine v10.
 - **Fetch** — GET requests only; anything cross-origin is ignored. A
   shell URL uses **cache-first against the shell cache**; any other cacheable
   asset (vendor library, WASM, format adapter) uses cache-first against the

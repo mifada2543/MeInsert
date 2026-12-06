@@ -45,8 +45,9 @@ to the optional Office pack.
 Migration from v9 refreshes `formats/image.js` and `engines/exiftool.js` while
 reusing unchanged WASM/vendor/media. From v8, `formats/office.js` is refreshed
 too; earlier refresh rules remain cumulative for v7 and older caches. Keep
-`image.js` in `SHELL_URLS` for the editor's static import and in the optional
-image feature list.
+`image.js` out of `SHELL_URLS` (the camera-tag mapping lives in the shell
+module `core/camera-controls.js`) and in the optional image feature list only,
+so unrelated formats never pull the image adapter.
 
 ### Pre-release
 

@@ -3,7 +3,8 @@
 /* reference build: MeInsert TWVJbnNlcnQ6bWlmYWRhMjU0MzoyMDI2 */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { composeFlash, flashParts, numericCameraDraft } from '../../assets/js/core/camera-controls.js';
+import { composeFlash, exposureFieldForTag, flashParts, numericCameraDraft } from '../../assets/js/core/camera-controls.js';
+import { exposureFieldForTag as imageExposureFieldForTag } from '../../assets/js/formats/image.js';
 
 test('strict numeric camera drafts reject letters and out-of-range values', () => {
   assert.equal(numericCameraDraft('iso', '400'), '400');
@@ -16,6 +17,16 @@ test('strict numeric camera drafts reject letters and out-of-range values', () =
   assert.equal(numericCameraDraft('shutter', '2', 'seconds'), '2 s');
   assert.equal(numericCameraDraft('exposureCompensation', '-0.3'), '-0.3 EV');
   assert.equal(numericCameraDraft('exposureCompensation', 'oops'), null);
+});
+
+test('shell camera tag mapping matches the image adapter mapping', () => {
+  const tags = ['EXIF:ISO', 'ExifIFD:ExposureTime', 'XMP-exif:FNumber', 'EXIF:FocalLength#',
+    'XMP-exif:ExposureCompensation', 'EXIF:Flash', 'XMP-exif:WhiteBalance', 'XMP-exif:FlashFired',
+    'XMP-exif:FlashReturn', 'XMP-exif:FlashMode', 'XMP-exif:FlashFunction', 'XMP-exif:FlashRedEyeMode',
+    'EXIF:Make', 'IPTC:Keywords', ''];
+  for (const tag of tags) assert.equal(exposureFieldForTag(tag), imageExposureFieldForTag(tag), tag);
+  assert.equal(exposureFieldForTag('EXIF:ISO'), 'iso');
+  assert.equal(exposureFieldForTag('xmp-exif:flashredeyemode'), 'flash');
 });
 
 test('flash composition changes named bits and preserves every other bit', () => {

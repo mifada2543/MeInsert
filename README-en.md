@@ -175,9 +175,11 @@ Open the home page and select **Single file** for individual editing or **Batch*
 
 Fields appear according to the format. Change the fields you need, add **custom tags**, replace cover art, or clear fields to remove tags.
 
-Photo camera data (ISO, shutter speed, aperture, focal length, exposure
-compensation, flash, and white balance) is **read-only by default**. Only the
-single-file editor offers editing, with confirmation when unlocking and before
+Photo camera data lives in the **Image data** tab right after **Raw tags**
+(images only) in the single-file editor: ISO, shutter speed, aperture, focal
+length, exposure compensation, flash, and white balance. All seven are
+**read-only by default**. Only the single-file editor offers editing, with
+confirmation when unlocking and before
 saving changes. Unlocking alone does not change data; manually changed values may
 no longer reflect the original capture. In batch mode, available camera data is
 shown only in the detail summary, not as group inputs.

@@ -7,7 +7,6 @@ import { icon } from './icons.js';
 import { openLightbox } from './lightbox.js';
 import { asArray, asString } from '../core/tag-utils.js';
 import { coverAcceptFor, coverFormatsLabelFor } from '../core/image-utils.js';
-import { EXPOSURE_FIELDS } from '../formats/image.js';
 import { CAMERA_PRESETS, FLASH_PARTS, composeFlash, flashParts, numericCameraDraft } from '../core/camera-controls.js';
 function inputsEqual(a, b, field) {
   if (field.type === 'tags') {
@@ -635,7 +634,7 @@ export function renderForm(container, { adapter, sections, state, handlers, cove
         el('input', {
           className: 'exposure-unlock-switch',
           type: 'checkbox',
-          checked: EXPOSURE_FIELDS.every((field) => Boolean(state?.unlockedFields?.has(field.id))),
+          checked: unlockable.every((field) => Boolean(state?.unlockedFields?.has(field.id))),
           on: { change: () => handlers.onUnlockRequest?.() },
         }),
         translated(() => (t('ui.exposureUnlockToggle'))),

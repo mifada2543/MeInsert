@@ -15,6 +15,8 @@ import {
 } from '../core/tag-utils.js';
 import { AppError } from '../core/errors.js';
 import { t } from '../i18n/index.js';
+import { exposureFieldForTag } from '../core/camera-controls.js';
+export { exposureFieldForTag };
 export const meta = {
   id: 'image',
   engine: 'exiftool',
@@ -218,7 +220,6 @@ const EXPOSURE_READ_ALIASES = Object.fromEntries(EXPOSURE_DEFINITIONS.map(({ id,
   id,
   [exifTag, `ExifIFD:${exifTag.slice(exifTag.indexOf(':') + 1)}`, xmpTag],
 ]));
-const EXPOSURE_TAG_TO_ID = new Map();
 const XMP_FLASH_PARTS = ['FlashFired', 'FlashReturn', 'FlashMode', 'FlashFunction', 'FlashRedEyeMode'];
 function xmpFlashCode(tags) {
   if (!XMP_FLASH_PARTS.some((name) => Object.hasOwn(tags, `XMP-exif:${name}`))) return undefined;
@@ -236,15 +237,6 @@ function xmpFlashCode(tags) {
     part('FlashMode', { unknown: 0, on: 1, off: 2, auto: 3 }), part('FlashFunction'), part('FlashRedEyeMode')];
   if (values.some((value) => !Number.isInteger(value))) return undefined;
   return values[0] | (values[1] << 1) | (values[2] << 3) | (values[3] << 5) | (values[4] << 6);
-}
-for (const name of XMP_FLASH_PARTS) EXPOSURE_TAG_TO_ID.set(`xmp-exif:${name.toLowerCase()}`, 'flash');
-for (const definition of EXPOSURE_DEFINITIONS) {
-  for (const tag of EXPOSURE_READ_ALIASES[definition.id]) {
-    EXPOSURE_TAG_TO_ID.set(tag.toLowerCase(), definition.id);
-  }
-}
-export function exposureFieldForTag(tag) {
-  return EXPOSURE_TAG_TO_ID.get(asString(tag).trim().replace(/#$/, '').toLowerCase()) || null;
 }
 function exposureFieldsFor(subtype) {
   const xmp = xmpCamera(subtype);

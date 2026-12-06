@@ -7,7 +7,6 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { getBrowser } from './harness.mjs';
 import { createStaticServer } from './server.mjs';
-import { writeTags } from '../../assets/js/engines/exiftool.js';
 import idCatalog from '../../assets/js/i18n/id.js';
 
 const root = fileURLToPath(new URL('../..', import.meta.url));
@@ -19,17 +18,24 @@ if (!chrome) {
   process.exit(0);
 }
 
-// Tidak ada fixture bawaan yang memuat tag eksposur; buat satu dari pattern.jpg.
+// Tidak ada fixture bawaan yang memuat tag eksposur; buat satu dari pattern.jpg
+// lewat engine di dalam halaman (jalur fetch/SW yang sama seperti aplikasi),
+// bukan dari Node yang membutuhkan file .wasm hasil dekompresi lokal.
 // Tag EXIF:ISO diperlukan agar badge RW di tab Raw bisa diverifikasi.
 let fixture;
-async function prepareFixture() {
-  const source = readFileSync(join(root, 'tests/fixtures/pattern.jpg'));
-  const bytes = await writeTags(new File([source], 'input.jpg', { type: 'image/jpeg' }), {
-    'EXIF:ISO': 200,
-    'EXIF:ExposureTime': '1/125',
-    'EXIF:FNumber': 2.8,
-    'EXIF:FocalLength': 50,
-    'EXIF:ExposureCompensation': -0.3,
+async function prepareFixture(page) {
+  const bytes = await page.evaluate(async () => {
+    const { writeTags } = await import('/assets/js/engines/exiftool.js');
+    const response = await fetch('/tests/fixtures/pattern.jpg');
+    const file = new File([await response.blob()], 'input.jpg', { type: 'image/jpeg' });
+    const written = await writeTags(file, {
+      'EXIF:ISO': 200,
+      'EXIF:ExposureTime': '1/125',
+      'EXIF:FNumber': 2.8,
+      'EXIF:FocalLength': 50,
+      'EXIF:ExposureCompensation': -0.3,
+    });
+    return Array.from(written);
   });
   fixture = { name: 'image-exposure.jpg', mimeType: 'image/jpeg', buffer: Buffer.from(bytes) };
 }
@@ -51,7 +57,6 @@ async function answerModal(page, confirm) {
   await backdrop.waitFor({ state: 'detached', timeout: 15000 });
 }
 
-await prepareFixture();
 const server = await createStaticServer({ root, contentTypes, traversalStatus: 403 });
 const { port } = server.address();
 const base = `http://127.0.0.1:${port}`;
@@ -60,8 +65,10 @@ const context = await browser.newContext({ locale: 'id-ID', reducedMotion: 'redu
 const page = await context.newPage();
 const errors = [];
 page.on('pageerror', (error) => errors.push(error.message));
+page.setDefaultTimeout(180_000);
 try {
   await page.goto(`${base}/single.html`, { waitUntil: 'domcontentloaded' });
+  await prepareFixture(page);
   await page.locator('#fileInput').setInputFiles(fixture);
   await page.locator('#field-iso').waitFor({ state: 'attached', timeout: 60000 });
   assert.equal(await page.locator('#tabImageData').isVisible(), true);

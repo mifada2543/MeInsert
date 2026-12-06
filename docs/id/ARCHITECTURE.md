@@ -397,9 +397,10 @@ lalu merakit ZIP dan laporan JSON/CSV alih-alih satu unduhan.
   menyegarkan `assets/js/formats/image.js` dan `assets/js/engines/exiftool.js`,
   serta memakai ulang WASM/vendor/media yang tidak berubah. Dari v8, adapter
   Office juga disegarkan; aturan refresh versi sebelumnya tetap kumulatif.
-  `image.js` masuk `SHELL_URLS` agar impor statis editor bekerja offline dan
-  tetap tercantum dalam paket gambar opsional. Routing fetch gambar memakai
-  salinan shell terbaru; migrasi tidak menyalin adapter gambar lama ke engine v10.
+  `image.js` tetap di luar `SHELL_URLS`: pemetaan tag kamera editor berada
+  pada modul shell `core/camera-controls.js`, dan adapter gambar tetap
+  merupakan fitur opsional yang dimuat sesuai kebutuhan. Migrasi tidak
+  menyalin adapter gambar lama ke engine v10.
 - **Fetch** — hanya request GET; apa pun lintas origin diabaikan. URL shell memakai
   **cache-first terhadap cache shell**; aset lain yang bisa di-cache (pustaka
   vendor, WASM, adapter format) memakai cache-first terhadap cache engine.
