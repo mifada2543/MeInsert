@@ -165,15 +165,8 @@ Choosing **Roll back to this version** asks for confirmation first. After a roll
 - **Unsupported:** encrypted Office files and legacy `.doc`, `.xls`, `.ppt` formats.
 - Every write patches only the metadata XML parts and verifies all other ZIP entries byte-for-byte.
 
-## How to use
+### Data Camera
 
-### 1. Choose a file
-
-Open the home page and select **Single file** for individual editing or **Batch** for multiple files.
-
-### 2. Edit metadata
-
-Fields appear according to the format. Change the fields you need, add **custom tags**, replace cover art, or clear fields to remove tags.
 
 Photo camera data (ISO, shutter speed, aperture, focal length, exposure
 compensation, flash, and white balance) is **read-only by default**. Only the
@@ -191,6 +184,16 @@ reserved bits, while white balance offers only the automatic/manual codes report
 by tags, not Kelvin or pixel-colour changes. Uncommon inherited codes remain
 preserved. Native MakerNotes are not adjusted to match manual edits.
 
+
+## How to use
+
+### 1. Choose a file
+
+Open the home page and select **Single file** for individual editing or **Batch** for multiple files.
+
+### 2. Edit metadata
+
+Fields appear according to the format. Change the fields you need, add **custom tags**, replace cover art, or clear fields to remove tags.
 
 ## How to use
 
