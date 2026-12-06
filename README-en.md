@@ -165,13 +165,19 @@ Choosing **Roll back to this version** asks for confirmation first. After a roll
 - **Unsupported:** encrypted Office files and legacy `.doc`, `.xls`, `.ppt` formats.
 - Every write patches only the metadata XML parts and verifies all other ZIP entries byte-for-byte.
 
-### Data Camera
+## How to use
 
-Photo camera data lives in the **Image data** tab right after **Raw tags**
-(images only) in the single-file editor: ISO, shutter speed, aperture, focal
-length, exposure compensation, flash, and white balance. All seven are
-**read-only by default**. Only the single-file editor offers editing, with
-confirmation when unlocking and before
+### 1. Choose a file
+
+Open the home page and select **Single file** for individual editing or **Batch** for multiple files.
+
+### 2. Edit metadata
+
+Fields appear according to the format. Change the fields you need, add **custom tags**, replace cover art, or clear fields to remove tags.
+
+Photo camera data (ISO, shutter speed, aperture, focal length, exposure
+compensation, flash, and white balance) is **read-only by default**. Only the
+single-file editor offers editing, with confirmation when unlocking and before
 saving changes. Unlocking alone does not change data; manually changed values may
 no longer reflect the original capture. In batch mode, available camera data is
 shown only in the detail summary, not as group inputs.

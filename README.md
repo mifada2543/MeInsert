@@ -166,12 +166,18 @@ Memilih **Kembali ke versi ini** memunculkan konfirmasi. Setelah rollback, Anda 
 - **Tidak didukung:** Office terenkripsi dan format lama `.doc`, `.xls`, `.ppt`.
 - Setiap penulisan hanya menambal bagian XML metadata dan memverifikasi semua entri ZIP lainnya byte-for-byte.
 
-### Data Kamera
+## Cara pakai
 
-Data kamera foto berada pada tab **Data gambar** tepat setelah **Tag mentah**
-(khusus berkas gambar) di editor satu file: ISO, kecepatan rana, bukaan lensa,
-panjang fokus, kompensasi eksposur, flash, dan white balance. Ketujuhnya default
-**hanya baca**. Hanya editor satu file
+### 1. Pilih file
+
+Buka beranda, lalu pilih **Satu file** untuk edit satuan atau **Banyak file** untuk batch.
+
+### 2. Edit metadata
+
+Field muncul dinamis sesuai format. Ubah yang Anda butuhkan, tambah **tag kustom**, ganti sampul, atau kosongkan field untuk menghapus tag.
+
+Data kamera foto (ISO, kecepatan rana, bukaan lensa, panjang fokus, kompensasi
+eksposur, flash, dan white balance) default **hanya baca**. Hanya editor satu file
 yang menawarkan edit, dengan konfirmasi saat membuka kunci dan sebelum menyimpan
 perubahan. Membuka kunci saja tidak mengubah data; nilai yang diubah manual mungkin
 tidak lagi mencerminkan pengambilan foto asli. Di batch, data kamera hanya
