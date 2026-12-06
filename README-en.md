@@ -165,15 +165,7 @@ Choosing **Roll back to this version** asks for confirmation first. After a roll
 - **Unsupported:** encrypted Office files and legacy `.doc`, `.xls`, `.ppt` formats.
 - Every write patches only the metadata XML parts and verifies all other ZIP entries byte-for-byte.
 
-## How to use
-
-### 1. Choose a file
-
-Open the home page and select **Single file** for individual editing or **Batch** for multiple files.
-
-### 2. Edit metadata
-
-Fields appear according to the format. Change the fields you need, add **custom tags**, replace cover art, or clear fields to remove tags.
+### Data Camera
 
 Photo camera data lives in the **Image data** tab right after **Raw tags**
 (images only) in the single-file editor: ISO, shutter speed, aperture, focal
@@ -192,6 +184,17 @@ fabricated default. The flash card separates all EXIF components, including
 reserved bits, while white balance offers only the automatic/manual codes reported
 by tags, not Kelvin or pixel-colour changes. Uncommon inherited codes remain
 preserved. Native MakerNotes are not adjusted to match manual edits.
+
+
+## How to use
+
+### 1. Choose a file
+
+Open the home page and select **Single file** for individual editing or **Batch** for multiple files.
+
+### 2. Edit metadata
+
+Fields appear according to the format. Change the fields you need, add **custom tags**, replace cover art, or clear fields to remove tags.
 
 ### 3. Save and download
 

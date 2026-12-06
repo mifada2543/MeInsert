@@ -166,15 +166,7 @@ Memilih **Kembali ke versi ini** memunculkan konfirmasi. Setelah rollback, Anda 
 - **Tidak didukung:** Office terenkripsi dan format lama `.doc`, `.xls`, `.ppt`.
 - Setiap penulisan hanya menambal bagian XML metadata dan memverifikasi semua entri ZIP lainnya byte-for-byte.
 
-## Cara pakai
-
-### 1. Pilih file
-
-Buka beranda, lalu pilih **Satu file** untuk edit satuan atau **Banyak file** untuk batch.
-
-### 2. Edit metadata
-
-Field muncul dinamis sesuai format. Ubah yang Anda butuhkan, tambah **tag kustom**, ganti sampul, atau kosongkan field untuk menghapus tag.
+### Data Kamera
 
 Data kamera foto berada pada tab **Data gambar** tepat setelah **Tag mentah**
 (khusus berkas gambar) di editor satu file: ISO, kecepatan rana, bukaan lensa,
@@ -194,6 +186,17 @@ komponen EXIF, termasuk bit reserved, sedangkan white balance hanya menawarkan
 kode otomatis/manual yang dilaporkan tag, bukan Kelvin atau perubahan warna piksel.
 Kode bawaan yang tidak umum tetap dipertahankan. MakerNotes asli tidak disesuaikan
 dengan perubahan manual.
+
+
+## Cara pakai
+
+### 1. Pilih file
+
+Buka beranda, lalu pilih **Satu file** untuk edit satuan atau **Banyak file** untuk batch.
+
+### 2. Edit metadata
+
+Field muncul dinamis sesuai format. Ubah yang Anda butuhkan, tambah **tag kustom**, ganti sampul, atau kosongkan field untuk menghapus tag.
 
 ### 3. Simpan dan unduh
 
