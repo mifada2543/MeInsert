@@ -194,8 +194,7 @@ test('migrating the v4 cache reloads only changed document adapters and preserve
   });
   vm.runInContext(source + '\nthis.migrate = migratePreviousEngineCache;', context);
   await context.migrate();
-  assert.deepEqual(requests, [document]);
-  assert.equal(await current.get(wrapper).text(), 'unchanged loader');
+  assert.deepEqual(requests, [wrapper, document]);
   assert.equal(await current.get(document).clone().text(), 'built asset');
   assert.equal(current.has(bridge), false);
   assert.ok(Buffer.from(await current.get(br).arrayBuffer()).equals(brotliBytes));
@@ -207,6 +206,7 @@ test('migrating the v4 cache reloads only changed document adapters and preserve
   requests.length = 0;
   await context.migrate();
   assert.deepEqual(requests, []);
+  assert.equal(await current.get(wrapper).text(), 'built asset');
 });
 
 test('migrating v5 refreshes the Vorbis adapter and reuses the cached media engine', async () => {

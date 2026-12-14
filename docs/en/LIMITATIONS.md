@@ -357,8 +357,19 @@ is authoritative for each file. These are the known caveats:
 
 - The `covr` atom accepts JPEG/PNG/WebP only; GIF and BMP covers are rejected by
   the picker policy.
-- Cover bytes are read via an extra Mediabunny pass because ExifTool WASM cannot
-  return raw binary.
+- Cover art is written as binary through ExifTool's `-Tag<=file` syntax (the
+  WASM bridge stages binary values as files). Read-back prefers Mediabunny and
+  falls back to ExifTool's `-b` output when the `covr` type is not recognized
+  (for example WebP).
+
+### MP4 / M4A / MOV tag mirrors
+
+- Writing a field can populate both the iTunes `ItemList` tag and its XMP
+  mirror (for example `ItemList:Artist` and `XMP-tiff:Artist`). The adapter
+  declares those mirrors as native tags, so the integrity report treats them as
+  planned targets instead of new metadata.
+- ExifTool's own `XMP-x:XMPToolkit` and `QuickTime:HandlerType` markers are
+  classified as generated and are not reported as lost or added user tags.
 
 ### Covers (general)
 

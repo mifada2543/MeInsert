@@ -107,6 +107,47 @@ for (const [codec, wasmModule] of [['flac', 'flac'], ['mp3', 'lame'], ['aac', 'a
   });
 }
 
+const LOADER_PATCHES = [
+  {
+    name: 'geometric output growth',
+    from: 'let S=$.position,y=p.reduce((C,k)=>C+k.byteLength,0),g=S+y,b;if(g>P($.node))b=new Uint8Array(g),b.set($.node.content,0);else b=$.node.content;',
+    to: 'let S=$.position,y=p.reduce((C,k)=>C+k.byteLength,0),g=S+y,b,N=$.node;if(!N._cap){N._cap=N.content.byteLength;N._buf=N.content}if(g>N._cap){let nc=Math.max(g,Math.ceil(N._cap*1.5));b=new Uint8Array(nc);b.set(N.content,0);N._buf=b;N._cap=nc}else b=N._buf;',
+  },
+  {
+    name: 'logical length after growth',
+    from: '$.node.content=b,$.position=S,c.setUint32(u,F,!0),i.WASI_ESUCCESS},fd_close',
+    to: 'N.content=b.subarray(0,Math.max(S,N.content.byteLength)),$.position=S,c.setUint32(u,F,!0),i.WASI_ESUCCESS},fd_close',
+  },
+  {
+    name: 'truncate resets capacity',
+    from: 'if(k.type!=="file")return i.WASI_ERRNO_INVAL;k.content=new Uint8Array(0)',
+    to: 'if(k.type!=="file")return i.WASI_ERRNO_INVAL;k.content=new Uint8Array(0),k._cap=0,k._buf=null',
+  },
+  {
+    name: 'truncate resets capacity (path)',
+    from: 'if(T.type!=="file")return i.WASI_ERRNO_INVAL;T.content=new Uint8Array(0)',
+    to: 'if(T.type!=="file")return i.WASI_ERRNO_INVAL;T.content=new Uint8Array(0),T._cap=0,T._buf=null',
+  },
+  {
+    name: 'logical output slice',
+    from: 'A.content instanceof Blob?await A.content.arrayBuffer():A.content.buffer,exitCode:0',
+    to: 'A.content instanceof Blob?await A.content.arrayBuffer():A.content.buffer.slice(A.content.byteOffset,A.content.byteOffset+A.content.byteLength),exitCode:0',
+  },
+  {
+    name: 'binary tag arguments',
+    from: 'l.push(...r.args||[]),l.push(...ge(a));',
+    to: 'l.push(...r.args||[]),l.push(...ge(Object.fromEntries(Object.entries(a).filter(([k,v])=>!ArrayBuffer.isView(v)))));for(let[k,v]of Object.entries(a))if(ArrayBuffer.isView(v)){let bp=`/tag-${k.replace(/[^A-Za-z0-9]/g,"_")}.bin`;n.addFile(bp,v),o.push(bp),l.push(`-${k}<=${bp}`)}',
+  },
+];
+function patchExifToolLoader(loader) {
+  let patched = loader;
+  for (const { name, from, to } of LOADER_PATCHES) {
+    if (!patched.includes(from)) throw new Error(`Upstream ExifTool loader changed (${name}).`);
+    patched = patched.replace(from, to);
+  }
+  return patched;
+}
+
 if (!process.argv.includes('--reuse-engine')) {
   const wasmDir = join(nm, '@colorhythm', 'exiftool-wasm', 'dist', 'esm');
   const engineDir = join(vendor, 'exiftool-wasm');
@@ -119,8 +160,10 @@ if (!process.argv.includes('--reuse-engine')) {
     [constants.BROTLI_PARAM_QUALITY]: 11,
     [constants.BROTLI_PARAM_LGWIN]: 24,
   } });
-  const loader = (await readFile(join(wasmDir, 'index.js'), 'utf8'))
-    .split('\n').filter((line) => !line.startsWith('//#')).join('\n');
+  const loader = patchExifToolLoader(
+    (await readFile(join(wasmDir, 'index.js'), 'utf8'))
+      .split('\n').filter((line) => !line.startsWith('//#')).join('\n'),
+  );
   if (!loader.includes(upstreamName)) throw new Error('Upstream ExifTool loader changed.');
   await mkdir(engineDir, { recursive: true });
   await writeFile(join(engineDir, 'index.js'), loader.replaceAll(upstreamName, name));

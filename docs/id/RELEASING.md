@@ -37,12 +37,13 @@ berubah. Menambah URL ke `SHELL_URLS` tidak selalu perlu bump, karena mengubah
 `sw.js` sudah memicu `install`. `KNOWN_OPTIONAL_URLS` harus sama dengan gabungan
 `OFFLINE_FEATURES[*].urls`; tes manifest offline memeriksanya.
 
-Untuk v2.1.4, penanda aktif adalah shell `meinsert-v85` dan engine
-`meinsert-engine-v10`; v2.1.3 memakai shell `meinsert-v84` dan engine v9. Adapter Office termasuk
-paket Office opsional. Migrasi
-dari v9 menyegarkan `formats/image.js` dan `engines/exiftool.js`, sambil memakai
-ulang WASM/vendor/media yang tidak berubah. Dari v8, `formats/office.js` juga
-disegarkan; v7 ke bawah tetap mengikuti aturan refresh terdahulu secara kumulatif.
+Untuk v2.2.0, penanda aktif adalah shell `meinsert-v86` dan engine
+`meinsert-engine-v11`; v2.1.4 memakai shell `meinsert-v85` dan engine v10.
+Adapter Office termasuk paket Office opsional. Migrasi dari v10 menyegarkan
+`formats/image.js`, `formats/mp4.js`, `engines/exiftool.js`, dan loader ExifTool
+yang di-vendor, sambil memakai ulang WASM/vendor/media yang tidak berubah. Dari
+v8 ke bawah, `formats/office.js` juga disegarkan, dan dari v6 ke bawah
+`formats/vorbis-common.js`; aturan refresh terdahulu tetap kumulatif.
 `image.js` harus tetap di luar `SHELL_URLS` (pemetaan tag kamera berada pada
 modul shell `core/camera-controls.js`) dan hanya tercantum dalam paket gambar
 opsional, agar format lain tidak ikut menarik adapter gambar.
@@ -64,7 +65,7 @@ npm run test:compat
 - [ ] `CACHE_VERSION` sama dengan `CURRENT_VERSION`; `ENGINE_VERSION` konsisten.
 - [ ] Aset opsional yang berubah disegarkan, bukan disalin basi saat migrasi;
       jalankan `node --test tests/unit/office-cache-migration.test.js` untuk kasus
-      v9→v10, v8→v10, dan refresh kumulatif versi lebih lama.
+      v10→v11, v9→v11, dan refresh kumulatif versi lebih lama.
 - [ ] Generator CSS dan kebijakan dijalankan bila sumbernya berubah.
 - [ ] Kehilangan data baru dicatat di
       [LIMITATIONS.md](LIMITATIONS.md).

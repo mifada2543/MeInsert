@@ -356,8 +356,21 @@ acuan tiap berkas. Catatan yang diketahui:
 
 - Atom `covr` hanya menerima JPEG/PNG/WebP; GIF dan BMP ditolak oleh kebijakan
   pemilih sampul.
-- Byte sampul dibaca lewat satu pass Mediabunny tambahan karena ExifTool WASM tidak
-  bisa mengembalikan biner mentah.
+- Sampul ditulis sebagai biner lewat sintaks `-Tag<=file` ExifTool (jembatan WASM
+  menulis nilai biner sebagai file). Pembacaan ulang mengutamakan Mediabunny dan
+  beralih ke keluaran `-b` ExifTool bila tipe `covr` tidak dikenali (misalnya
+  WebP).
+
+### Cermin tag MP4 / M4A / MOV
+
+- Menulis sebuah field dapat mengisi tag iTunes `ItemList` sekaligus cermin
+  XMP-nya (misalnya `ItemList:Artist` dan `XMP-tiff:Artist`). Adapter
+  mendeklarasikan cermin tersebut sebagai tag native, sehingga laporan
+  integritas memperlakukannya sebagai target yang direncanakan, bukan metadata
+  baru.
+- Penanda milik ExifTool seperti `XMP-x:XMPToolkit` dan `QuickTime:HandlerType`
+  diklasifikasikan sebagai tag yang dihasilkan dan tidak dilaporkan sebagai tag
+  pengguna yang hilang atau bertambah.
 
 ### Sampul (umum)
 

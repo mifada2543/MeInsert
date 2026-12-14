@@ -10,6 +10,7 @@ mengikuti [Semantic Versioning](https://semver.org/lang/id/).
 
 ## Daftar isi
 
+- [2.2.0 — 2026-12-14](#220--2026-12-14)
 - [2.1.4 — 2026-12-06](#214--2026-12-06)
 - [2.1.3 — 2026-12-05](#213--2026-12-05)
 - [2.1.2 — 2026-12-05](#212--2026-12-05)
@@ -22,6 +23,41 @@ mengikuti [Semantic Versioning](https://semver.org/lang/id/).
 - [1.4.1 — 2026-11-21](#141--2026-11-21)
 - [1.4.0 — 2026-11-21](#140--2026-11-21)
 - [1.3.0 — 2026-11-18](#130--2026-11-18)
+
+## [2.2.0] — 2026-12-14
+
+### Fixed
+
+- **Penulisan metadata MP4/M4A/MOV berukuran besar tidak lagi kuadratik.**
+  Filesystem in-memory pada loader ExifTool WASM yang di-vendor mengalokasikan
+  ulang dan menyalin seluruh isi file output setiap kali file bertambah panjang.
+  Loader kini memakai pertumbuhan buffer geometrik dengan panjang file logis;
+  pada 64 MB, waktu tulis turun dari ±98 detik menjadi sekitar 1 detik di mesin
+  uji.
+- Watchdog worker kini berbasis inactivity: setiap pesan progress memulai ulang
+  hitungan, dan batas waktu diskalakan dengan ukuran file (write 5–15 menit,
+  read 1,5–5 menit) alih-alih 300/90 detik tetap.
+- MP4: pemindaian penuh file untuk marker `wvtt` hanya dilakukan bila container
+  benar-benar memiliki trek subtitle; buffer hasil tulis tidak lagi digandakan
+  sebagai Blob dan File terpisah.
+- MP4: sampul kini benar-benar ditulis sebagai data biner. Sebelumnya
+  `Uint8Array` diubah menjadi teks `"255,216,…"` oleh argumen ExifTool, sehingga
+  file berisi teks alih-alih gambar. Loader menulis nilai biner ke file sementara
+  WASM dan memakai sintaks `-Tag<=file`.
+- MP4: verifikasi sampul memakai keluaran biner ExifTool (`-b`) bila Mediabunny
+  tidak mengenali tipe atom `covr` (mis. WebP), jadi sampul yang ada tidak lagi
+  dilaporkan "tidak tersimpan sesuai permintaan".
+- MP4: tag XMP cermin dari field yang ditulis (`XMP-tiff:Artist`,
+  `XMP-tiff:Copyright`, `XMP-xmpDM:Album`, `XMP-xmpDM:Genre`) dan
+  `XMP-x:XMPToolkit` tidak lagi dilaporkan sebagai tag baru palsu di laporan
+  integritas.
+
+### Changed
+
+- Versi aplikasi naik ke **2.2.0**, cache shell ke `meinsert-v86`, dan cache
+  engine ke `meinsert-engine-v11`. Migrasi engine menyegarkan loader ExifTool
+  yang di-vendor beserta adapter MP4, dan memakai ulang WASM/media yang tidak
+  berubah.
 
 ## [2.1.4] — 2026-12-06
 

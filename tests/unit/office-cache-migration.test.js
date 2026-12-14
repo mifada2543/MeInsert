@@ -14,6 +14,8 @@ const scope = 'https://example.test/app/';
 const href = (path) => new URL(path, scope).href;
 const image = 'assets/js/formats/image.js';
 const engine = 'assets/js/engines/exiftool.js';
+const loader = 'assets/vendor/exiftool-wasm/index.js';
+const mp4 = 'assets/js/formats/mp4.js';
 const office = 'assets/js/formats/office.js';
 const vorbis = 'assets/js/formats/vorbis-common.js';
 const epub = 'assets/js/formats/epub.js';
@@ -69,17 +71,15 @@ function harness(versions, { failFetch = false } = {}) {
   return { worker, current, fetched };
 }
 
-for (const version of [9, 8, 7, 6, 5, 4, 3]) {
-  test(`v${version} to v10 refreshes changed adapters/bridge cumulatively and reuses WASM/media`, async () => {
-    assert.equal(ENGINE_VERSION, 'meinsert-engine-v10');
+for (const version of [10, 9, 8, 7, 6, 5, 4, 3]) {
+  test(`v${version} to v11 refreshes changed adapters/bridge cumulatively and reuses WASM/media`, async () => {
+    assert.equal(ENGINE_VERSION, 'meinsert-engine-v11');
     const { worker, current, fetched } = harness([version]);
     await worker.migratePreviousEngineCache();
-    const changed = [image, engine];
+    const changed = [image, engine, loader, mp4];
     if (version < 9) changed.push(office);
     if (version < 7) changed.push(vorbis);
     if (version < 5) changed.push(epub, svg);
-    // v3 refreshes the former ExifTool wrapper; the unchanged decoder is reused.
-    if (version === 3) changed.push('assets/vendor/exiftool-wasm/index.js');
     assert.deepEqual(fetched.map(({ url }) => url).sort(), changed.map(href).sort());
     assert.ok(fetched.every(({ options }) => options.cache === 'reload' && options.credentials === 'same-origin'));
     for (const path of paths) {
@@ -95,7 +95,7 @@ for (const version of [9, 8, 7, 6, 5, 4, 3]) {
 test('migration chooses v9 before v8 and image adapter stays optional while camera mapping is shell', async () => {
   const { worker, current, fetched } = harness([8, 9]);
   await worker.migratePreviousEngineCache();
-  assert.deepEqual(fetched.map(({ url }) => url).sort(), [image, engine].map(href).sort());
+  assert.deepEqual(fetched.map(({ url }) => url).sort(), [image, engine, loader, mp4].map(href).sort());
   assert.equal(await (await current.match(href(office))).text(), `v9:${office}`);
   assert.equal(worker.SHELL_URLS.includes(`./${image}`), false);
   assert.ok(worker.SHELL_URLS.includes('./assets/js/core/camera-controls.js'));
@@ -109,26 +109,28 @@ test('offline migration never copies stale image or ExifTool bridge as a fallbac
   await worker.migratePreviousEngineCache();
   assert.equal(await current.match(href(image)), undefined);
   assert.equal(await current.match(href(engine)), undefined);
+  assert.equal(await current.match(href(loader)), undefined);
+  assert.equal(await current.match(href(mp4)), undefined);
   assert.equal(await (await current.match(href(office))).text(), `v9:${office}`);
   assert.deepEqual(Buffer.from(await (await current.match(href(wasm))).arrayBuffer()), wasmBytes);
 });
 
-test('migration preserves already refreshed v10 image/bridge without fetching them again', async () => {
+test('migration preserves already refreshed v11 image/bridge/loader without fetching them again', async () => {
   const { worker, current, fetched } = harness([9]);
-  for (const path of [image, engine]) {
+  for (const path of [image, engine, loader, mp4]) {
     await current.put(href(path), new Response(`already fresh:${path}`, { headers: { 'x-meinsert-engine-version': ENGINE_VERSION } }));
   }
   await worker.migratePreviousEngineCache();
   assert.deepEqual(fetched, []);
-  for (const path of [image, engine]) assert.equal(await (await current.match(href(path))).text(), `already fresh:${path}`);
+  for (const path of [image, engine, loader, mp4]) assert.equal(await (await current.match(href(path))).text(), `already fresh:${path}`);
 });
 
 test('a stale version header in the destination cache cannot suppress bridge/image refresh', async () => {
   const { worker, current, fetched } = harness([9]);
-  for (const path of [image, engine]) {
+  for (const path of [image, engine, loader, mp4]) {
     await current.put(href(path), new Response('stale destination', { headers: { 'x-meinsert-engine-version': 'meinsert-engine-v9' } }));
   }
   await worker.migratePreviousEngineCache();
-  assert.deepEqual(fetched.map(({ url }) => url).sort(), [image, engine].map(href).sort());
+  assert.deepEqual(fetched.map(({ url }) => url).sort(), [image, engine, loader, mp4].map(href).sort());
   assert.equal(await (await worker.cacheFirst({ url: href(engine) })).text(), `fresh:${href(engine)}`);
 });

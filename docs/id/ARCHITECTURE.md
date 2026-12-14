@@ -82,8 +82,9 @@ request browser lain selama penyuntingan.
   apa-apa.
 - `worker-client.js` — `MetadataClient` dan `EngineWorker`: satu Worker modul per
   engine (`exiftool`, `media`, `pdf`), request/response dengan pesan progres,
-  timeout per aksi, watchdog restart untuk worker crash/timeout, dan timer
-  pembuangan idle (~8 menit). `ArrayBuffer` payload diklone dan **ditransfer**
+  timeout per aksi yang diskalakan dengan ukuran berkas, watchdog inactivity
+  (setiap pesan progres memulai ulang hitungan) dengan restart untuk worker
+  crash/timeout, dan timer pembuangan idle (~8 menit). `ArrayBuffer` payload diklone dan **ditransfer**
   (bukan disalin dua kali), sehingga state editor tidak pernah terlepas.
 - `pwa.js` / `build.js` / `reload-guard.js` — registrasi dan alur pembaruan service
   worker, penanda `CURRENT_VERSION` (harus sama dengan `CACHE_VERSION` shell di
@@ -159,7 +160,7 @@ dekompresi, dan kerja metadata tetap lokal.
 
 Paket offline gambar eksplisit menyimpan payload `.br` mentah yang sama untuk
 portabilitas, dan worker memakai ulang paket tersimpan sebelum fetch. Cache engine
-PWA (`meinsert-engine-v10`) juga memakai ulang respons Brotli sesuai permintaan.
+PWA (`meinsert-engine-v11`) juga memakai ulang respons Brotli sesuai permintaan.
 Karena tidak ada host yang menetapkan `Content-Encoding`, Cache Storage menyimpan
 persis 3.638.320 byte terkompresi di semua tempat: itulah biaya transfer dan cache
 per engine. Seluruh paket offline gambar 4.822.717 byte, dan semua fitur opsional
@@ -173,8 +174,16 @@ nontrapping float-to-int). Upstream sudah tidak memuat section kustom/debug.
 Tabel tag bersama menjaga indeks stabil, dengan entri modul yang dihapus dilewati.
 Build menulis Brotli level 11 dengan jendela 24-bit dan `core/image-engine-build.js`.
 Bila memperbarui versi upstream yang dipin, audit tata letak VFS. Build
-menyinkronkan pin service worker. `npm run check:assets` memeriksa signature WASM,
-ukuran, SHA-256, dan jalur aset.
+menyinkronkan pin service worker. Loader yang di-vendor turut dipatch pada
+langkah yang sama: filesystem in-memory upstream mengalokasikan ulang dan
+menyalin seluruh file output pada setiap penulisan yang memperpanjang file
+(kuadratik untuk media besar), sehingga `scripts/vendor.mjs` menggantinya
+dengan pertumbuhan geometrik sambil mempertahankan panjang logis file. Langkah
+patch yang sama menulis nilai tag biner (sampul) sebagai file lalu meneruskannya
+lewat sintaks `-Tag<=file` ExifTool, karena argumen string akan mengubah byte
+menjadi teks. Patch menggagalkan build secara eksplisit bila teks loader
+upstream berubah.
+`npm run check:assets` memeriksa signature WASM, ukuran, SHA-256, dan jalur aset.
 
 ### `assets/js/workers/**` — eksekusi di luar thread utama
 
@@ -370,9 +379,9 @@ lalu merakit ZIP dan laporan JSON/CSV alih-alih satu unduhan.
 `sw.js` memperlakukan aplikasi sebagai PWA offline-first dengan precache dan
 **dua cache independen**:
 
-- **Cache shell** (`CACHE_VERSION`, saat ini `meinsert-v85`) menyimpan app shell
+- **Cache shell** (`CACHE_VERSION`, saat ini `meinsert-v86`) menyimpan app shell
   yang selalu dibutuhkan. **Cache engine** (`ENGINE_VERSION`, saat ini
-  `meinsert-engine-v10`) menyimpan engine format opsional yang diunduh sesuai
+  `meinsert-engine-v11`) menyimpan engine format opsional yang diunduh sesuai
   permintaan. Pemisahan berarti pembaruan shell tidak pernah membuang engine yang
   sudah dibayar pengguna, dan membersihkan engine opsional tidak pernah menghapus
   aset shell. Kedua penanda dicerminkan oleh `CURRENT_VERSION` dan

@@ -10,7 +10,8 @@ import {
   toExifDate,
 } from '../core/tag-utils.js';
 import { AppError } from '../core/errors.js';
-import { coverFromTags } from '../core/image-utils.js';
+import { coverFromTags, mimeOf } from '../core/image-utils.js';
+import { t } from '../i18n/index.js';
 import { parseLrc, serializeLrc, serializeVtt } from '../core/timed-text.js';
 import { mediaProof, mediaPacketProof, sameMediaProof } from '../core/media-proof.js';
 import { conversionCutOptions, expectedCutDuration, mediaRangeProof } from '../core/media-cut.js';
@@ -37,6 +38,33 @@ async function hasBytes(file, marker) {
     carry = window.subarray(Math.max(0, window.length - (marker.length - 1)));
   }
   return false;
+}
+async function coverFromFile(file, mediaTags, hasCoverArt) {
+  if (!hasCoverArt && !mediaTags?.images?.length) return { cover: null, coverBytes: null };
+  try {
+    let tags = mediaTags;
+    if (!tags) {
+      const { Input, ALL_FORMATS, BlobSource } = await import('../../vendor/mediabunny.mjs');
+      const probe = new Input({ source: new BlobSource(file), formats: ALL_FORMATS });
+      try {
+        tags = await probe.getMetadataTags();
+      } finally {
+        probe.dispose?.();
+      }
+    }
+    let { cover, coverBytes } = coverFromTags(tags);
+    if (!coverBytes && hasCoverArt) {
+      const { readBinaryTag } = await import('../engines/exiftool.js');
+      const bytes = await readBinaryTag(file, 'ItemList:CoverArt');
+      if (bytes) {
+        coverBytes = bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength);
+        cover = { mimeType: mimeOf(bytes), kind: 'coverFront', name: 'cover', size: bytes.byteLength };
+      }
+    }
+    return { cover, coverBytes };
+  } catch {
+    return { cover: { mimeType: 'image/jpeg', kind: 'coverFront', name: 'cover', size: 0 }, coverBytes: null };
+  }
 }
 function lyricCues(lines) {
   const sorted = (Array.isArray(lines) ? lines : [])
@@ -95,7 +123,7 @@ export const fields = [
     section: 'umum',
     label: 'Artis / pembuat',
     type: 'text',
-    native: 'ItemList:Artist + XMP',
+    native: 'ItemList:Artist + XMP-tiff:Artist',
     placeholder: 'Nama pembuat',
     maxLength: 200,
   },
@@ -104,7 +132,7 @@ export const fields = [
     section: 'umum',
     label: 'Album',
     type: 'text',
-    native: 'ItemList:Album',
+    native: 'ItemList:Album + XMP-xmpDM:Album',
     placeholder: 'Nama album atau koleksi',
     maxLength: 200,
   },
@@ -113,7 +141,7 @@ export const fields = [
     section: 'umum',
     label: 'Genre',
     type: 'text',
-    native: 'ItemList:Genre',
+    native: 'ItemList:Genre + XMP-xmpDM:Genre',
     placeholder: 'Dokumenter, musik, tutorial…',
     maxLength: 100,
   },
@@ -122,7 +150,7 @@ export const fields = [
     section: 'umum',
     label: 'Tanggal',
     type: 'date',
-    native: 'QuickTime:CreateDate + XMP',
+    native: 'QuickTime:CreateDate + XMP-xmp:CreateDate + ItemList:ContentCreateDate',
   },
   {
     id: 'description',
@@ -147,7 +175,7 @@ export const fields = [
     section: 'umum',
     label: 'Hak cipta',
     type: 'text',
-    native: 'ItemList:Copyright + XMP',
+    native: 'ItemList:Copyright + XMP-tiff:Copyright',
     placeholder: '© 2026 Nama Anda',
     maxLength: 300,
   },
@@ -229,11 +257,18 @@ export async function read(file, options = {}) {
   const raw = collectRaw(tags);
   let duration = tags['QuickTime:Duration'] || tags['Composite:Duration'] || '';
   let mediaTags = null;
+  let hasTextTrack = null;
   try {
     const { Input, ALL_FORMATS, BlobSource } = await import('../../vendor/mediabunny.mjs');
     const input = new Input({ source: new BlobSource(file), formats: ALL_FORMATS });
     try {
       mediaTags = await input.getMetadataTags();
+      try {
+        const tracks = await input.getTracks();
+        hasTextTrack = tracks.some((track) => track.isSubtitleTrack?.() === true || track.type === 'subtitle');
+      } catch {
+        hasTextTrack = null;
+      }
       const seconds = await input.computeDuration();
       if (Number.isFinite(seconds) && seconds > 0) duration = seconds;
     } finally {
@@ -247,29 +282,11 @@ export async function read(file, options = {}) {
     const parsed = parseLrc(mediaTags.lyrics);
     if (parsed.lines.length) sidecar = { lyrics: { lang: 'id', lines: parsed.lines }, subtitles: null };
   }
-  if (await hasBytes(file, WVTT_MARKER)) {
+  if (hasTextTrack !== false && await hasBytes(file, WVTT_MARKER)) {
     warnings.push('Trek subtitle tersemat tidak bisa dibaca ulang sebagai teks oleh engine, tetapi tetap dipertahankan di container hasil salinan.');
   }
   const hasCoverArt = raw.some((row) => /CoverArt/i.test(row.tag)) || Boolean(tags['ItemList:CoverArt']);
-  let cover = null;
-  let coverBytes = null;
-  if (hasCoverArt || mediaTags?.images?.length) {
-    try {
-      const coverTags = mediaTags || await (async () => {
-        const { Input, ALL_FORMATS, BlobSource } = await import('../../vendor/mediabunny.mjs');
-        const probe = new Input({ source: new BlobSource(file), formats: ALL_FORMATS });
-        try {
-          return await probe.getMetadataTags();
-        } finally {
-          probe.dispose?.();
-        }
-      })();
-      ({ cover, coverBytes } = coverFromTags(coverTags));
-    } catch {
-      cover = { mimeType: 'image/jpeg', kind: 'coverFront', name: 'cover', size: 0 };
-      coverBytes = null;
-    }
-  }
+  const { cover, coverBytes } = await coverFromFile(file, mediaTags, hasCoverArt);
   const info = describeFile(tags, options);
   if (duration !== '') info.duration = duration;
   return {
@@ -335,7 +352,7 @@ async function embedSidecar(baseFile, payload, report) {
     throw new AppError('WRITE_FAILED', 'Gagal menyiapkan penulisan lirik/subtitle MP4.', error.message || String(error));
   }
   conversion.onProgress = (progress) => {
-    report({ stage: `Menyalin container… ${Math.round(progress * 100)}%`, pct: 50 + progress * 25 });
+    report({ stage: `Menyalin container… ${Math.round(progress * 100)}%`, pct: 60 + progress * 15 });
   };
   try {
     await output.start();
@@ -420,27 +437,28 @@ export async function write(file, payload, options = {}, report = () => {}) {
   if (!hasExifTags && !needsSidecarPass && !trim) {
     throw new AppError('NO_CHANGES', 'Tidak ada metadata yang perlu ditulis.');
   }
-  let bytes;
+  let bytes = null;
   if (hasExifTags) {
-    report({ stage: 'Menulis metadata ke media…', pct: 35 });
+    report({ stage: 'Menulis metadata ke media…', pct: 48 });
     const { writeTags } = await import('../engines/exiftool.js');
     try {
       bytes = await writeTags(safeName(sourceFile, options.extension), tags);
     } catch (error) {
       throw new AppError('WRITE_FAILED', 'Gagal menulis metadata MP4.', error.message || String(error));
     }
-  } else {
+    if (!needsSidecarPass) report({ stage: t('ui.metadataWrittenPreparingVerification'), pct: 58 });
+  } else if (!needsSidecarPass) {
     bytes = new Uint8Array(await sourceFile.arrayBuffer());
   }
   if (needsSidecarPass) {
-    report({ stage: 'Menyematkan lirik/subtitle…', pct: 55 });
-    const baseFile = new File([bytes], `input.${options.extension || 'mp4'}`, { type: sourceFile.type || mimeForExtension(options.extension) });
+    report({ stage: 'Menyematkan lirik/subtitle…', pct: 60 });
+    const baseFile = new File([bytes ?? sourceFile], `input.${options.extension || 'mp4'}`, { type: sourceFile.type || mimeForExtension(options.extension) });
     bytes = await embedSidecar(baseFile, payload, report);
   }
   report({ stage: 'Memverifikasi hasil…', pct: 78 });
   const mime = options.mime || file.type || mimeForExtension(options.extension);
-  const blob = new Blob([bytes], { type: mime });
   const output = new File([bytes], `output.${options.extension || 'mp4'}`, { type: mime });
+  const blob = output;
   const rangeProof = trim ? await mediaRangeProof(output, 0, expectedCutDuration(trim)) : null;
   const warnings = [];
   if (trim) warnings.push('Container MP4 ditulis ulang untuk pemotongan; payload A/V diverifikasi terhadap hasil pemotongan.');
@@ -477,23 +495,14 @@ export async function write(file, payload, options = {}, report = () => {}) {
     infoAfter = { kind: mp4Kind(finalTags, options) };
     ({ cover: coverAfter, coverBytes: coverBytesAfter } = coverFromTags(finalTags));
   } else {
+    report({ stage: t('ui.rereadingResultMetadata'), pct: 82 });
     const { readTags } = await import('../engines/exiftool.js');
     const tagsAfter = await readTags(output);
     fields = mapTags(tagsAfter);
     infoAfter = describeFile(tagsAfter, options);
     raw = collectRaw(tagsAfter);
     if (infoAfter.hasCover) {
-      try {
-        const { Input, ALL_FORMATS, BlobSource } = await import('../../vendor/mediabunny.mjs');
-        const probe = new Input({ source: new BlobSource(output), formats: ALL_FORMATS });
-        try {
-          ({ cover: coverAfter, coverBytes: coverBytesAfter } = coverFromTags(await probe.getMetadataTags()));
-        } finally {
-          probe.dispose?.();
-        }
-      } catch {
-        coverAfter = { mimeType: 'image/jpeg', kind: 'coverFront', name: 'cover', size: 0 };
-      }
+      ({ cover: coverAfter, coverBytes: coverBytesAfter } = await coverFromFile(output, null, true));
     }
   }
   for (const [id, value] of Object.entries(payload?.set || {})) {
@@ -501,6 +510,7 @@ export async function write(file, payload, options = {}, report = () => {}) {
       warnings.push(`Field "${id}" tidak terbaca kembali persis seperti yang diminta.`);
     }
   }
+  report({ stage: t('ui.verifyingMediaPayload'), pct: 92 });
   return {
     blob,
     fields,

@@ -39,15 +39,16 @@ editing `sw.js` already triggers `install`. The list `KNOWN_OPTIONAL_URLS` must
 equal the union of `OFFLINE_FEATURES[*].urls`; the offline manifest test checks
 this.
 
-For v2.1.4, the active markers are shell `meinsert-v85` and engine
-`meinsert-engine-v10`; v2.1.3 used shell `meinsert-v84` and engine v9. The Office adapter belongs
-to the optional Office pack.
-Migration from v9 refreshes `formats/image.js` and `engines/exiftool.js` while
-reusing unchanged WASM/vendor/media. From v8, `formats/office.js` is refreshed
-too; earlier refresh rules remain cumulative for v7 and older caches. Keep
-`image.js` out of `SHELL_URLS` (the camera-tag mapping lives in the shell
-module `core/camera-controls.js`) and in the optional image feature list only,
-so unrelated formats never pull the image adapter.
+For v2.2.0, the active markers are shell `meinsert-v86` and engine
+`meinsert-engine-v11`; v2.1.4 used shell `meinsert-v85` and engine v10. The
+Office adapter belongs to the optional Office pack.
+Migration from v10 refreshes `formats/image.js`, `formats/mp4.js`,
+`engines/exiftool.js`, and the vendored ExifTool loader while reusing unchanged
+WASM/vendor/media. From v8 and older, `formats/office.js` is refreshed too, and
+from v6 and older `formats/vorbis-common.js`; earlier refresh rules remain
+cumulative. Keep `image.js` out of `SHELL_URLS` (the camera-tag mapping lives in
+the shell module `core/camera-controls.js`) and in the optional image feature
+list only, so unrelated formats never pull the image adapter.
 
 ### Pre-release
 
@@ -65,8 +66,8 @@ npm run test:compat
 - [ ] Both README badges show that version.
 - [ ] `CACHE_VERSION` equals `CURRENT_VERSION`; `ENGINE_VERSION` is consistent.
 - [ ] Changed optional assets are refreshed, not copied stale during migration;
-      run `node --test tests/unit/office-cache-migration.test.js` for v9→v10,
-      v8→v10, and cumulative refresh from older versions.
+      run `node --test tests/unit/office-cache-migration.test.js` for v10→v11,
+      v9→v11, and cumulative refresh from older versions.
 - [ ] CSS and policy generators were run when their sources changed.
 - [ ] New known losses are recorded in
       [LIMITATIONS.md](LIMITATIONS.md).

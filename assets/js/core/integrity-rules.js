@@ -48,7 +48,7 @@ export const FORMAT_RULES = {
   mp4: {
     ignoredRaw: [],
     volatileRaw: [/^QuickTime:ModifyDate$/i, /^XMP-xmp:MetadataDate$/i],
-    generatedRaw: [/^QuickTime:ModifyDate$/i, /^XMP-xmp:MetadataDate$/i],
+    generatedRaw: [/^QuickTime:ModifyDate$/i, /^XMP-xmp:MetadataDate$/i, /^XMP-x:XMPToolkit$/i, /^QuickTime:HandlerType$/i],
     coverRaw: [/CoverArt/i],
     knownLoss: [],
   },

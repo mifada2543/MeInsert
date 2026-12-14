@@ -11,10 +11,11 @@ const WORKER_URLS = {
   document: new URL('../workers/document.worker.js', import.meta.url),
   office: new URL('../workers/office.worker.js', import.meta.url),
 };
-export function timeoutForAction(action) {
-  if (action === 'write') return 300_000;
+export function timeoutForAction(action, size = 0) {
+  const megabytes = Math.ceil((Number(size) || 0) / (1024 * 1024));
+  if (action === 'write') return Math.min(900_000, Math.max(300_000, 120_000 + megabytes * 1_000));
   if (action === 'dispose') return 10_000;
-  return 90_000;
+  return Math.min(300_000, Math.max(90_000, 45_000 + megabytes * 500));
 }
 export function retryableReadError(error) {
   const code = error?.code;
@@ -149,38 +150,41 @@ class EngineWorker {
   request(message, onProgress) {
     const worker = this.ensure();
     const id = ++this.sequence;
-    const timeoutMs = message?.timeoutMs ?? timeoutForAction(message?.action);
+    const timeoutMs = message?.timeoutMs ?? timeoutForAction(message?.action, message?.file?.size);
     return new Promise((resolve, reject) => {
-      const timer = setTimeout(() => {
-        if (!this.pending.has(id)) return;
-        this.pending.delete(id);
-        const error = new Error('Mesin metadata tidak menjawab (timeout). Mesin dimulai ulang.');
-        error.code = 'WATCHDOG_TIMEOUT';
-        error.detail = `action=${message?.action || 'unknown'} timeout=${timeoutMs}ms`;
-        try {
-          this.worker?.terminate();
-        } catch { /* ignore */ }
-        this.worker = null;
-        this.onActivity();
-        reject(error);
-      }, timeoutMs);
+      const pending = { timer: null };
+      const arm = () => {
+        clearTimeout(pending.timer);
+        pending.timer = setTimeout(() => {
+          if (!this.pending.has(id)) return;
+          this.pending.delete(id);
+          const error = new Error('Mesin metadata tidak menjawab (timeout). Mesin dimulai ulang.');
+          error.code = 'WATCHDOG_TIMEOUT';
+          error.detail = `action=${message?.action || 'unknown'} timeout=${timeoutMs}ms`;
+          try {
+            this.worker?.terminate();
+          } catch { /* ignore */ }
+          this.worker = null;
+          this.onActivity();
+          reject(error);
+        }, timeoutMs);
+      };
       const settle = (fn, value) => {
-        clearTimeout(timer);
+        clearTimeout(pending.timer);
         this.pending.delete(id);
         fn(value);
       };
-      this.pending.set(id, {
-        onProgress: (msg) => { onProgress?.(msg); },
-        resolve: (value) => settle(resolve, value),
-        reject: (err) => settle(reject, err),
-        timer,
-      });
+      pending.onProgress = (msg) => { arm(); onProgress?.(msg); };
+      pending.resolve = (value) => settle(resolve, value);
+      pending.reject = (err) => settle(reject, err);
+      this.pending.set(id, pending);
+      arm();
       try {
         noteMessage(message);
         const prepared = transferableMessage(message);
         worker.postMessage({ id, ...prepared.data }, prepared.transfer);
       } catch (error) {
-        clearTimeout(timer);
+        clearTimeout(pending.timer);
         this.pending.delete(id);
         reject(error);
       }

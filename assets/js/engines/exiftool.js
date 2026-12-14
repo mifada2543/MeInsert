@@ -83,6 +83,20 @@ export async function readTags(file) {
   }
   return result.data || {};
 }
+export async function readBinaryTag(file, tag) {
+  try {
+    const result = await parseMetadata(file, {
+      args: ['-b', `-${tag}`],
+      binary: true,
+      fetch: makeEngineFetch(),
+    });
+    if (!result.success) return null;
+    const bytes = new Uint8Array(result.data);
+    return bytes.length ? bytes : null;
+  } catch {
+    return null;
+  }
+}
 export async function writeTags(file, tags) {
   let result;
   try {

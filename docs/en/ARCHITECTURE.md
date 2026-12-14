@@ -83,7 +83,8 @@ other browser request during editing.
   message/result payloads crossing the worker boundary. Normal runs do no work.
 - `worker-client.js` — `MetadataClient` and `EngineWorker`: one module Worker
   per engine (`exiftool`, `media`, `pdf`), request/response with progress
-  messages, per-action timeouts, watchdog restart of crashed/timed-out workers,
+  messages, per-action timeouts scaled by file size, an inactivity watchdog
+  (each progress message re-arms it) with restart of crashed/timed-out workers,
   and an idle (~8 min) disposal timer. Payload `ArrayBuffer`s are cloned and
   **transferred** (not copied twice), so editor state is never detached.
 - `pwa.js` / `build.js` / `reload-guard.js` — service-worker registration and
@@ -158,7 +159,7 @@ no gzip fallback. The request, decompression and metadata work stay local.
 
 The explicit image offline pack caches the same raw `.br` payload for
 portability, and a worker reuses a cached pack before fetching. The PWA engine
-cache (`meinsert-engine-v10`) also reuses the on-demand Brotli response. Because
+cache (`meinsert-engine-v11`) also reuses the on-demand Brotli response. Because
 no host sets `Content-Encoding`, Cache Storage holds exactly the same
 3,638,320 compressed bytes everywhere: that is the per-transfer and per-cache
 cost of the engine. The whole image offline pack is 4.822.717 bytes, and every
@@ -173,6 +174,13 @@ keeps stable indexes, with entries for removed modules skipped. The build
 writes Brotli level 11 with a 24-bit window and `core/image-engine-build.js`.
 If upgrading the pinned upstream version, audit
 the VFS layout. The build synchronizes the service worker pins.
+The vendored loader is patched during the same step: the upstream in-memory
+filesystem reallocated and copied the whole output file on every extending
+write (quadratic for large media), so `scripts/vendor.mjs` switches it to
+geometric growth while keeping the logical file length. The same patch step
+stages binary tag values (cover art) as files and passes them with ExifTool's
+`-Tag<=file` syntax, because ordinary string arguments stringify the bytes.
+The patch fails the build loudly if the upstream loader text changes.
 `npm run check:assets` checks the WASM signature, sizes, SHA-256 and asset paths.
 
 ### `assets/js/workers/**` — off-main-thread execution
@@ -367,8 +375,8 @@ assembles a ZIP and JSON/CSV report instead of a single download.
 `sw.js` treats the app as a precached, offline-first PWA with **two independent
 caches**:
 
-- **Shell cache** (`CACHE_VERSION`, currently `meinsert-v85`) holds the always-needed
-  app shell. **Engine cache** (`ENGINE_VERSION`, currently `meinsert-engine-v10`) holds
+- **Shell cache** (`CACHE_VERSION`, currently `meinsert-v86`) holds the always-needed
+  app shell. **Engine cache** (`ENGINE_VERSION`, currently `meinsert-engine-v11`) holds
   the optional format engines downloaded on demand. Separating them means a
   shell update never discards engines the user already paid to download, and
   clearing optional engines never removes shell assets. The two version markers
