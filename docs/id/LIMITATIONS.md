@@ -354,12 +354,16 @@ acuan tiap berkas. Catatan yang diketahui:
 
 ### Sampul MP4 / M4A / MOV
 
-- Atom `covr` hanya menerima JPEG/PNG/WebP; GIF dan BMP ditolak oleh kebijakan
-  pemilih sampul.
+- Atom `covr` hanya menerima JPEG/PNG; WebP, GIF, dan BMP ditolak oleh kebijakan
+  pemilih sampul. Untuk WebP, ExifTool menulis tipe data yang tidak dikenali
+  (tipe 1, bukan tipe gambar), sehingga pemutar tidak menampilkannya meski
+  byte-nya tersimpan.
+- Berkas lama yang tipe sampulnya tidak dikenali Mediabunny tetap bisa dibaca
+  lewat ExifTool dan memunculkan peringatan; ganti sampul dengan JPEG atau PNG
+  agar tampil.
 - Sampul ditulis sebagai biner lewat sintaks `-Tag<=file` ExifTool (jembatan WASM
   menulis nilai biner sebagai file). Pembacaan ulang mengutamakan Mediabunny dan
-  beralih ke keluaran `-b` ExifTool bila tipe `covr` tidak dikenali (misalnya
-  WebP).
+  beralih ke keluaran `-b` ExifTool bila tipe `covr` tidak dikenali.
 
 ### Cermin tag MP4 / M4A / MOV
 

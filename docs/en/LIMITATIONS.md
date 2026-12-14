@@ -355,12 +355,16 @@ is authoritative for each file. These are the known caveats:
 
 ### MP4 / M4A / MOV cover
 
-- The `covr` atom accepts JPEG/PNG/WebP only; GIF and BMP covers are rejected by
-  the picker policy.
+- The `covr` atom accepts JPEG/PNG only; WebP, GIF and BMP covers are rejected
+  by the picker policy. For WebP, ExifTool writes an unrecognized data type
+  (type 1, not an image type), so players do not show it even though the bytes
+  are stored.
+- Existing files whose cover type is not recognized by Mediabunny are still
+  readable through ExifTool and produce a warning; replace the cover with JPEG
+  or PNG to make it display.
 - Cover art is written as binary through ExifTool's `-Tag<=file` syntax (the
   WASM bridge stages binary values as files). Read-back prefers Mediabunny and
-  falls back to ExifTool's `-b` output when the `covr` type is not recognized
-  (for example WebP).
+  falls back to ExifTool's `-b` output when the `covr` type is not recognized.
 
 ### MP4 / M4A / MOV tag mirrors
 

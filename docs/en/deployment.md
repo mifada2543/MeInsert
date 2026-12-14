@@ -74,7 +74,7 @@ Since `meinsert-v52`, the service worker uses two separate caches:
 | Cache | Version marker | Holds | Bump when |
 |---|---|---|---|
 | Shell | `CACHE_VERSION` (`sw.js`), equal to `CURRENT_VERSION` in `assets/js/core/build.js` | Always-needed app shell | The *content* of an already cached shell asset changes |
-| Engine | `ENGINE_VERSION` (`sw.js`), equal to `ENGINE_VERSION` in `build.js`, currently `meinsert-engine-v11` | Optional engines, adapters, and dependencies | Cached optional code or engine assets change, even without a WASM change |
+| Engine | `ENGINE_VERSION` (`sw.js`), equal to `ENGINE_VERSION` in `build.js`, currently `meinsert-engine-v12` | Optional engines, adapters, and dependencies | Cached optional code or engine assets change, even without a WASM change |
 
 The two are versioned independently: a shell update does not invalidate engines
 already downloaded, and clearing optional engines never deletes the shell. Always
@@ -114,9 +114,9 @@ Behavior to know about:
   keeps passing. Adding those formats changes the offline byte total too:
   register the new adapter URLs in `OFFLINE_FEATURES` and `KNOWN_OPTIONAL_URLS`,
   refresh their `bytes` values, then bump the shell cache together with
-  `CURRENT_VERSION` (currently `meinsert-v86`). Bump `ENGINE_VERSION` for
+  `CURRENT_VERSION` (currently `meinsert-v87`). Bump `ENGINE_VERSION` for
   changed optional adapters/dependencies and review migration refresh paths;
-  currently `meinsert-engine-v11`.
+  currently `meinsert-engine-v12`.
 - `KNOWN_OPTIONAL_URLS` in `sw.js` must equal the union of
   `OFFLINE_FEATURES[*].urls` exactly; the `offline-manifest` test enforces it.
 - Before fetching, the worker reuses an engine entry carrying

@@ -71,9 +71,9 @@ function harness(versions, { failFetch = false } = {}) {
   return { worker, current, fetched };
 }
 
-for (const version of [10, 9, 8, 7, 6, 5, 4, 3]) {
-  test(`v${version} to v11 refreshes changed adapters/bridge cumulatively and reuses WASM/media`, async () => {
-    assert.equal(ENGINE_VERSION, 'meinsert-engine-v11');
+for (const version of [11, 10, 9, 8, 7, 6, 5, 4, 3]) {
+  test(`v${version} to v12 refreshes changed adapters/bridge cumulatively and reuses WASM/media`, async () => {
+    assert.equal(ENGINE_VERSION, 'meinsert-engine-v12');
     const { worker, current, fetched } = harness([version]);
     await worker.migratePreviousEngineCache();
     const changed = [image, engine, loader, mp4];

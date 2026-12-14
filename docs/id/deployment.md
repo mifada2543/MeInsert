@@ -79,7 +79,7 @@ Sejak `meinsert-v52`, service worker memakai dua cache yang terpisah:
 | Cache | Penanda versi | Isi | Naikkan versi saat |
 |---|---|---|---|
 | Shell | `CACHE_VERSION` (`sw.js`), sama dengan `CURRENT_VERSION` di `assets/js/core/build.js` | App shell yang selalu dibutuhkan | *Isi* aset shell yang sudah di-cache berubah |
-| Engine | `ENGINE_VERSION` (`sw.js`), sama dengan `ENGINE_VERSION` di `build.js`, saat ini `meinsert-engine-v11` | Engine, adapter, dan dependensi opsional | Kode atau aset engine dalam cache opsional berubah, meskipun WASM tetap |
+| Engine | `ENGINE_VERSION` (`sw.js`), sama dengan `ENGINE_VERSION` di `build.js`, saat ini `meinsert-engine-v12` | Engine, adapter, dan dependensi opsional | Kode atau aset engine dalam cache opsional berubah, meskipun WASM tetap |
 
 Keduanya berversi sendiri-sendiri: memperbarui shell tidak membatalkan unduhan
 engine yang sudah tersimpan, dan menghapus engine opsional tidak menghapus shell.
@@ -120,9 +120,9 @@ Perilaku yang perlu diketahui:
   offline tetap lolos. Menambahkan format-format tersebut juga mengubah total byte
   offline: daftarkan URL adapter baru di `OFFLINE_FEATURES` dan
   `KNOWN_OPTIONAL_URLS`, perbarui nilai `bytes`-nya, lalu naikkan cache shell
-  bersama `CURRENT_VERSION` (saat ini `meinsert-v86`). Naikkan `ENGINE_VERSION`
+  bersama `CURRENT_VERSION` (saat ini `meinsert-v87`). Naikkan `ENGINE_VERSION`
   untuk adapter/dependensi opsional yang berubah dan tinjau path refresh migrasi;
-  saat ini `meinsert-engine-v11`.
+  saat ini `meinsert-engine-v12`.
 - `KNOWN_OPTIONAL_URLS` di `sw.js` harus sama persis dengan gabungan
   `OFFLINE_FEATURES[*].urls`; tes `offline-manifest` memeriksanya.
 - Sebelum mengunduh, worker memakai ulang entri engine yang memiliki header

@@ -37,11 +37,12 @@ berubah. Menambah URL ke `SHELL_URLS` tidak selalu perlu bump, karena mengubah
 `sw.js` sudah memicu `install`. `KNOWN_OPTIONAL_URLS` harus sama dengan gabungan
 `OFFLINE_FEATURES[*].urls`; tes manifest offline memeriksanya.
 
-Untuk v2.2.0, penanda aktif adalah shell `meinsert-v86` dan engine
-`meinsert-engine-v11`; v2.1.4 memakai shell `meinsert-v85` dan engine v10.
-Adapter Office termasuk paket Office opsional. Migrasi dari v10 menyegarkan
-`formats/image.js`, `formats/mp4.js`, `engines/exiftool.js`, dan loader ExifTool
-yang di-vendor, sambil memakai ulang WASM/vendor/media yang tidak berubah. Dari
+Untuk v2.2.0, penanda aktif adalah shell `meinsert-v87` dan engine
+`meinsert-engine-v12`; v2.1.4 memakai shell `meinsert-v85` dan engine v10.
+Adapter Office termasuk paket Office opsional. Migrasi dari v11 atau v10
+menyegarkan `formats/image.js`, `formats/mp4.js`, `engines/exiftool.js`, dan
+loader ExifTool yang di-vendor, sambil memakai ulang WASM/vendor/media yang
+tidak berubah. Dari
 v8 ke bawah, `formats/office.js` juga disegarkan, dan dari v6 ke bawah
 `formats/vorbis-common.js`; aturan refresh terdahulu tetap kumulatif.
 `image.js` harus tetap di luar `SHELL_URLS` (pemetaan tag kamera berada pada

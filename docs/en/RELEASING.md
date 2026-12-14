@@ -39,10 +39,10 @@ editing `sw.js` already triggers `install`. The list `KNOWN_OPTIONAL_URLS` must
 equal the union of `OFFLINE_FEATURES[*].urls`; the offline manifest test checks
 this.
 
-For v2.2.0, the active markers are shell `meinsert-v86` and engine
-`meinsert-engine-v11`; v2.1.4 used shell `meinsert-v85` and engine v10. The
+For v2.2.0, the active markers are shell `meinsert-v87` and engine
+`meinsert-engine-v12`; v2.1.4 used shell `meinsert-v85` and engine v10. The
 Office adapter belongs to the optional Office pack.
-Migration from v10 refreshes `formats/image.js`, `formats/mp4.js`,
+Migration from v11 or v10 refreshes `formats/image.js`, `formats/mp4.js`,
 `engines/exiftool.js`, and the vendored ExifTool loader while reusing unchanged
 WASM/vendor/media. From v8 and older, `formats/office.js` is refreshed too, and
 from v6 and older `formats/vorbis-common.js`; earlier refresh rules remain

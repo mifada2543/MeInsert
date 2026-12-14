@@ -642,6 +642,7 @@ export default {
   "ui.metadataWrittenPreparingVerification": "Metadata tertulis, menyiapkan verifikasi…",
   "ui.rereadingResultMetadata": "Membaca ulang metadata hasil…",
   "ui.verifyingMediaPayload": "Memverifikasi payload media…",
+  "ui.coverStoredButPlayerMayNotShowIt": "Sampul tersimpan, tetapi tipe di container tidak dikenali pemutar sehingga thumbnail bisa tidak tampil. Ganti dengan JPEG atau PNG.",
   "ui.fieldCouldNotBeReadBackExactlyAsRequested": "Field \"{v0}\" tidak terbaca kembali persis seperti yang diminta.",
   "ui.fieldWasNotFullyRemoved": "Field \"{v0}\" belum sepenuhnya terhapus.",
   "ui.matroskaMetadata": "Metadata Matroska",

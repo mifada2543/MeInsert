@@ -40,7 +40,7 @@ async function hasBytes(file, marker) {
   return false;
 }
 async function coverFromFile(file, mediaTags, hasCoverArt) {
-  if (!hasCoverArt && !mediaTags?.images?.length) return { cover: null, coverBytes: null };
+  if (!hasCoverArt && !mediaTags?.images?.length) return { cover: null, coverBytes: null, fallback: false };
   try {
     let tags = mediaTags;
     if (!tags) {
@@ -53,17 +53,19 @@ async function coverFromFile(file, mediaTags, hasCoverArt) {
       }
     }
     let { cover, coverBytes } = coverFromTags(tags);
+    let fallback = false;
     if (!coverBytes && hasCoverArt) {
       const { readBinaryTag } = await import('../engines/exiftool.js');
       const bytes = await readBinaryTag(file, 'ItemList:CoverArt');
       if (bytes) {
+        fallback = true;
         coverBytes = bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength);
         cover = { mimeType: mimeOf(bytes), kind: 'coverFront', name: 'cover', size: bytes.byteLength };
       }
     }
-    return { cover, coverBytes };
+    return { cover, coverBytes, fallback };
   } catch {
-    return { cover: { mimeType: 'image/jpeg', kind: 'coverFront', name: 'cover', size: 0 }, coverBytes: null };
+    return { cover: { mimeType: 'image/jpeg', kind: 'coverFront', name: 'cover', size: 0 }, coverBytes: null, fallback: false };
   }
 }
 function lyricCues(lines) {
@@ -286,7 +288,8 @@ export async function read(file, options = {}) {
     warnings.push('Trek subtitle tersemat tidak bisa dibaca ulang sebagai teks oleh engine, tetapi tetap dipertahankan di container hasil salinan.');
   }
   const hasCoverArt = raw.some((row) => /CoverArt/i.test(row.tag)) || Boolean(tags['ItemList:CoverArt']);
-  const { cover, coverBytes } = await coverFromFile(file, mediaTags, hasCoverArt);
+  const { cover, coverBytes, fallback: coverFallback } = await coverFromFile(file, mediaTags, hasCoverArt);
+  if (coverFallback) warnings.push(t('ui.coverStoredButPlayerMayNotShowIt'));
   const info = describeFile(tags, options);
   if (duration !== '') info.duration = duration;
   return {

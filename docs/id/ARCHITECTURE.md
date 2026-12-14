@@ -160,7 +160,7 @@ dekompresi, dan kerja metadata tetap lokal.
 
 Paket offline gambar eksplisit menyimpan payload `.br` mentah yang sama untuk
 portabilitas, dan worker memakai ulang paket tersimpan sebelum fetch. Cache engine
-PWA (`meinsert-engine-v11`) juga memakai ulang respons Brotli sesuai permintaan.
+PWA (`meinsert-engine-v12`) juga memakai ulang respons Brotli sesuai permintaan.
 Karena tidak ada host yang menetapkan `Content-Encoding`, Cache Storage menyimpan
 persis 3.638.320 byte terkompresi di semua tempat: itulah biaya transfer dan cache
 per engine. Seluruh paket offline gambar 4.822.717 byte, dan semua fitur opsional
@@ -379,9 +379,9 @@ lalu merakit ZIP dan laporan JSON/CSV alih-alih satu unduhan.
 `sw.js` memperlakukan aplikasi sebagai PWA offline-first dengan precache dan
 **dua cache independen**:
 
-- **Cache shell** (`CACHE_VERSION`, saat ini `meinsert-v86`) menyimpan app shell
+- **Cache shell** (`CACHE_VERSION`, saat ini `meinsert-v87`) menyimpan app shell
   yang selalu dibutuhkan. **Cache engine** (`ENGINE_VERSION`, saat ini
-  `meinsert-engine-v11`) menyimpan engine format opsional yang diunduh sesuai
+  `meinsert-engine-v12`) menyimpan engine format opsional yang diunduh sesuai
   permintaan. Pemisahan berarti pembaruan shell tidak pernah membuang engine yang
   sudah dibayar pengguna, dan membersihkan engine opsional tidak pernah menghapus
   aset shell. Kedua penanda dicerminkan oleh `CURRENT_VERSION` dan

@@ -51,11 +51,15 @@ mengikuti [Semantic Versioning](https://semver.org/lang/id/).
   `XMP-tiff:Copyright`, `XMP-xmpDM:Album`, `XMP-xmpDM:Genre`) dan
   `XMP-x:XMPToolkit` tidak lagi dilaporkan sebagai tag baru palsu di laporan
   integritas.
+- MP4: sampul dibatasi ke JPEG/PNG. Atom `covr` tidak mendukung WebP (ExifTool
+  menulis tipe `data` 1, bukan tipe gambar), sehingga thumbnail tidak tampil di
+  pemutar meski byte-nya tersimpan. File lama dengan tipe tak dikenali diberi
+  peringatan saat dibuka dan bisa diganti dengan JPEG/PNG.
 
 ### Changed
 
-- Versi aplikasi naik ke **2.2.0**, cache shell ke `meinsert-v86`, dan cache
-  engine ke `meinsert-engine-v11`. Migrasi engine menyegarkan loader ExifTool
+- Versi aplikasi naik ke **2.2.0**, cache shell ke `meinsert-v87`, dan cache
+  engine ke `meinsert-engine-v12`. Migrasi engine menyegarkan loader ExifTool
   yang di-vendor beserta adapter MP4, dan memakai ulang WASM/media yang tidak
   berubah.
 

@@ -1,8 +1,8 @@
 /* MeInsert — Edit metadata file tanpa upload, 100% di browser. */
 /* Copyright (C) 2026 mifada2543 — MeInsert Source-Available License v1.0 (see LICENSE) — Source: https://github.com/mifada2543/meinsert */
 /* reference build: MeInsert TWVJbnNlcnQ6bWlmYWRhMjU0MzoyMDI2 */
-const CACHE_VERSION = 'meinsert-v86';
-const ENGINE_VERSION = 'meinsert-engine-v11';
+const CACHE_VERSION = 'meinsert-v87';
+const ENGINE_VERSION = 'meinsert-engine-v12';
 const LEGACY_SHELL_VERSION = 'meinsert-v51';
 const BROTLI_WASM_PATH = './assets/vendor/exiftool-wasm/zeroperl-522d094a89cc.wasm.br';
 const BROTLI_WASM_BYTES = 3638320;
@@ -244,7 +244,7 @@ self.addEventListener('install', (event) => {
 });
 async function migratePreviousEngineCache() {
   const keys = await caches.keys();
-  const previous = ['meinsert-engine-v10', 'meinsert-engine-v9', 'meinsert-engine-v8', 'meinsert-engine-v7', 'meinsert-engine-v6', 'meinsert-engine-v5', 'meinsert-engine-v4', 'meinsert-engine-v3'].find((key) => keys.includes(key));
+  const previous = ['meinsert-engine-v11', 'meinsert-engine-v10', 'meinsert-engine-v9', 'meinsert-engine-v8', 'meinsert-engine-v7', 'meinsert-engine-v6', 'meinsert-engine-v5', 'meinsert-engine-v4', 'meinsert-engine-v3'].find((key) => keys.includes(key));
   if (!previous) return;
   const legacyV3 = previous === 'meinsert-engine-v3';
   const legacy = await caches.open(previous);
@@ -255,8 +255,8 @@ async function migratePreviousEngineCache() {
   const scope = self.registration.scope;
   const brotliHref = new URL(BROTLI_WASM_PATH, scope).href;
   const changedPaths = ['./assets/js/formats/image.js', './assets/js/formats/mp4.js', './assets/js/engines/exiftool.js', './assets/vendor/exiftool-wasm/index.js'];
-  if (!['meinsert-engine-v10', 'meinsert-engine-v9'].includes(previous)) changedPaths.push('./assets/js/formats/office.js');
-  if (!['meinsert-engine-v10', 'meinsert-engine-v9', 'meinsert-engine-v8', 'meinsert-engine-v7'].includes(previous)) changedPaths.push('./assets/js/formats/vorbis-common.js');
+  if (!['meinsert-engine-v11', 'meinsert-engine-v10', 'meinsert-engine-v9'].includes(previous)) changedPaths.push('./assets/js/formats/office.js');
+  if (!['meinsert-engine-v11', 'meinsert-engine-v10', 'meinsert-engine-v9', 'meinsert-engine-v8', 'meinsert-engine-v7'].includes(previous)) changedPaths.push('./assets/js/formats/vorbis-common.js');
   if (legacyV3 || previous === 'meinsert-engine-v4') {
     changedPaths.push('./assets/js/formats/epub.js', './assets/js/formats/svg.js');
   }

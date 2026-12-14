@@ -708,6 +708,7 @@ export default {
   "ui.metadataWrittenPreparingVerification": "Metadata written, preparing verification…",
   "ui.rereadingResultMetadata": "Re-reading the result metadata…",
   "ui.verifyingMediaPayload": "Verifying the media payload…",
+  "ui.coverStoredButPlayerMayNotShowIt": "The cover is stored, but the container type is not recognized by players, so the thumbnail may not appear. Replace it with JPEG or PNG.",
   "ui.fieldCouldNotBeReadBackExactlyAsRequested": "Field \"{v0}\" could not be read back exactly as requested.",
   "ui.fieldWasNotFullyRemoved": "Field \"{v0}\" was not fully removed.",
   "ui.matroskaMetadata": "Matroska metadata",

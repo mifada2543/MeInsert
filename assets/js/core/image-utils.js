@@ -39,8 +39,10 @@ function bytesEqual(a, b) {
   return true;
 }
 const BASE_COVER_MIMES = ['image/jpeg', 'image/png', 'image/webp'];
+const MP4_COVER_MIMES = ['image/jpeg', 'image/png'];
 const LEGACY_COVER_CONTAINERS = new Set(['mp3', 'flac', 'ogg', 'mkv']);
 export function coverFormatsFor(detectionId) {
+  if (detectionId === 'mp4') return [...MP4_COVER_MIMES];
   const mimes = [...BASE_COVER_MIMES];
   if (LEGACY_COVER_CONTAINERS.has(detectionId)) mimes.push('image/gif', 'image/bmp');
   return mimes;
@@ -57,6 +59,7 @@ export function isSupportedCover(bytes, detectionId) {
   const u = bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes || []);
   if (!u.length) return false;
   const mime = mimeOf(u);
+  if (detectionId === 'mp4') return MP4_COVER_MIMES.includes(mime);
   if (mime === 'image/jpeg' || mime === 'image/png' || mime === 'image/webp') return true;
   return (mime === 'image/gif' || mime === 'image/bmp') && LEGACY_COVER_CONTAINERS.has(detectionId);
 }
