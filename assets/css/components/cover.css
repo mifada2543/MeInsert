@@ -46,6 +46,7 @@
   align-items: start;
 }
 .cover-preview {
+  position: relative;
   display: grid;
   place-items: center;
   width: 132px;
