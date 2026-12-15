@@ -23,9 +23,10 @@ import {
   waitForPortFree,
 } from './lib.mjs';
 
-const tarball = await resolveTarball(process.argv[2]);
-const skipGlobal = process.argv.includes('--skip-global');
-const keepTemp = process.argv.includes('--keep');
+const args = process.argv.slice(2);
+const tarball = await resolveTarball(args.find((arg) => !arg.startsWith('--')));
+const skipGlobal = args.includes('--skip-global');
+const keepTemp = args.includes('--keep');
 const repoPackage = JSON.parse(await readFile(join(repoRoot, 'package.json'), 'utf8'));
 const expectedVersion = repoPackage.version;
 const requiredPaths = new Set();

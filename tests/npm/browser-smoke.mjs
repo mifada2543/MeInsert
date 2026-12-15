@@ -17,8 +17,9 @@ import {
   stopServer,
 } from './lib.mjs';
 
-const tarball = await resolveTarball(process.argv[2]);
-const keepTemp = process.argv.includes('--keep');
+const args = process.argv.slice(2);
+const tarball = await resolveTarball(args.find((arg) => !arg.startsWith('--')));
+const keepTemp = args.includes('--keep');
 const { version } = JSON.parse(await readFile(join(repoRoot, 'package.json'), 'utf8'));
 const install = await installLocal(tarball);
 const sampleDir = await mkdtemp(join(tmpdir(), 'meinsert-browser-'));
