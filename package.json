@@ -1,7 +1,6 @@
 {
-  "name": "meinsert",
-  "version": "2.2.0",
-  "private": true,
+  "name": "@mifada2543/meinsert",
+  "version": "2.2.1",
   "license": "SEE LICENSE IN LICENSE",
   "description": "Insert and edit file metadata locally in your browser.",
   "type": "module",
@@ -14,7 +13,7 @@
     "check:assets": "node scripts/check-assets.mjs && npm run check:sri",
     "build:sri": "node scripts/build-sri.mjs",
     "check:sri": "node scripts/build-sri.mjs --check",
-    "lint": "eslint assets/js sw.js scripts tests",
+    "lint": "eslint assets/js sw.js scripts tests bin",
     "serve": "python3 -m http.server 8000",
     "pretest": "npm run vendor -- --reuse-engine",
     "test": "node --import ./tests/unit/setup.mjs --test tests/unit/*.test.js",
@@ -63,5 +62,30 @@
     "mediabunny": "1.65.0",
     "pdf-lib": "1.17.1",
     "playwright-core": "1.62.1"
-  }
+  },
+  "bin": {
+    "meinsert": "bin/meinsert.js"
+  },
+  "engines": {
+    "node": ">=18.3"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "files": [
+    "bin/",
+    "assets/",
+    "!assets/vendor/exiftool-wasm/*.wasm",
+    "*.html",
+    "sw.js",
+    "manifest.json",
+    "robots.txt",
+    "sitemap.xml",
+    "_headers",
+    ".well-known/",
+    "LICENSE",
+    "NOTICE*.md",
+    "TERMS*.md",
+    "PRIVACY*.md"
+  ]
 }
