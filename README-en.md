@@ -37,7 +37,7 @@ Every mode runs in your browser, with no account.
 | Edit **many files** at once | [Batch mode](https://meinsert.my.id/batch.html) | Output is a ZIP plus JSON/CSV reports. |
 | **Clean metadata** from files | [Clean metadata](https://meinsert.my.id/index.html?clean=1) | Remove sensitive GPS/EXIF data or pick tags per category. |
 
-Running a local copy? See [Quick installation](#quick-installation-xampp). Local pages: [`single.html`](./single.html) · [`batch.html`](./batch.html) · [`index.html?clean=1`](./index.html?clean=1).
+Running a local copy? See [CLI installation (npm)](#cli-installation-npm) or [Quick installation](#quick-installation-xampp). Local pages: [`single.html`](./single.html) · [`batch.html`](./batch.html) · [`index.html?clean=1`](./index.html?clean=1).
 
 ## Contents
 
@@ -47,6 +47,7 @@ Running a local copy? See [Quick installation](#quick-installation-xampp). Local
 - [Key features](#key-features)
 - [Limitations](#limitations)
 - [Interface language](#interface-language)
+- [CLI installation (npm)](#cli-installation-npm)
 - [Quick installation (XAMPP)](#quick-installation-xampp)
 - [How to verify the local-only claim](#how-to-verify-the-local-only-claim)
 - [Further documentation](#further-documentation)
@@ -268,6 +269,66 @@ Select **ID** (Indonesian) or **EN** (English) in the header of the home, single
 - Without a saved preference, the Indonesian/English browser language is used; other languages fall back to Indonesian.
 - Switching language does not reload the page or change files, metadata values, or JSON/CSV report schemas.
 - Documentation: **[Indonesian](README.md)** · **[English](README-en.md)**.
+
+## CLI installation (npm)
+
+Requires Node.js 18.3 or newer. The CLI only serves the static site; all file processing still happens in the browser.
+
+```bash
+npm install -g @mifada2543/meinsert
+meinsert
+# MeInsert 2.2.0 ready at http://127.0.0.1:8000/
+```
+
+```bash
+meinsert -p 8080                                # another port
+meinsert -H 127.0.0.1                           # bind address (default)
+meinsert --cert fullchain.pem --key privkey.pem # HTTPS directly
+meinsert -h                                    # help
+meinsert -v                                    # version
+```
+
+- Defaults to `127.0.0.1:8000`; the port is validated as 1-65535 and `--cert`/`--key` must be used together.
+- Only `GET` and `HEAD`. `package.json`, `bin/`, dotfiles (except `.well-known/security.txt`), and `node_modules` always return 404.
+- Browsers only treat `localhost` as a secure context. Without HTTPS, access from other devices disables Web Crypto and image reads fail; the CLI warns when binding beyond localhost without TLS.
+
+### HTTPS reverse proxy
+
+nginx example; replace the hostname and certificate paths with your own:
+
+```nginx
+server {
+    listen 443 ssl;
+    server_name meinsert.example.com;
+
+    ssl_certificate     /etc/letsencrypt/live/meinsert.example.com/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/meinsert.example.com/privkey.pem;
+
+    location / {
+        proxy_pass http://127.0.0.1:8000;
+        proxy_set_header Host $host;
+    }
+}
+```
+
+### systemd unit
+
+```ini
+[Unit]
+Description=MeInsert metadata editor
+After=network-online.target
+
+[Service]
+Type=simple
+DynamicUser=yes
+ExecStart=/usr/local/bin/meinsert -H 127.0.0.1 -p 8000
+Restart=on-failure
+
+[Install]
+WantedBy=multi-user.target
+```
+
+Save it as `/etc/systemd/system/meinsert.service`, then run `systemctl enable --now meinsert`.
 
 ## Quick installation (XAMPP)
 

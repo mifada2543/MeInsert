@@ -37,7 +37,7 @@ Semua mode berjalan di browser Anda, tanpa akun.
 | Edit **banyak file** sekaligus | [Mode batch](https://meinsert.my.id/batch.html) | Hasil berupa ZIP dan laporan JSON/CSV. |
 | **Bersihkan metadata** dari berkas | [Bersihkan metadata](https://meinsert.my.id/index.html?clean=1) | Hapus GPS/EXIF sensitif atau pilih tag per kategori. |
 
-Menjalankan salinan lokal? Lihat [Instalasi cepat](#instalasi-cepat-xampp). Halaman lokal: [`single.html`](./single.html) · [`batch.html`](./batch.html) · [`index.html?clean=1`](./index.html?clean=1).
+Menjalankan salinan lokal? Lihat [Instalasi CLI (npm)](#instalasi-cli-npm) atau [Instalasi cepat](#instalasi-cepat-xampp). Halaman lokal: [`single.html`](./single.html) · [`batch.html`](./batch.html) · [`index.html?clean=1`](./index.html?clean=1).
 
 ## Daftar isi
 
@@ -47,6 +47,7 @@ Menjalankan salinan lokal? Lihat [Instalasi cepat](#instalasi-cepat-xampp). Hala
 - [Fitur unggulan](#fitur-unggulan)
 - [Keterbatasan](#keterbatasan)
 - [Bahasa antarmuka](#bahasa-antarmuka)
+- [Instalasi CLI (npm)](#instalasi-cli-npm)
 - [Instalasi cepat (XAMPP)](#instalasi-cepat-xampp)
 - [Cara memverifikasi klaim lokal](#cara-memverifikasi-klaim-lokal)
 - [Dokumentasi lanjutan](#dokumentasi-lanjutan)
@@ -269,6 +270,66 @@ Pilih **ID** (Indonesia) atau **EN** (English) di header beranda, editor satu fi
 - Tanpa preferensi, bahasa browser Indonesia/Inggris dipakai; bahasa lain memakai Indonesia sebagai fallback.
 - Pergantian bahasa tidak memuat ulang halaman dan tidak mengubah file, nilai metadata, atau skema laporan JSON/CSV.
 - Dokumentasi: **[Indonesia](README.md)** · **[English](README-en.md)**.
+
+## Instalasi CLI (npm)
+
+Prasyarat: Node.js 18.3 atau lebih baru. CLI hanya menyajikan file situs statis; semua pemrosesan berkas tetap di browser.
+
+```bash
+npm install -g @mifada2543/meinsert
+meinsert
+# MeInsert 2.2.0 siap di http://127.0.0.1:8000/
+```
+
+```bash
+meinsert -p 8080                                # port lain
+meinsert -H 127.0.0.1                           # alamat bind (default)
+meinsert --cert fullchain.pem --key privkey.pem # HTTPS langsung
+meinsert -h                                    # bantuan
+meinsert -v                                    # versi
+```
+
+- Default `127.0.0.1:8000`; port divalidasi 1-65535 dan `--cert`/`--key` harus berpasangan.
+- Hanya `GET` dan `HEAD`. `package.json`, `bin/`, dotfile (kecuali `.well-known/security.txt`), dan `node_modules` selalu 404.
+- Browser hanya menganggap `localhost` sebagai secure context. Tanpa HTTPS, akses dari perangkat lain membuat Web Crypto mati dan gambar gagal dibaca; CLI memperingatkan bila bind ke selain localhost tanpa TLS.
+
+### Reverse proxy HTTPS
+
+Contoh nginx; ganti nama host dan path sertifikat sesuai milik Anda:
+
+```nginx
+server {
+    listen 443 ssl;
+    server_name meinsert.example.com;
+
+    ssl_certificate     /etc/letsencrypt/live/meinsert.example.com/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/meinsert.example.com/privkey.pem;
+
+    location / {
+        proxy_pass http://127.0.0.1:8000;
+        proxy_set_header Host $host;
+    }
+}
+```
+
+### Unit systemd
+
+```ini
+[Unit]
+Description=MeInsert metadata editor
+After=network-online.target
+
+[Service]
+Type=simple
+DynamicUser=yes
+ExecStart=/usr/local/bin/meinsert -H 127.0.0.1 -p 8000
+Restart=on-failure
+
+[Install]
+WantedBy=multi-user.target
+```
+
+Simpan sebagai `/etc/systemd/system/meinsert.service`, lalu jalankan `systemctl enable --now meinsert`.
 
 ## Instalasi cepat (XAMPP)
 
