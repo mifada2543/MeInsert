@@ -110,6 +110,10 @@ export async function installGlobal(tarball) {
 }
 
 export async function runInstalledBin(binPath, args, options = {}) {
+  // Windows cannot execute a .js file directly; always invoke it through Node.
+  if (/\.js$/i.test(binPath)) {
+    return run(process.execPath, [binPath, ...args], options);
+  }
   if (process.platform === 'win32' && /\.cmd$/i.test(binPath)) {
     return run(binPath, args, { ...options, shell: true });
   }
