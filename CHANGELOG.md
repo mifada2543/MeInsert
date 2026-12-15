@@ -10,6 +10,7 @@ mengikuti [Semantic Versioning](https://semver.org/lang/id/).
 
 ## Daftar isi
 
+- [2.2.3 — 2026-12-15](#223--2026-12-15)
 - [2.2.2 — 2026-12-15](#222--2026-12-15)
 - [2.2.1 — 2026-12-15](#221--2026-12-15)
 - [2.2.0 — 2026-12-14](#220--2026-12-14)
@@ -26,7 +27,25 @@ mengikuti [Semantic Versioning](https://semver.org/lang/id/).
 - [1.4.0 — 2026-11-21](#140--2026-11-21)
 - [1.3.0 — 2026-11-18](#130--2026-11-18)
 
+## [2.2.3] — 2026-12-15
+
+### Changed
+
+- Versi naik ke **2.2.3** sebagai penerbitan ulang setelah 2.2.2 ditarik dari
+  npm; nomor versi 2.2.2 tidak dapat dipakai lagi. Isi aplikasi sama dengan
+  2.2.2. Cache shell naik ke `meinsert-v90` karena label versi di `about.html`
+  berubah; cache engine tetap `meinsert-engine-v12`.
+
+### Fixed
+
+- `tests/npm/package-smoke.mjs` dan `tests/npm/browser-smoke.mjs` tidak lagi
+  menganggap flag `--skip-global`/`--keep` sebagai path tarball. Job Windows
+  `npm-package` kini menerima argumen dengan benar.
+
 ## [2.2.2] — 2026-12-15
+
+> Versi ini sempat terbit di npm lalu ditarik dan tidak dapat diterbitkan
+> ulang; gunakan [2.2.3](#223--2026-12-15).
 
 ### Changed
 
