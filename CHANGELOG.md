@@ -10,6 +10,7 @@ mengikuti [Semantic Versioning](https://semver.org/lang/id/).
 
 ## Daftar isi
 
+- [2.2.1 — 2026-12-15](#221--2026-12-15)
 - [2.2.0 — 2026-12-14](#220--2026-12-14)
 - [2.1.4 — 2026-12-06](#214--2026-12-06)
 - [2.1.3 — 2026-12-05](#213--2026-12-05)
@@ -23,6 +24,14 @@ mengikuti [Semantic Versioning](https://semver.org/lang/id/).
 - [1.4.1 — 2026-11-21](#141--2026-11-21)
 - [1.4.0 — 2026-11-21](#140--2026-11-21)
 - [1.3.0 — 2026-11-18](#130--2026-11-18)
+
+## [2.2.1] — 2026-12-15
+
+### Changed
+
+- Versi aplikasi naik ke **2.2.1** sebagai rilis ulang paket npm setelah 2.2.0;
+  tidak ada perubahan kode aplikasi. Cache shell naik ke `meinsert-v88` karena
+  label versi di `about.html` berubah; cache engine tetap `meinsert-engine-v12`.
 
 ## [2.2.0] — 2026-12-14
 

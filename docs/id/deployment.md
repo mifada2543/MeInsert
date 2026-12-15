@@ -120,7 +120,7 @@ Perilaku yang perlu diketahui:
   offline tetap lolos. Menambahkan format-format tersebut juga mengubah total byte
   offline: daftarkan URL adapter baru di `OFFLINE_FEATURES` dan
   `KNOWN_OPTIONAL_URLS`, perbarui nilai `bytes`-nya, lalu naikkan cache shell
-  bersama `CURRENT_VERSION` (saat ini `meinsert-v87`). Naikkan `ENGINE_VERSION`
+  bersama `CURRENT_VERSION` (saat ini `meinsert-v88`). Naikkan `ENGINE_VERSION`
   untuk adapter/dependensi opsional yang berubah dan tinjau path refresh migrasi;
   saat ini `meinsert-engine-v12`.
 - `KNOWN_OPTIONAL_URLS` di `sw.js` harus sama persis dengan gabungan

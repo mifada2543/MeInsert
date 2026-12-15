@@ -114,7 +114,7 @@ Behavior to know about:
   keeps passing. Adding those formats changes the offline byte total too:
   register the new adapter URLs in `OFFLINE_FEATURES` and `KNOWN_OPTIONAL_URLS`,
   refresh their `bytes` values, then bump the shell cache together with
-  `CURRENT_VERSION` (currently `meinsert-v87`). Bump `ENGINE_VERSION` for
+  `CURRENT_VERSION` (currently `meinsert-v88`). Bump `ENGINE_VERSION` for
   changed optional adapters/dependencies and review migration refresh paths;
   currently `meinsert-engine-v12`.
 - `KNOWN_OPTIONAL_URLS` in `sw.js` must equal the union of

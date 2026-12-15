@@ -1,6 +1,6 @@
 {
   "name": "@mifada2543/meinsert",
-  "version": "2.2.0",
+  "version": "2.2.1",
   "license": "SEE LICENSE IN LICENSE",
   "description": "Insert and edit file metadata locally in your browser.",
   "type": "module",

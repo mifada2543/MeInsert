@@ -375,7 +375,7 @@ assembles a ZIP and JSON/CSV report instead of a single download.
 `sw.js` treats the app as a precached, offline-first PWA with **two independent
 caches**:
 
-- **Shell cache** (`CACHE_VERSION`, currently `meinsert-v87`) holds the always-needed
+- **Shell cache** (`CACHE_VERSION`, currently `meinsert-v88`) holds the always-needed
   app shell. **Engine cache** (`ENGINE_VERSION`, currently `meinsert-engine-v12`) holds
   the optional format engines downloaded on demand. Separating them means a
   shell update never discards engines the user already paid to download, and
