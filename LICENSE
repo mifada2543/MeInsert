@@ -1,275 +1,1337 @@
 MEINSERT SOURCE-AVAILABLE LICENSE
-Version 1.0
+Version 2.0
 
 Copyright (c) 2026 Mifada (mifada2543)
 
+================================================================================
 ENGLISH VERSION
+================================================================================
 
-1. SCOPE
+CONTROLLING VERSION
 
-This License applies to code and assets owned by the Rights Holder and
-included in a MeInsert release that expressly adopts this License
-("MeInsert"). The Rights Holder is Mifada (mifada2543) or the successor
-to those rights. Section 7 governs separately licensed components and
-prior releases.
+If this English text differs from the Indonesian translation below, the English
+text controls.
 
-"Original Version" means a copy of an official release whose application
-code, assets, and behavior have not been changed. External deployment
-settings, such as domain names, TLS, ports, HTTP headers, and reverse
-proxies, and building from official source without changing the
-application do not make a copy a Modified Version. "Modified Version"
-means a copy with changes to the application's code, assets, appearance,
-features, or behavior. Section 5 also applies when monetization is
-implemented outside the application.
+--------------------------------------------------------------------------------
+1. SCOPE AND DEFINITIONS
+--------------------------------------------------------------------------------
 
-"Internal Use" means use for an individual's own purposes or for the
-operations of a single organization, including use by contractors on
-that organization's behalf. Giving customers or other external parties
-access to use the tool for their own purposes constitutes Public Hosting,
-even when access is restricted to invitations or specific accounts.
+1.1 Scope
 
+This License applies only to code, documentation, and other materials owned or
+controlled by the Rights Holder and included in a MeInsert release that
+expressly adopts this License ("MeInsert"). The Rights Holder is Mifada
+(mifada2543), or a successor who lawfully holds the relevant rights.
+
+This License does not automatically apply to third-party materials, separately
+licensed components, or projects other than MeInsert. Section 9 addresses
+third-party components and prior releases.
+
+1.2 Definitions
+
+"Original Version" means a copy of an official MeInsert release whose
+application code, assets, appearance, features, and behavior have not been
+modified. External deployment configuration — including domain names, TLS
+certificates, ports, HTTP headers, environment variables, and reverse proxies
+— and building the official source without changing the application do not, by
+themselves, create a Modified Version.
+
+"Modified Version" means a copy in which any part of MeInsert's application
+code, assets, appearance, features, or behavior has been changed, adapted, or
+extended. A modification may be made by the operator or by another person.
+Monetization restrictions apply whether monetization is implemented inside or
+outside the application.
+
+"Internal Use" means use by an individual for that individual's own purposes,
+or use within the operations of a single organization, including use by its
+employees and contractors acting on its behalf. Providing customers, members,
+clients, or other external parties with access to use MeInsert for their own
+purposes is Public Hosting, even if access is limited to invitations,
+accounts, or selected users.
+
+"Public Hosting" means operating or making an Original Version or Modified
+Version available for use by people outside the operator's own Internal Use,
+whether access is public, invitation-only, account-restricted, or otherwise
+limited.
+
+"Hosting Cost Contribution" means a voluntary payment requested or accepted to
+share actual and reasonable infrastructure or operating expenses directly
+attributable to running a Public Hosting instance, subject to Section 4.2.
+
+"Donation" means a voluntary contribution made without receiving advertising,
+promotion, preferential treatment, access rights, or another material benefit
+in return, subject to Section 4.3.
+
+"Sponsorship" means financial or in-kind support provided in exchange for
+advertising, brand placement, promotional messaging, endorsement, exposure, or
+another agreed benefit associated with MeInsert or a Public Hosting instance.
+
+"Commercial Permission" means separate written permission or a written
+agreement issued by the Rights Holder that authorizes an activity which this
+License otherwise reserves for separate approval, including monetization under
+Section 5.
+
+"Contributor" means a person or organization that submits an original
+contribution intended for inclusion in MeInsert.
+
+--------------------------------------------------------------------------------
 2. GRANT OF PERMISSION
+--------------------------------------------------------------------------------
 
-Subject to compliance with this License, you may obtain, inspect, copy,
-run, build, modify, and share MeInsert as provided in Sections 3 through 6.
-The Rights Holder charges no license fee for activities permitted under
-those sections, except where separate permission is required. The Rights
-Holder reserves all rights not expressly granted.
+2.1 General grant
 
-Use of the official service at https://meinsert.my.id/ carries no
-software license fee or user limit, including for commercial work, and
-is subject to the official site's terms of service.
+Subject to compliance with this License, the Rights Holder grants you a
+non-exclusive, worldwide, royalty-free permission to obtain, inspect, use, run,
+copy, build, modify, and redistribute the covered portions of MeInsert only as
+expressly allowed by Sections 3 through 7.
 
+This permission is granted for the duration of the applicable rights, unless
+terminated in accordance with this License. It is not a transfer of ownership.
+The Rights Holder reserves all rights not expressly granted.
+
+2.2 No general commercial hosting right
+
+The general permission in Section 2.1 does not authorize monetized Public
+Hosting, paid access to MeInsert, advertising associated with its use, or
+paid distribution where Section 5 requires separate Commercial Permission.
+
+2.3 Official service
+
+Use of the official service at https://meinsert.my.id/ carries no MeInsert
+software license fee and no user limit, including when MeInsert is used in
+connection with commercial work. Use of the official service remains subject to
+the terms and policies published for that service.
+
+2.4 No trademark or endorsement grant
+
+This License does not grant ownership of, or a general license to use, the
+MeInsert name, logo, brand assets, or other trademarks. Limited use for
+accurate attribution and identification of origin is permitted under Section 8.
+No person may imply that their service, fork, or distribution is official,
+approved, endorsed, or sponsored by the Rights Holder without separate written
+permission.
+
+2.5 No implied patent grant
+
+No patent license is granted except to the extent a patent permission is
+expressly stated in a separate written agreement or is legally unavoidable.
+
+--------------------------------------------------------------------------------
 3. INTERNAL USE
+--------------------------------------------------------------------------------
 
-a. You may use and self-host the Original Version for Internal Use,
-   including commercial activities, without a user limit.
+3.1 Original and Modified Versions
 
-b. You may use and self-host a Modified Version for Internal Use by up
-   to three users. The organization must obtain a paid license from
-   the Rights Holder before allowing a fourth user.
+You may use, self-host, build, and modify either the Original Version or a
+Modified Version for Internal Use, including in connection with your own
+commercial operations, without a user limit and without paying a license fee to
+the Rights Holder.
 
-c. Count each distinct person who uses the Modified Version on behalf
-   of the same individual or organization, across all teams, accounts,
-   devices, and instances of that organization. Count each person once.
-   The limit applies to the number of people using the application in
-   that internal operation, including people who use it at different
-   times.
+3.2 Boundary of Internal Use
 
-4. PUBLIC HOSTING AND REDISTRIBUTION
+Internal Use does not include making MeInsert available to customers or other
+external parties so that they can use it for their own purposes. Such use is
+Public Hosting and is governed by Section 4 and, where applicable, Section 5.
 
-You may provide an Original Version or a Modified Version for use by
-external parties ("Public Hosting") without a user limit if access is
-free of charge, the instance is presented without advertising, and the
-operator complies with Sections 5 and 6.
+3.3 Contractors
 
-You may share copies of the Original Version or a Modified Version
-without charge, in source or built form, provided you retain this
-License for the covered portions of MeInsert and comply with Section 6.
-Recipients obtain permission for those portions directly from the Rights
-Holder under this License. You may license contributions whose copyright
-you own, provided doing so does not diminish the rights that this License
-grants recipients over the covered portions of MeInsert.
+An organization may allow contractors to access MeInsert solely on that
+organization's behalf and for that organization's Internal Use. A contractor's
+independent provision of MeInsert to their own customers or other external
+parties is not covered by this permission.
 
-5. MONETIZATION AND WRITTEN PERMISSION
+--------------------------------------------------------------------------------
+4. PUBLIC HOSTING AND COMMUNITY FUNDING
+--------------------------------------------------------------------------------
 
-You must obtain separate written permission from the Rights Holder
-before monetizing the hosting, access, or distribution of MeInsert.
-This includes advertising on the instance or in the course of using
-it, paywalls, selling copies, and providing access as part of a paid
-product or package. This applies to Original and Modified Versions,
-including when payments or advertisements are handled through another
-site, host, or service.
+4.1 Free Public Hosting
 
-This permission requires a license fee or contribution agreed in writing
-with the Rights Holder before monetization begins. Making a contribution
-on your own initiative does not grant permission to monetize. Requests
-for permission may be sent to mifada2543@gmail.com.
+You may provide an Original Version or Modified Version through Public Hosting
+without a user limit if all of the following conditions are met:
 
-You may still charge for work or services performed using MeInsert,
-such as photography and metadata editing, provided your use of the
-application complies with this License.
+  (a) Users can access and use the MeInsert functionality without paying an
+      access, subscription, or usage fee;
+  (b) The MeInsert instance and its user experience are presented without
+      advertisements or paid promotional placements;
+  (c) No payment, contribution, purchase, or membership is required as a
+      condition of access or continued use;
+  (d) You comply with the attribution, notice, third-party license, and other
+      applicable requirements of this License; and
+  (e) You do not otherwise monetize the hosting, access, or distribution in a
+      manner requiring Commercial Permission under Section 5.
 
-6. NOTICE, ATTRIBUTION, AND IDENTITY
+4.2 Voluntary Hosting Cost Contributions
 
-When redistributing MeInsert or providing Public Hosting, retain and
-include LICENSE, NOTICE, copyright notices, and the applicable license
-texts and attributions for included components as described in NOTICE.
-For Public Hosting, give users reasonable access to LICENSE and NOTICE,
-for example through an attribution page. Mark modified copies as
-modified and retain their notices of origin. Use the MeInsert name and
-logo for attribution or to identify origin without suggesting that your
-instance or distribution is official, endorsed, or sponsored by the
-Rights Holder without permission.
+A Public Hosting operator may request or accept voluntary Hosting Cost
+Contributions without obtaining Commercial Permission, provided that:
 
-7. SEPARATELY LICENSED COMPONENTS AND PRIOR RELEASES
+  (a) Contributions are genuinely optional and are not a condition of access,
+      registration, continued use, or any feature of MeInsert;
+  (b) The operator clearly explains that the contribution is voluntary and
+      identifies the type of hosting or operating expenses it is intended to
+      help cover;
+  (c) The amount requested is reasonable and proportionate to actual,
+      documented infrastructure or operating expenses directly attributable to
+      the relevant instance;
+  (d) The operator does not add a profit margin, markup, or unrelated charge
+      to the amount represented as cost recovery; and
+  (e) The operator does not provide preferential access, additional
+      functionality, advertising benefits, or other material consideration in
+      exchange for the contribution.
 
-Separately licensed components remain subject to their respective
-licenses. Refer to component notices, NOTICE, and
-assets/THIRD_PARTY_LICENSES.md. This License does not impose additional
-restrictions on rights granted under those component licenses. If a
-component license imposes conditions on distribution of a combined work,
-those conditions must still be met.
+The operator should retain reasonable records supporting the expenses and the
+method used to allocate shared costs. A mandatory payment, a payment exceeding
+the permitted cost-recovery basis, or a payment made in exchange for access or
+benefits is not a Hosting Cost Contribution under this section and may require
+Commercial Permission.
 
-This License applies only to MeInsert. It does not apply to the MEeL
-project, including original code published in the MEeL-HUB repository.
-Components adapted into MeInsert are licensed under this License by the
-Rights Holder, while their original versions remain under their own licenses.
-Provenance and attribution notices are retained. This License does not
-revoke rights in copies of MeInsert previously released under the
-GNU AGPLv3 or another earlier license.
+4.3 Voluntary Donations
 
-8. TERMINATION
+An operator may receive unconditional voluntary Donations without Commercial
+Permission if:
 
-Permission under this License ends if you violate its terms. The Rights
-Holder may reinstate permission in writing. Termination of your
-permission does not revoke permission granted to other recipients who
-remain in compliance with this License.
+  (a) A Donation is not required or expected as a condition of access or use;
+  (b) The donor receives no special access, preferential treatment,
+      advertising, promotion, or other material benefit in return; and
+  (c) The Donation is not represented or used as payment for hosting, a
+      license, a subscription, or another paid service.
 
-9. WARRANTY AND LIABILITY
+A payment described as a Donation but made in exchange for a benefit is treated
+according to its substance and may constitute Sponsorship or monetization under
+Section 5.
 
-To the extent permitted by applicable law, MeInsert is provided as is,
-without express or implied warranties, including fitness for a
-particular purpose. To the extent permitted by applicable law, the
-Rights Holder is not liable for losses arising from use of or inability
-to use MeInsert. This section does not waive rights or liabilities that
-cannot be excluded under applicable law.
+4.4 Sponsorship
+
+Sponsorship that provides a sponsor with advertising, logo placement,
+promotional messages, brand exposure, endorsement, or another material benefit
+associated with MeInsert or a Public Hosting instance requires prior written
+Commercial Permission from the Rights Holder.
+
+A purely unconditional Donation without promotional or other material
+consideration is not Sponsorship merely because the donor is acknowledged in a
+neutral list of supporters, provided that the acknowledgment does not function
+as advertising or a promotional placement.
+
+4.5 No circumvention
+
+Sections 4.2 and 4.3 may not be used to disguise a mandatory access fee,
+subscription, paid tier, commercial hosting service, or other monetization
+prohibited without Commercial Permission.
+
+--------------------------------------------------------------------------------
+5. MONETIZATION AND COMMERCIAL PERMISSION
+--------------------------------------------------------------------------------
+
+5.1 Activities requiring prior written permission
+
+You must obtain prior written Commercial Permission from the Rights Holder
+before monetizing the hosting, access, or distribution of MeInsert. This
+requirement applies to both Original and Modified Versions and includes,
+without limitation:
+
+  (a) Advertising, ad networks, sponsored placements, or promotional content
+      displayed on an instance or during the use of MeInsert;
+  (b) Paywalls, subscriptions, paid accounts, paid features, usage fees, or
+      mandatory contributions;
+  (c) Selling or licensing copies of MeInsert, or distributing it as part of a
+      paid product, package, membership, or service;
+  (d) Charging external parties for access to a MeInsert instance, including
+      where payments are processed by another website, platform, host, or
+      payment provider;
+  (e) Sponsorship or brand arrangements that provide promotional or advertising
+      benefits associated with MeInsert; and
+  (f) Any arrangement that is functionally equivalent to the activities above,
+      regardless of the payment route, intermediary, corporate structure, or
+      label used.
+
+5.2 Written agreement and consideration
+
+Commercial Permission must be documented in writing before the relevant
+monetization begins. Any license fee, revenue share, contribution, reporting
+obligation, scope, duration, territory, and other commercial terms must be
+expressly agreed in that writing.
+
+A voluntary Donation, Hosting Cost Contribution, unsolicited payment, or
+community contribution does not by itself grant Commercial Permission.
+Permission requests may be sent to: mifada2543@gmail.com.
+
+5.3 Paid professional services using MeInsert
+
+You may charge for independent professional work or services performed using
+MeInsert — such as photography, metadata editing, digitization, or
+media-management work — provided that:
+
+  (a) The payment is for your own work or service, not for a right to access or
+      use MeInsert;
+  (b) Your customer is not being charged for access to a MeInsert instance or
+      for a MeInsert license; and
+  (c) Your use and any hosting or distribution of MeInsert comply with this
+      License.
+
+5.4 Scope of separate permission
+
+Commercial Permission applies only to the person, entity, activities, versions,
+instances, territory, and period expressly identified in the written permission
+or agreement. It does not automatically authorize other parties or activities.
+
+--------------------------------------------------------------------------------
+6. REDISTRIBUTION AND MODIFICATIONS
+--------------------------------------------------------------------------------
+
+6.1 Free redistribution
+
+You may redistribute copies of the Original Version or Modified Version, in
+source or built form, without charge, provided that:
+
+  (a) You include this License with the covered portions of MeInsert;
+  (b) You preserve the notices and attributions required by Section 8 and
+      applicable third-party licenses;
+  (c) You do not impose additional terms that remove or restrict the
+      permissions granted by this License for the covered portions; and
+  (d) You do not represent the redistribution as official or endorsed without
+      written permission.
+
+6.2 Marking modifications
+
+You must clearly identify a Modified Version as modified and must not
+misrepresent it as an unmodified official release. Where reasonably
+practicable, include the name of the modifier, the date or release identifier
+of the modification, and a brief description of material changes.
+
+6.3 Recipients' permission
+
+Recipients obtain permission for the covered portions of MeInsert directly
+from the Rights Holder under this License, provided they comply with its
+terms. Your violation does not, by itself, terminate the permission of other
+recipients who remain compliant.
+
+6.4 Your own contributions
+
+You may license original contributions that you own under separate terms,
+provided that those terms do not reduce or conflict with the permissions
+already granted to recipients for the covered portions of MeInsert, and
+provided that you have the necessary rights to do so.
+
+--------------------------------------------------------------------------------
+7. COMMUNITY CONTRIBUTIONS
+--------------------------------------------------------------------------------
+
+7.1 Ownership remains with the Contributor
+
+A Contributor retains copyright and ownership of their original contribution.
+Submitting, discussing, or having a contribution accepted into MeInsert does
+not, by itself, transfer ownership to the Rights Holder.
+
+7.2 Explicit permission required
+
+A contribution is not accepted under this Section unless the Contributor has
+first expressly agreed to the contribution terms through a written or
+electronic contribution statement, contribution agreement, or another clear
+mechanism designated by the project.
+
+By giving that express agreement and submitting the contribution, the
+Contributor grants the Rights Holder a non-exclusive, worldwide, perpetual,
+irrevocable, royalty-free, transferable, and sublicensable license to:
+
+  (a) Use, reproduce, store, host, publish, and distribute the contribution;
+  (b) Review, test, adapt, translate, modify, correct, and create derivative
+      works from it;
+  (c) Combine it with MeInsert or other materials;
+  (d) Make it available in source, object, compiled, hosted, or other forms;
+      and
+  (e) Use, distribute, license, and commercially exploit the contribution as
+      part of MeInsert or a product, service, or distribution incorporating
+      MeInsert.
+
+The grant includes the right to authorize contractors, distributors, service
+providers, and downstream recipients to exercise the rights necessary for
+those purposes.
+
+7.3 No automatic payment or revenue share
+
+Unless the Contributor and Rights Holder separately agree in writing, the
+contribution does not entitle the Contributor to a fee, royalty, revenue
+share, attribution beyond applicable notices, or other compensation. This does
+not waive any right that cannot lawfully be waived.
+
+7.4 Contributor assurances
+
+By submitting a contribution under this Section, the Contributor confirms, to
+the best of their knowledge and authority, that:
+
+  (a) They created the contribution or have sufficient rights and permission to
+      submit it and grant the permissions above;
+  (b) The contribution does not knowingly infringe another person's copyright,
+      privacy, confidentiality, or other rights;
+  (c) Any third-party code, assets, data, or dependencies included in the
+      contribution have been identified and their applicable license terms
+      disclosed; and
+  (d) They have not knowingly included malicious code, undisclosed tracking,
+      credentials, secrets, or material that the project has prohibited.
+
+7.5 No automatic project ownership
+
+The Rights Holder may maintain, develop, modify, combine, and distribute
+MeInsert, including commercially, using contributions accepted under this
+Section. The Contributor does not thereby become an owner of the MeInsert
+project, its name, or its trademarks. Any separate ownership, payment, or
+revenue-sharing arrangement must be agreed in writing.
+
+7.6 Rejection and removal
+
+The project may reject a proposed contribution. If a contribution is later found
+to violate the assurances in Section 7.4 or to create a material legal or
+security risk, the Rights Holder may remove, replace, or stop distributing
+that contribution where reasonably practicable. This does not automatically
+cancel the rights granted for unrelated contributions.
+
+--------------------------------------------------------------------------------
+8. NOTICE, ATTRIBUTION, AND PROJECT IDENTITY
+--------------------------------------------------------------------------------
+
+8.1 Required notices
+
+When redistributing MeInsert or providing Public Hosting, retain and include:
+
+  (a) The applicable LICENSE file;
+  (b) The NOTICE file and copyright notices;
+  (c) Applicable third-party license texts and attributions identified by the
+      project, including where relevant assets/THIRD_PARTY_LICENSES.md; and
+  (d) Any additional notices required by the licenses of included components.
+
+For Public Hosting, provide users with reasonable access to the applicable
+LICENSE and NOTICE, for example through an attribution, credits, or
+legal-notices page.
+
+8.2 Attribution and identity
+
+You may use the MeInsert name and logo only as reasonably necessary to
+identify the origin of unmodified or modified MeInsert and to provide accurate
+attribution, subject to applicable trademark law. You must clearly distinguish
+your own service or Modified Version from the official project.
+
+You must not falsely claim or imply that the Rights Holder operates, approves,
+endorses, certifies, or sponsors your instance, fork, product, or distribution.
+
+8.3 No removal of provenance
+
+You must not remove or falsify copyright, authorship, provenance, or origin
+notices included with MeInsert, except to the extent a notice is inaccurate
+and its correction is necessary and documented.
+
+--------------------------------------------------------------------------------
+9. THIRD-PARTY MATERIALS AND PRIOR RELEASES
+--------------------------------------------------------------------------------
+
+9.1 Third-party components
+
+Components, libraries, fonts, icons, media, and other materials distributed
+with MeInsert under separate licenses remain subject to their respective
+licenses. Refer to their license notices, the NOTICE file, and
+assets/THIRD_PARTY_LICENSES.md where applicable.
+
+This License does not add restrictions to rights granted by a third-party
+license. You must nevertheless comply with the conditions of those licenses,
+including conditions that apply to distribution of combined works.
+
+9.2 MeInsert and MEeL are separate projects
+
+This License applies only to MeInsert. It does not apply to the MEeL project,
+including original code published in the MEeL-HUB repository, unless a
+separate release or written license expressly says otherwise.
+
+Where material originally associated with another project has been adapted into
+MeInsert, this License applies only to the rights that the Rights Holder is
+entitled to license in the MeInsert adaptation. The original material remains
+subject to its original license. Provenance and attribution must be preserved.
+
+9.3 Earlier releases and licenses
+
+This License does not revoke, narrow, or replace rights already granted for
+copies of MeInsert previously distributed under the GNU Affero General Public
+License version 3 (GNU AGPLv3) or another earlier license. Those copies remain
+governed by the license under which they were distributed.
+
+Version 2.0 applies only to releases that expressly adopt Version 2.0. A later
+release under this License does not retroactively change the license of an
+earlier copy.
+
+--------------------------------------------------------------------------------
+10. SUSPENSION, TERMINATION, AND CURE
+--------------------------------------------------------------------------------
+
+10.1 Notice and cure period
+
+If you materially violate this License, the Rights Holder should provide
+written notice describing the violation with reasonable detail. If the
+violation can reasonably be corrected, you have thirty (30) calendar days
+after receiving the notice to correct it.
+
+If the violation is corrected within that period, permission under this
+License continues, subject to any reasonable confirmation that the correction
+has been completed.
+
+10.2 Serious or non-curable circumstances
+
+The Rights Holder may temporarily suspend the affected permission without
+waiting for the full cure period where there are credible, specific grounds to
+believe that continued use creates an immediate or serious legal, security,
+fraud, safety, or third-party-rights risk.
+
+Examples may include credible indications of fraud, embezzlement, forgery,
+impersonation, deliberate misuse of MeInsert's identity, unlawful activity
+materially connected with MeInsert, malicious code, or a serious security
+incident.
+
+A report, accusation, or unverified allegation alone does not establish that a
+person has committed wrongdoing and does not automatically justify permanent
+termination. Any suspension must be proportionate to the identified risk,
+limited to what is reasonably necessary, and reviewed without unreasonable
+delay. The affected person must be given a reasonable opportunity to provide
+an explanation, unless doing so would materially increase the risk or be
+prohibited by law.
+
+10.3 Termination
+
+The Rights Holder may terminate your permission under this License if:
+
+  (a) A material violation that can be corrected is not corrected within the
+      thirty (30)-day period;
+  (b) A material violation is not reasonably capable of correction; or
+  (c) A serious violation is substantiated by reliable evidence and
+      termination is reasonably necessary to address the resulting legal,
+      security, fraud, or third-party-rights risk.
+
+Where circumstances permit, the Rights Holder should provide written reasons
+for termination. A temporary suspension must not be treated as a final
+determination of guilt or liability.
+
+10.4 Reinstatement
+
+The Rights Holder may reinstate permission in writing after the cause of
+suspension or termination has been resolved, or may impose reasonable
+conditions consistent with this License.
+
+10.5 Effect on other recipients
+
+Termination of one person's permission does not revoke permission granted
+directly by the Rights Holder to other recipients who continue to comply with
+this License.
+
+10.6 Separate Commercial Permission
+
+Commercial Permission granted under a separate written agreement is governed
+by that agreement in addition to this License. Unless the agreement expressly
+provides otherwise, the Rights Holder may not revoke that Commercial
+Permission arbitrarily or solely at will.
+
+A separate Commercial Permission may be suspended or terminated in accordance
+with its written terms, including for:
+
+  (a) Material breach of the agreement that is not corrected within an
+      applicable thirty (30)-day cure period after written notice;
+  (b) Fraud, deliberate misrepresentation, forgery, embezzlement, or misuse of
+      the Rights Holder's or MeInsert's identity in connection with the
+      permission;
+  (c) Credible and specific indications of serious unlawful conduct, a serious
+      security incident, or conduct creating a substantial legal risk directly
+      connected with the licensed activity, which may justify temporary
+      suspension while the matter is reviewed;
+  (d) A final court decision or other reliable evidence establishing a
+      serious breach or unlawful activity relevant to the permission; or
+  (e) Another termination ground expressly agreed in the written commercial
+      agreement.
+
+A credible indication of serious misconduct may justify temporary,
+proportionate suspension while an investigation or legal process is pending.
+It does not, without further substantiation, automatically establish guilt or
+justify permanent termination. The affected party must be given a reasonable
+opportunity to respond, subject to urgent risk and applicable law.
+
+If a serious allegation is not substantiated, or the basis for suspension no
+longer exists, the suspension must be reviewed and the permission restored
+where appropriate under the agreement.
+
+The written commercial agreement should specify the consequences of suspension
+or termination, including outstanding fees, accrued obligations, user
+transition, data handling, and any permitted wind-down period. Rights and
+obligations accrued before termination remain subject to that agreement and
+applicable law.
+
+--------------------------------------------------------------------------------
+11. DISCLAIMER OF WARRANTY AND LIMITATION OF LIABILITY
+--------------------------------------------------------------------------------
+
+To the maximum extent permitted by applicable law, MeInsert is provided "AS IS"
+and "AS AVAILABLE", without warranties or conditions of any kind, whether
+express, implied, or statutory, including warranties of merchantability, fitness
+for a particular purpose, title, non-infringement, accuracy, availability, or
+uninterrupted operation.
+
+To the maximum extent permitted by applicable law, the Rights Holder and
+contributors are not liable for indirect, incidental, special, exemplary,
+punitive, or consequential loss, or for loss of data, profits, business,
+goodwill, or service interruption arising from or relating to MeInsert or this
+License.
+
+Nothing in this License excludes or limits liability, rights, or remedies that
+cannot lawfully be excluded or limited under applicable law, including
+liability arising from fraud or intentional misconduct where such limitation is
+prohibited.
+
+You are responsible for evaluating MeInsert before deploying it, maintaining
+appropriate backups and security controls, and complying with laws applicable
+to your use.
+
+--------------------------------------------------------------------------------
+12. GOVERNING LAW AND DISPUTES
+--------------------------------------------------------------------------------
+
+This License and any non-contractual obligations arising out of or in
+connection with it are governed by the laws of the Republic of Indonesia,
+without prejudice to mandatory legal protections that apply in another
+jurisdiction and cannot lawfully be excluded.
+
+The parties should first attempt in good faith to resolve a dispute through
+direct discussion. If the dispute is not resolved within thirty (30) calendar
+days after written notice of the dispute, either party may bring the matter
+before a court of competent jurisdiction in the Republic of Indonesia, subject
+to mandatory jurisdictional rules.
+
+Nothing in this Section prevents a party from seeking urgent interim or
+protective relief from a court with proper jurisdiction where necessary.
+
+--------------------------------------------------------------------------------
+13. LANGUAGE
+--------------------------------------------------------------------------------
+
+This License is issued in English and Indonesian. The English version is the
+controlling version and prevails if there is any inconsistency, ambiguity, or
+difference in interpretation between the two versions.
+
+The Indonesian version is provided for convenience and understanding. It must be
+interpreted consistently with the English version and must not be used to
+expand, reduce, or contradict the English text.
+
+--------------------------------------------------------------------------------
+14. GENERAL PROVISIONS
+--------------------------------------------------------------------------------
+
+14.1 No waiver
+
+Failure or delay by the Rights Holder to enforce a provision does not waive the
+right to enforce that provision later.
+
+14.2 Severability
+
+If a provision is held invalid or unenforceable, it will be limited or severed
+only to the extent necessary. The remaining provisions continue in effect to
+the maximum extent permitted by law.
+
+14.3 Entire license for covered use
+
+This License states the permissions and conditions applicable to the covered
+portions of a MeInsert release that expressly adopts it. A separate written
+Commercial Permission may supplement this License for the activities and
+parties it identifies.
+
+14.4 Changes to this License
+
+The Rights Holder may publish a revised license for future MeInsert releases.
+A revision does not retroactively change the terms applicable to a copy already
+received, except where the recipient separately agrees or applicable law
+requires otherwise.
+
+14.5 Contact
+
+Questions and requests for Commercial Permission may be sent to:
+
+Mifada (mifada2543)
+Email: mifada2543@gmail.com
 
 
-====================================================================
+================================================================================
 VERSI BAHASA INDONESIA
-====================================================================
+================================================================================
 
-MEINSERT SOURCE-AVAILABLE LICENSE
-Versi 1.0
+TERJEMAHAN — NASKAH BAHASA INGGRIS TETAP BERLAKU
 
-Hak Cipta (c) 2026 Mifada (mifada2543)
+Apabila terdapat perbedaan, ketidakjelasan, atau perbedaan penafsiran antara
+teks Bahasa Inggris dan terjemahan Bahasa Indonesia ini, teks Bahasa Inggris
+merupakan versi yang berlaku dan harus diutamakan.
 
-1. RUANG LINGKUP
+--------------------------------------------------------------------------------
+1. RUANG LINGKUP DAN DEFINISI
+--------------------------------------------------------------------------------
 
-Lisensi ini berlaku pada kode dan aset milik Pemegang Hak yang disertakan
-dalam rilis MeInsert yang secara eksplisit menggunakan lisensi ini
-("MeInsert"). Pemegang Hak adalah Mifada (mifada2543) atau penerus haknya.
-Bagian 7 mengatur komponen berlisensi terpisah dan rilis terdahulu.
+1.1 Ruang Lingkup
 
-"Versi Asli" berarti salinan rilis resmi yang kode, aset, dan perilaku
-aplikasinya tidak diubah. Konfigurasi eksternal seperti domain, TLS, port,
-header HTTP, dan reverse proxy, serta proses build dari sumber resmi tanpa
-perubahan terhadap aplikasi, tidak menjadikan salinan itu Versi Modifikasi.
-"Versi Modifikasi" berarti salinan dengan perubahan pada kode, aset,
-tampilan, fitur, atau perilaku aplikasi. Ketentuan monetisasi pada Bagian 5
-berlaku juga jika monetisasi diterapkan di luar aplikasi.
+Lisensi ini hanya berlaku pada kode, dokumentasi, dan materi lain yang
+dimiliki atau berada di bawah kendali Pemegang Hak serta disertakan dalam
+rilis MeInsert yang secara tegas menggunakan lisensi ini ("MeInsert"). Pemegang
+Hak adalah Mifada (mifada2543), atau penerus yang secara sah memegang hak
+terkait.
 
-"Penggunaan Internal" berarti penggunaan untuk keperluan individu atau
-operasional satu organisasi, termasuk oleh kontraktor yang menggunakan
-MeInsert atas nama organisasi itu. Akses yang diberikan kepada pelanggan
-atau pihak luar untuk menggunakan alat bagi keperluan mereka sendiri
-termasuk Hosting Publik, meski terbatas pada undangan atau akun tertentu.
+Lisensi ini tidak secara otomatis berlaku pada materi pihak ketiga, komponen
+yang memiliki lisensi terpisah, atau proyek selain MeInsert. Bagian 9 mengatur
+komponen pihak ketiga dan rilis terdahulu.
 
+1.2 Definisi
+
+"Versi Asli" berarti salinan rilis resmi MeInsert yang kode aplikasi, aset,
+tampilan, fitur, dan perilakunya tidak dimodifikasi. Konfigurasi deployment
+eksternal — termasuk nama domain, sertifikat TLS, port, header HTTP, variabel
+lingkungan, dan reverse proxy — serta proses build dari sumber resmi tanpa
+mengubah aplikasi, tidak dengan sendirinya menjadikan salinan tersebut sebagai
+Versi Modifikasi.
+
+"Versi Modifikasi" berarti salinan yang sebagian kode aplikasi, aset, tampilan,
+fitur, atau perilaku MeInsert telah diubah, diadaptasi, atau diperluas.
+Modifikasi dapat dilakukan oleh penyelenggara maupun pihak lain. Pembatasan
+monetisasi tetap berlaku, baik monetisasi diterapkan di dalam maupun di luar
+aplikasi.
+
+"Penggunaan Internal" berarti penggunaan oleh individu untuk keperluannya
+sendiri, atau penggunaan dalam kegiatan operasional satu organisasi, termasuk
+oleh karyawan dan kontraktor yang bertindak atas nama organisasi tersebut.
+Memberikan akses kepada pelanggan, anggota, klien, atau pihak luar lainnya agar
+mereka menggunakan MeInsert untuk keperluan sendiri termasuk Hosting Publik,
+meskipun akses dibatasi melalui undangan, akun, atau pengguna tertentu.
+
+"Hosting Publik" berarti mengoperasikan atau menyediakan Versi Asli maupun
+Versi Modifikasi agar dapat digunakan oleh pihak di luar Penggunaan Internal
+penyelenggara, baik aksesnya terbuka untuk umum, berdasarkan undangan,
+dibatasi akun, maupun dibatasi dengan cara lain.
+
+"Kontribusi Biaya Hosting" berarti pembayaran sukarela yang diminta atau
+diterima untuk membantu menanggung biaya infrastruktur atau operasional aktual
+dan wajar yang secara langsung berkaitan dengan pengoperasian suatu instance
+Hosting Publik, sesuai Bagian 4.2.
+
+"Donasi" berarti kontribusi sukarela tanpa imbalan berupa iklan, promosi,
+perlakuan istimewa, hak akses, atau manfaat material lainnya, sesuai Bagian 4.3.
+
+"Sponsor" berarti dukungan berupa uang atau barang/jasa yang diberikan dengan
+imbalan iklan, penempatan merek, pesan promosi, dukungan, eksposur, atau
+manfaat lain yang disepakati dan berkaitan dengan MeInsert atau suatu instance
+Hosting Publik.
+
+"Izin Komersial" berarti izin tertulis terpisah atau perjanjian tertulis yang
+diberikan oleh Pemegang Hak untuk mengizinkan kegiatan yang berdasarkan
+lisensi ini memerlukan persetujuan terpisah, termasuk monetisasi berdasarkan
+Bagian 5.
+
+"Kontributor" berarti individu atau organisasi yang mengirimkan kontribusi
+orisinal dengan tujuan untuk disertakan ke dalam MeInsert.
+
+--------------------------------------------------------------------------------
 2. PEMBERIAN IZIN
+--------------------------------------------------------------------------------
 
-Dengan mematuhi lisensi ini, Anda boleh memperoleh, memeriksa, menyalin,
-menjalankan, membangun, memodifikasi, dan membagikan MeInsert sesuai
-Bagian 3 sampai 6. Pemegang Hak tidak mengenakan biaya lisensi untuk
-kegiatan yang diizinkan di bagian-bagian tersebut, kecuali apabila izin
-terpisah diperlukan. Hak yang tidak diberikan secara tegas tetap berada
-pada Pemegang Hak.
+2.1 Pemberian izin umum
 
-Penggunaan layanan resmi di https://meinsert.my.id/ tersedia tanpa biaya
-lisensi perangkat lunak dan tanpa batas jumlah pengguna, termasuk untuk
-pekerjaan komersial, dengan tunduk pada ketentuan layanan situs resmi.
+Dengan tunduk pada kepatuhan terhadap lisensi ini, Pemegang Hak memberikan
+kepada Anda izin non-eksklusif, berlaku di seluruh dunia, dan bebas royalti
+untuk memperoleh, memeriksa, menggunakan, menjalankan, menyalin, membangun,
+memodifikasi, dan mendistribusikan ulang bagian MeInsert yang tercakup, hanya
+sebagaimana secara tegas diizinkan dalam Bagian 3 sampai 7.
 
+Izin ini berlaku selama jangka waktu perlindungan hak yang relevan, kecuali
+diakhiri sesuai lisensi ini. Izin ini bukan pengalihan kepemilikan. Seluruh hak
+yang tidak secara tegas diberikan tetap berada pada Pemegang Hak.
+
+2.2 Tidak ada hak umum atas hosting komersial
+
+Izin umum dalam Bagian 2.1 tidak mengizinkan Hosting Publik yang dimonetisasi,
+akses berbayar ke MeInsert, iklan yang berkaitan dengan penggunaannya, atau
+distribusi berbayar yang menurut Bagian 5 memerlukan Izin Komersial terpisah.
+
+2.3 Layanan resmi
+
+Penggunaan layanan resmi di https://meinsert.my.id/ tidak dikenakan biaya
+lisensi perangkat lunak MeInsert dan tidak memiliki batas jumlah pengguna,
+termasuk ketika MeInsert digunakan untuk mendukung pekerjaan komersial.
+Penggunaan layanan resmi tetap tunduk pada ketentuan dan kebijakan yang
+diterbitkan untuk layanan tersebut.
+
+2.4 Tidak ada pemberian hak merek atau dukungan resmi
+
+Lisensi ini tidak memberikan kepemilikan atau lisensi umum untuk menggunakan
+nama, logo, aset merek, atau merek dagang MeInsert. Penggunaan terbatas untuk
+atribusi yang akurat dan identifikasi asal diizinkan berdasarkan Bagian 8.
+Tidak seorang pun boleh menyiratkan bahwa layanan, fork, atau distribusinya
+resmi, disetujui, didukung, atau disponsori oleh Pemegang Hak tanpa izin
+tertulis terpisah.
+
+2.5 Tidak ada pemberian hak paten secara tersirat
+
+Tidak ada lisensi paten yang diberikan, kecuali apabila izin paten secara
+tegas dinyatakan dalam perjanjian tertulis terpisah atau tidak dapat
+dikesampingkan menurut hukum.
+
+--------------------------------------------------------------------------------
 3. PENGGUNAAN INTERNAL
+--------------------------------------------------------------------------------
 
-a. Versi Asli boleh digunakan dan di-host sendiri untuk Penggunaan
-   Internal, termasuk kegiatan komersial, tanpa batas jumlah pengguna.
+3.1 Versi Asli dan Versi Modifikasi
 
-b. Versi Modifikasi boleh digunakan dan di-host sendiri untuk Penggunaan
-   Internal oleh paling banyak tiga pengguna. Mulai pengguna keempat,
-   organisasi wajib memperoleh lisensi berbayar dari Pemegang Hak sebelum
-   melampaui batas tersebut.
+Anda boleh menggunakan, meng-host sendiri, membangun, dan memodifikasi Versi
+Asli maupun Versi Modifikasi untuk Penggunaan Internal, termasuk untuk
+mendukung kegiatan operasional komersial Anda sendiri, tanpa batas jumlah
+pengguna dan tanpa membayar biaya lisensi kepada Pemegang Hak.
 
-c. Pengguna dihitung sebagai orang yang menggunakan Versi Modifikasi atas
-   nama individu atau organisasi yang sama. Hitung pengguna berbeda
-   di semua tim, akun, perangkat, dan instance milik organisasi itu.
-   Orang yang sama dihitung sekali. Batas ini berlaku terhadap jumlah
-   orang yang menggunakan aplikasi dalam pengoperasian internal tersebut,
-   termasuk yang menggunakannya pada waktu berbeda.
+3.2 Batas Penggunaan Internal
 
-4. HOSTING PUBLIK DAN REDISTRIBUSI
+Penggunaan Internal tidak mencakup penyediaan MeInsert kepada pelanggan atau
+pihak luar lainnya agar mereka dapat menggunakannya untuk keperluan sendiri.
+Penggunaan tersebut termasuk Hosting Publik dan diatur oleh Bagian 4 serta,
+jika berlaku, Bagian 5.
 
-Anda boleh menyediakan Versi Asli atau Versi Modifikasi untuk digunakan
-pihak luar ("Hosting Publik"), tanpa batas jumlah pengguna, jika instance
-dapat digunakan secara gratis, disajikan tanpa iklan, dan penyelenggara
-mematuhi Bagian 5 dan 6.
+3.3 Kontraktor
 
-Anda boleh membagikan salinan Versi Asli atau Versi Modifikasi tanpa
-biaya, dalam bentuk sumber atau build, dengan mempertahankan lisensi
-ini untuk bagian MeInsert yang tercakup dan mematuhi Bagian 6.
-Penerima memperoleh izin atas bagian MeInsert tersebut langsung dari
-Pemegang Hak berdasarkan lisensi ini. Anda tetap dapat menetapkan lisensi
-atas kontribusi yang hak ciptanya Anda miliki, sejauh tidak mengurangi hak
-penerima atas bagian MeInsert yang telah diberikan oleh lisensi ini.
+Organisasi boleh memberikan akses kepada kontraktor semata-mata untuk bertindak
+atas nama organisasi tersebut dan untuk Penggunaan Internal organisasi itu.
+Penyediaan MeInsert secara mandiri oleh kontraktor kepada pelanggan atau pihak
+luar lainnya tidak tercakup dalam izin ini.
 
-5. MONETISASI DAN IZIN TERTULIS
+--------------------------------------------------------------------------------
+4. HOSTING PUBLIK DAN PENDANAAN KOMUNITAS
+--------------------------------------------------------------------------------
 
-Anda wajib memperoleh izin tertulis terpisah dari Pemegang Hak sebelum
-memonetisasi hosting, akses, atau distribusi MeInsert. Ini mencakup iklan
-pada atau dalam alur penggunaan instance, paywall, penjualan salinan,
-dan akses yang disertakan sebagai bagian dari produk atau paket berbayar.
-Ketentuan ini mencakup Versi Asli dan Versi Modifikasi, termasuk ketika
-pembayaran atau iklan dikelola melalui situs, host, atau layanan lain.
+4.1 Hosting Publik Gratis
 
-Izin tersebut mensyaratkan biaya lisensi atau kontribusi yang disepakati
-secara tertulis dengan Pemegang Hak sebelum monetisasi dimulai.
-Memberikan kontribusi atas inisiatif sendiri tidak memberikan izin
-monetisasi. Permohonan izin dapat dikirim ke mifada2543@gmail.com.
+Anda boleh menyediakan Versi Asli atau Versi Modifikasi melalui Hosting Publik
+tanpa batas jumlah pengguna jika seluruh ketentuan berikut dipenuhi:
 
-Anda tetap boleh menerima bayaran atas hasil pekerjaan atau jasa Anda
-yang menggunakan MeInsert, seperti fotografi dan penyuntingan metadata,
-selama penggunaan aplikasinya memenuhi lisensi ini.
+  (a) Pengguna dapat mengakses dan menggunakan fungsi MeInsert tanpa membayar
+      biaya akses, langganan, atau penggunaan;
+  (b) Instance MeInsert dan pengalaman penggunaannya disajikan tanpa iklan atau
+      penempatan promosi berbayar;
+  (c) Tidak ada pembayaran, kontribusi, pembelian, atau keanggotaan yang
+      diwajibkan sebagai syarat akses atau kelanjutan penggunaan;
+  (d) Anda mematuhi ketentuan atribusi, pemberitahuan, lisensi pihak ketiga,
+      dan persyaratan lain yang berlaku dalam lisensi ini; dan
+  (e) Anda tidak melakukan monetisasi hosting, akses, atau distribusi dengan
+      cara lain yang memerlukan Izin Komersial berdasarkan Bagian 5.
 
-6. NOTICE, ATRIBUSI, DAN IDENTITAS
+4.2 Kontribusi Biaya Hosting Sukarela
 
-Saat mendistribusikan atau melakukan Hosting Publik, pertahankan dan
-sertakan LICENSE, NOTICE, pemberitahuan hak cipta, serta teks lisensi dan
-atribusi komponen yang disertakan sebagaimana dijelaskan dalam NOTICE.
-Pada Hosting Publik, sediakan akses yang wajar bagi pengguna untuk membaca
-LICENSE dan NOTICE, misalnya melalui halaman atribusi. Jika salinan telah
-dimodifikasi, tandai bahwa salinan itu telah diubah dan pertahankan
-pemberitahuan asalnya. Gunakan nama dan logo MeInsert untuk atribusi atau
-identifikasi asal tanpa menyiratkan bahwa instance atau distribusi Anda
-resmi, didukung, atau disponsori oleh Pemegang Hak tanpa izinnya.
+Penyelenggara Hosting Publik boleh meminta atau menerima Kontribusi Biaya
+Hosting secara sukarela tanpa memperoleh Izin Komersial, dengan ketentuan:
 
-7. KOMPONEN TERPISAH DAN RILIS TERDAHULU
+  (a) Kontribusi benar-benar bersifat opsional dan bukan syarat akses,
+      pendaftaran, kelanjutan penggunaan, atau penggunaan fitur MeInsert;
+  (b) Penyelenggara menjelaskan secara terang bahwa kontribusi bersifat
+      sukarela serta menyebutkan jenis biaya infrastruktur atau operasional
+      yang hendak dibantu pembiayaannya;
+  (c) Jumlah yang diminta wajar dan proporsional terhadap biaya infrastruktur
+      atau operasional aktual yang terdokumentasi serta secara langsung
+      berkaitan dengan instance tersebut;
+  (d) Penyelenggara tidak menambahkan margin keuntungan, markup, atau biaya
+      lain yang tidak berkaitan ke dalam jumlah yang dinyatakan sebagai
+      penggantian biaya; dan
+  (e) Penyelenggara tidak memberikan akses istimewa, fungsi tambahan, manfaat
+      iklan, atau imbalan material lainnya sebagai pertukaran atas kontribusi.
 
-Komponen yang disertakan dengan lisensi terpisah tetap tunduk pada lisensi
-masing-masing. Rujuk pemberitahuan komponen, NOTICE, dan
-assets/THIRD_PARTY_LICENSES.md. Lisensi ini tidak menambah pembatasan pada
-hak yang diberikan oleh lisensi komponen tersebut. Jika lisensi komponen
-mensyaratkan ketentuan tertentu untuk pendistribusian suatu karya gabungan,
-ketentuan itu tetap harus dipenuhi.
+Penyelenggara sebaiknya menyimpan catatan yang wajar untuk mendukung biaya dan
+metode pembagian biaya bersama. Pembayaran wajib, pembayaran yang melampaui
+dasar penggantian biaya yang diizinkan, atau pembayaran sebagai imbalan atas
+akses maupun manfaat bukan merupakan Kontribusi Biaya Hosting berdasarkan
+bagian ini dan dapat memerlukan Izin Komersial.
 
-Lisensi ini khusus untuk MeInsert. Lisensi ini tidak berlaku pada proyek
-MEeL, termasuk kode asal yang diterbitkan melalui repositori MEeL-HUB.
-Komponen yang diadaptasi ke dalam MeInsert dilisensikan di bawah Lisensi ini
-oleh Pemegang Hak, sedangkan versi aslinya tetap berada di bawah lisensi
-masing-masing. Pemberitahuan provenance dan atribusi tetap dipertahankan.
-Lisensi ini tidak mencabut hak atas salinan MeInsert yang telah diterbitkan
-berdasarkan GNU AGPLv3 atau lisensi lain sebelumnya.
+4.3 Donasi Sukarela
 
-8. PENGAKHIRAN IZIN
+Penyelenggara boleh menerima Donasi sukarela tanpa syarat tanpa Izin Komersial
+apabila:
 
-Izin berdasarkan lisensi ini berakhir apabila Anda melanggar ketentuannya.
-Pemegang Hak dapat memberikan kembali izin secara tertulis. Berakhirnya
-izin Anda tidak mencabut izin penerima lain yang tetap patuh pada lisensi
-ini.
+  (a) Donasi tidak diwajibkan atau diharapkan sebagai syarat akses maupun
+      penggunaan;
+  (b) Donatur tidak memperoleh akses khusus, perlakuan istimewa, iklan,
+      promosi, atau manfaat material lain sebagai imbalan; dan
+  (c) Donasi tidak dinyatakan atau digunakan sebagai pembayaran untuk hosting,
+      lisensi, langganan, atau layanan berbayar lainnya.
 
-9. JAMINAN DAN TANGGUNG JAWAB
+Pembayaran yang disebut Donasi tetapi diberikan sebagai imbalan atas suatu
+manfaat akan dinilai berdasarkan substansinya dan dapat termasuk Sponsor atau
+monetisasi berdasarkan Bagian 5.
 
-Sejauh diizinkan hukum yang berlaku, MeInsert diberikan sebagaimana adanya
-tanpa jaminan tersurat maupun tersirat, termasuk jaminan kesesuaian untuk
-tujuan tertentu. Sejauh diizinkan hukum yang berlaku, Pemegang Hak tidak
-bertanggung jawab atas kerugian yang timbul dari penggunaan atau
-ketidakmampuan menggunakan MeInsert. Ketentuan ini tidak menghapus hak
-atau tanggung jawab yang tidak dapat dikesampingkan menurut hukum.
+4.4 Sponsor
+
+Sponsor yang memberikan manfaat berupa iklan, penempatan logo, pesan promosi,
+eksposur merek, dukungan, atau manfaat material lainnya yang berkaitan dengan
+MeInsert atau suatu instance Hosting Publik wajib memperoleh Izin Komersial
+tertulis terlebih dahulu dari Pemegang Hak.
+
+Donasi tanpa syarat yang tidak memberikan imbalan promosi atau manfaat
+material lainnya tidak otomatis menjadi Sponsor hanya karena nama donatur
+dicantumkan secara netral dalam daftar pendukung, selama pencantuman tersebut
+tidak berfungsi sebagai iklan atau penempatan promosi.
+
+4.5 Larangan penyamaran
+
+Bagian 4.2 dan 4.3 tidak boleh digunakan untuk menyamarkan biaya akses wajib,
+langganan, tingkatan layanan berbayar, layanan hosting komersial, atau bentuk
+monetisasi lain yang dilarang tanpa Izin Komersial.
+
+--------------------------------------------------------------------------------
+5. MONETISASI DAN IZIN KOMERSIAL
+--------------------------------------------------------------------------------
+
+5.1 Kegiatan yang memerlukan izin tertulis terlebih dahulu
+
+Anda wajib memperoleh Izin Komersial tertulis terlebih dahulu dari Pemegang Hak
+sebelum memonetisasi hosting, akses, atau distribusi MeInsert. Ketentuan ini
+berlaku terhadap Versi Asli maupun Versi Modifikasi dan mencakup, tanpa
+terbatas pada:
+
+  (a) Iklan, jaringan iklan, penempatan sponsor, atau konten promosi yang
+      ditampilkan pada instance atau selama penggunaan MeInsert;
+  (b) Paywall, langganan, akun berbayar, fitur berbayar, biaya penggunaan, atau
+      kontribusi wajib;
+  (c) Penjualan atau pemberian lisensi atas salinan MeInsert, atau
+      pendistribusiannya sebagai bagian dari produk, paket, keanggotaan, atau
+      layanan berbayar;
+  (d) Penarikan biaya dari pihak luar untuk mengakses instance MeInsert,
+      termasuk apabila pembayaran diproses oleh situs, platform, host, atau
+      penyedia pembayaran lain;
+  (e) Sponsor atau kerja sama merek yang memberikan manfaat promosi atau iklan
+      terkait MeInsert; dan
+  (f) Pengaturan lain yang secara fungsi setara dengan kegiatan di atas, tanpa
+      memandang jalur pembayaran, perantara, struktur badan usaha, atau istilah
+      yang digunakan.
+
+5.2 Perjanjian tertulis dan imbalan
+
+Izin Komersial harus didokumentasikan secara tertulis sebelum monetisasi
+terkait dimulai. Setiap biaya lisensi, pembagian pendapatan, kontribusi,
+kewajiban pelaporan, ruang lingkup, jangka waktu, wilayah, dan ketentuan
+komersial lainnya harus disepakati secara tegas dalam dokumen tertulis
+tersebut.
+
+Donasi sukarela, Kontribusi Biaya Hosting, pembayaran tanpa permintaan, atau
+kontribusi komunitas tidak dengan sendirinya memberikan Izin Komersial.
+Permohonan izin dapat dikirim ke: mifada2543@gmail.com.
+
+5.3 Jasa profesional berbayar yang menggunakan MeInsert
+
+Anda tetap boleh mengenakan biaya atas pekerjaan atau jasa profesional mandiri
+yang dilakukan dengan menggunakan MeInsert — seperti fotografi, penyuntingan
+metadata, digitalisasi, atau pengelolaan media — dengan ketentuan:
+
+  (a) Pembayaran merupakan imbalan atas pekerjaan atau jasa Anda sendiri,
+      bukan atas hak untuk mengakses atau menggunakan MeInsert;
+  (b) Pelanggan tidak dikenakan biaya untuk mengakses instance MeInsert atau
+      memperoleh lisensi MeInsert; dan
+  (c) Penggunaan serta setiap hosting atau distribusi MeInsert oleh Anda
+      mematuhi lisensi ini.
+
+5.4 Ruang lingkup izin terpisah
+
+Izin Komersial hanya berlaku bagi orang, badan, kegiatan, versi, instance,
+wilayah, dan jangka waktu yang secara tegas disebutkan dalam izin atau
+perjanjian tertulis. Izin tersebut tidak secara otomatis mengizinkan pihak
+atau kegiatan lain.
+
+--------------------------------------------------------------------------------
+6. REDISTRIBUSI DAN MODIFIKASI
+--------------------------------------------------------------------------------
+
+6.1 Redistribusi gratis
+
+Anda boleh mendistribusikan ulang salinan Versi Asli atau Versi Modifikasi,
+dalam bentuk sumber maupun hasil build, tanpa biaya, dengan ketentuan:
+
+  (a) Anda menyertakan lisensi ini bersama bagian MeInsert yang tercakup;
+  (b) Anda mempertahankan pemberitahuan dan atribusi yang diwajibkan oleh
+      Bagian 8 serta lisensi pihak ketiga yang berlaku;
+  (c) Anda tidak memberlakukan ketentuan tambahan yang menghapus atau
+      membatasi izin yang diberikan lisensi ini atas bagian MeInsert yang
+      tercakup; dan
+  (d) Anda tidak menyatakan redistribusi tersebut sebagai resmi atau didukung
+      tanpa izin tertulis.
+
+6.2 Penandaan modifikasi
+
+Anda wajib mengidentifikasi secara jelas Versi Modifikasi sebagai versi yang
+telah diubah dan tidak boleh menyatakannya secara keliru sebagai rilis resmi
+yang tidak dimodifikasi. Jika secara wajar memungkinkan, sertakan nama pihak
+yang melakukan modifikasi, tanggal atau identitas rilis modifikasi, serta
+deskripsi singkat perubahan material.
+
+6.3 Izin bagi penerima
+
+Penerima memperoleh izin atas bagian MeInsert yang tercakup secara langsung
+dari Pemegang Hak berdasarkan lisensi ini, sepanjang mereka mematuhi
+ketentuannya. Pelanggaran oleh Anda tidak dengan sendirinya mengakhiri izin
+penerima lain yang tetap mematuhi lisensi ini.
+
+6.4 Kontribusi milik Anda sendiri
+
+Anda boleh memberikan lisensi terpisah atas kontribusi orisinal yang Anda
+miliki, dengan ketentuan bahwa ketentuan tersebut tidak mengurangi atau
+bertentangan dengan izin yang telah diberikan kepada penerima atas bagian
+MeInsert yang tercakup, serta Anda memiliki hak yang diperlukan untuk
+melakukannya.
+
+--------------------------------------------------------------------------------
+7. KONTRIBUSI KOMUNITAS
+--------------------------------------------------------------------------------
+
+7.1 Kepemilikan tetap pada Kontributor
+
+Kontributor tetap memiliki hak cipta dan kepemilikan atas kontribusi
+orisinalnya. Pengiriman, pembahasan, atau penerimaan suatu kontribusi ke dalam
+MeInsert tidak dengan sendirinya mengalihkan kepemilikannya kepada Pemegang
+Hak.
+
+7.2 Persetujuan tegas diperlukan
+
+Suatu kontribusi tidak dianggap diterima berdasarkan bagian ini kecuali
+Kontributor terlebih dahulu menyetujui ketentuan kontribusi secara tegas
+melalui pernyataan kontribusi tertulis atau elektronik, perjanjian kontribusi,
+atau mekanisme jelas lain yang ditetapkan proyek.
+
+Dengan memberikan persetujuan tegas tersebut dan mengirimkan kontribusi,
+Kontributor memberikan kepada Pemegang Hak lisensi non-eksklusif, berlaku di
+seluruh dunia, berlaku selamanya, tidak dapat ditarik kembali, bebas royalti,
+dapat dialihkan, dan dapat disublisensikan untuk:
+
+  (a) Menggunakan, memperbanyak, menyimpan, meng-host, menerbitkan, dan
+      mendistribusikan kontribusi;
+  (b) Meninjau, menguji, mengadaptasi, menerjemahkan, memodifikasi,
+      memperbaiki, dan membuat karya turunan darinya;
+  (c) Menggabungkannya dengan MeInsert atau materi lain;
+  (d) Menyediakannya dalam bentuk sumber, objek, hasil kompilasi, layanan
+      hosting, atau bentuk lainnya; dan
+  (e) Menggunakan, mendistribusikan, melisensikan, serta memanfaatkannya secara
+      komersial sebagai bagian dari MeInsert atau produk, layanan, maupun
+      distribusi yang menggabungkan MeInsert.
+
+Pemberian lisensi ini mencakup hak untuk memberikan wewenang kepada
+kontraktor, distributor, penyedia layanan, dan penerima berikutnya untuk
+menggunakan hak yang diperlukan bagi tujuan tersebut.
+
+7.3 Tidak ada pembayaran atau pembagian pendapatan otomatis
+
+Kecuali Kontributor dan Pemegang Hak menyepakatinya secara terpisah dan
+tertulis, kontribusi tidak memberikan hak kepada Kontributor atas biaya,
+royalti, pembagian pendapatan, atribusi di luar pemberitahuan yang berlaku,
+atau kompensasi lainnya. Ketentuan ini tidak mengesampingkan hak apa pun yang
+menurut hukum tidak dapat dikesampingkan.
+
+7.4 Pernyataan dan jaminan Kontributor
+
+Dengan mengirimkan kontribusi berdasarkan bagian ini, Kontributor menyatakan,
+sepanjang pengetahuan dan kewenangannya, bahwa:
+
+  (a) Kontributor membuat kontribusi tersebut atau memiliki hak dan izin yang
+      cukup untuk mengirimkannya serta memberikan izin sebagaimana dijelaskan
+      di atas;
+  (b) Kontribusi tersebut tidak secara sadar melanggar hak cipta, privasi,
+      kerahasiaan, atau hak pihak lain;
+  (c) Kode, aset, data, atau dependensi pihak ketiga yang disertakan telah
+      diidentifikasi dan ketentuan lisensinya telah diungkapkan; dan
+  (d) Kontributor tidak secara sadar menyertakan kode berbahaya, pelacakan yang
+      tidak diungkapkan, kredensial, rahasia, atau materi yang dilarang oleh
+      proyek.
+
+7.5 Tidak ada kepemilikan proyek secara otomatis
+
+Pemegang Hak boleh memelihara, mengembangkan, memodifikasi, menggabungkan, dan
+mendistribusikan MeInsert, termasuk secara komersial, dengan menggunakan
+kontribusi yang diterima berdasarkan bagian ini. Hal tersebut tidak menjadikan
+Kontributor sebagai pemilik proyek MeInsert, nama, atau mereknya. Pengaturan
+kepemilikan, pembayaran, atau pembagian pendapatan yang berbeda harus
+disepakati secara tertulis.
+
+7.6 Penolakan dan penghapusan
+
+Proyek boleh menolak kontribusi yang diajukan. Jika kemudian diketahui bahwa
+suatu kontribusi melanggar pernyataan dalam Bagian 7.4 atau menimbulkan risiko
+hukum maupun keamanan yang material, Pemegang Hak boleh menghapus, mengganti,
+atau menghentikan distribusi kontribusi tersebut jika secara wajar
+memungkinkan. Hal ini tidak secara otomatis membatalkan hak atas kontribusi
+lain yang tidak berkaitan.
+
+--------------------------------------------------------------------------------
+8. PEMBERITAHUAN, ATRIBUSI, DAN IDENTITAS PROYEK
+--------------------------------------------------------------------------------
+
+8.1 Pemberitahuan yang wajib dipertahankan
+
+Saat mendistribusikan MeInsert atau menyediakan Hosting Publik, pertahankan
+dan sertakan:
+
+  (a) Berkas LICENSE yang berlaku;
+  (b) Berkas NOTICE dan pemberitahuan hak cipta;
+  (c) Teks lisensi pihak ketiga dan atribusi yang berlaku sebagaimana
+      diidentifikasi oleh proyek, termasuk jika relevan
+      assets/THIRD_PARTY_LICENSES.md; dan
+  (d) Pemberitahuan tambahan yang diwajibkan oleh lisensi komponen yang
+      disertakan.
+
+Untuk Hosting Publik, sediakan akses yang wajar bagi pengguna untuk membaca
+LICENSE dan NOTICE yang berlaku, misalnya melalui halaman atribusi, kredit,
+atau pemberitahuan hukum.
+
+8.2 Atribusi dan identitas
+
+Anda boleh menggunakan nama dan logo MeInsert hanya sejauh diperlukan secara
+wajar untuk mengidentifikasi asal Versi Asli atau Versi Modifikasi serta
+memberikan atribusi yang akurat, dengan tetap tunduk pada hukum merek dagang
+yang berlaku. Anda wajib membedakan secara jelas layanan atau Versi Modifikasi
+milik Anda dari proyek resmi.
+
+Anda tidak boleh secara keliru menyatakan atau menyiratkan bahwa Pemegang Hak
+mengoperasikan, menyetujui, mendukung, mengesahkan, atau mensponsori instance,
+fork, produk, atau distribusi Anda.
+
+8.3 Larangan menghapus asal-usul
+
+Anda tidak boleh menghapus atau memalsukan pemberitahuan hak cipta,
+kepengarangan, provenance, atau asal-usul yang disertakan bersama MeInsert,
+kecuali jika suatu pemberitahuan tidak akurat dan koreksinya diperlukan serta
+didokumentasikan.
+
+--------------------------------------------------------------------------------
+9. MATERI PIHAK KETIGA DAN RILIS TERDAHULU
+--------------------------------------------------------------------------------
+
+9.1 Komponen pihak ketiga
+
+Komponen, pustaka, font, ikon, media, dan materi lain yang didistribusikan
+bersama MeInsert berdasarkan lisensi terpisah tetap tunduk pada lisensi
+masing-masing. Rujuk pemberitahuan lisensi komponen, berkas NOTICE, dan
+assets/THIRD_PARTY_LICENSES.md jika berlaku.
+
+Lisensi ini tidak menambahkan pembatasan terhadap hak yang diberikan oleh
+lisensi pihak ketiga. Namun, Anda tetap wajib mematuhi ketentuan lisensi
+tersebut, termasuk ketentuan yang berlaku pada distribusi karya gabungan.
+
+9.2 MeInsert dan MEeL adalah proyek terpisah
+
+Lisensi ini hanya berlaku untuk MeInsert. Lisensi ini tidak berlaku untuk
+proyek MEeL, termasuk kode asli yang diterbitkan melalui repositori MEeL-HUB,
+kecuali rilis atau lisensi tertulis terpisah secara tegas menyatakan
+sebaliknya.
+
+Jika materi yang awalnya berkaitan dengan proyek lain diadaptasi ke dalam
+MeInsert, lisensi ini hanya berlaku terhadap hak yang memang berhak
+dilisensikan oleh Pemegang Hak dalam hasil adaptasi MeInsert tersebut. Materi
+aslinya tetap tunduk pada lisensi asalnya. Provenance dan atribusi wajib
+dipertahankan.
+
+9.3 Rilis dan lisensi terdahulu
+
+Lisensi ini tidak mencabut, mempersempit, atau mengganti hak yang telah
+diberikan atas salinan MeInsert yang sebelumnya didistribusikan berdasarkan
+GNU Affero General Public License versi 3 (GNU AGPLv3) atau lisensi terdahulu
+lainnya. Salinan tersebut tetap diatur oleh lisensi yang berlaku ketika
+salinan itu didistribusikan.
+
+Versi 2.0 hanya berlaku untuk rilis yang secara tegas mengadopsi Versi 2.0.
+Rilis berikutnya berdasarkan lisensi ini tidak mengubah lisensi salinan
+terdahulu secara retroaktif.
+
+--------------------------------------------------------------------------------
+10. PENANGGUHAN, PENGAKHIRAN, DAN MASA PERBAIKAN
+--------------------------------------------------------------------------------
+
+10.1 Pemberitahuan dan masa perbaikan
+
+Jika Anda melakukan pelanggaran material terhadap lisensi ini, Pemegang Hak
+sebaiknya memberikan pemberitahuan tertulis yang menjelaskan pelanggaran
+tersebut secara cukup terperinci. Jika pelanggaran secara wajar dapat
+diperbaiki, Anda memiliki waktu tiga puluh (30) hari kalender sejak menerima
+pemberitahuan untuk memperbaikinya.
+
+Jika pelanggaran diperbaiki dalam jangka waktu tersebut, izin berdasarkan
+lisensi ini tetap berlaku, dengan tunduk pada konfirmasi wajar bahwa
+perbaikan telah diselesaikan.
+
+10.2 Keadaan serius atau tidak dapat diperbaiki
+
+Pemegang Hak boleh menangguhkan sementara izin yang terdampak tanpa menunggu
+berakhirnya masa perbaikan apabila terdapat dasar spesifik dan kredibel untuk
+meyakini bahwa kelanjutan penggunaan menimbulkan risiko hukum, keamanan,
+penipuan, keselamatan, atau pelanggaran hak pihak ketiga yang segera atau
+serius.
+
+Contohnya dapat mencakup indikasi kredibel mengenai penipuan, penggelapan,
+pemalsuan, penyamaran identitas, penyalahgunaan identitas MeInsert secara
+sengaja, kegiatan melawan hukum yang secara material berkaitan dengan MeInsert,
+kode berbahaya, atau insiden keamanan serius.
+
+Laporan, tuduhan, atau dugaan yang belum diverifikasi tidak dengan sendirinya
+membuktikan bahwa seseorang melakukan pelanggaran dan tidak otomatis
+membenarkan pengakhiran permanen. Setiap penangguhan harus proporsional
+terhadap risiko yang teridentifikasi, dibatasi pada tindakan yang secara wajar
+diperlukan, serta ditinjau tanpa penundaan yang tidak wajar. Pihak yang
+terdampak harus diberi kesempatan yang wajar untuk menyampaikan penjelasan,
+kecuali jika hal tersebut secara material meningkatkan risiko atau dilarang
+oleh hukum.
+
+10.3 Pengakhiran
+
+Pemegang Hak boleh mengakhiri izin Anda berdasarkan lisensi ini apabila:
+
+  (a) Pelanggaran material yang dapat diperbaiki tidak diperbaiki dalam jangka
+      waktu tiga puluh (30) hari;
+  (b) Pelanggaran material secara wajar tidak dapat diperbaiki; atau
+  (c) Pelanggaran serius didukung oleh bukti yang dapat diandalkan dan
+      pengakhiran secara wajar diperlukan untuk menangani risiko hukum,
+      keamanan, penipuan, atau hak pihak ketiga yang timbul.
+
+Jika keadaan memungkinkan, Pemegang Hak sebaiknya menyampaikan alasan
+pengakhiran secara tertulis. Penangguhan sementara tidak boleh dianggap
+sebagai penetapan akhir mengenai kesalahan atau tanggung jawab.
+
+10.4 Pemulihan izin
+
+Pemegang Hak boleh memulihkan izin secara tertulis setelah penyebab
+penangguhan atau pengakhiran diselesaikan, atau menetapkan persyaratan yang
+wajar dan tetap sesuai dengan lisensi ini.
+
+10.5 Dampak terhadap penerima lain
+
+Pengakhiran izin seseorang tidak mencabut izin yang diberikan secara langsung
+oleh Pemegang Hak kepada penerima lain yang tetap mematuhi lisensi ini.
+
+10.6 Izin Komersial terpisah
+
+Izin Komersial yang diberikan berdasarkan perjanjian tertulis terpisah tunduk
+pada perjanjian tersebut selain lisensi ini. Kecuali secara tegas diatur lain
+dalam perjanjian, Pemegang Hak tidak boleh mencabut Izin Komersial secara
+sewenang-wenang atau semata-mata atas kehendaknya sendiri.
+
+Izin Komersial terpisah dapat ditangguhkan atau diakhiri sesuai ketentuan
+tertulis dalam perjanjian, termasuk karena:
+
+  (a) Pelanggaran material terhadap perjanjian yang tidak diperbaiki dalam masa
+      perbaikan tiga puluh (30) hari yang berlaku setelah pemberitahuan
+      tertulis;
+  (b) Penipuan, pemberian keterangan palsu secara sengaja, pemalsuan,
+      penggelapan, atau penyalahgunaan identitas Pemegang Hak maupun MeInsert
+      yang berkaitan dengan izin tersebut;
+  (c) Indikasi spesifik dan kredibel mengenai tindakan melawan hukum yang
+      serius, insiden keamanan serius, atau tindakan yang menimbulkan risiko
+      hukum substansial dan berkaitan langsung dengan kegiatan yang diizinkan,
+      yang dapat menjadi dasar penangguhan sementara selama pemeriksaan
+      berlangsung;
+  (d) Putusan pengadilan berkekuatan hukum tetap atau bukti andal lainnya
+      yang menetapkan adanya pelanggaran serius atau kegiatan melawan hukum yang
+      relevan dengan izin tersebut; atau
+  (e) Alasan pengakhiran lain yang secara tegas disepakati dalam perjanjian
+      komersial tertulis.
+
+Indikasi kredibel mengenai tindakan serius dapat menjadi dasar penangguhan
+sementara yang proporsional selama investigasi atau proses hukum berlangsung.
+Hal tersebut tidak dengan sendirinya membuktikan kesalahan atau membenarkan
+pengakhiran permanen tanpa pembuktian lebih lanjut. Pihak yang terdampak
+harus diberi kesempatan yang wajar untuk memberikan tanggapan, dengan tetap
+memperhatikan risiko mendesak dan hukum yang berlaku.
+
+Jika tuduhan serius tidak terbukti atau dasar penangguhan sudah tidak ada,
+penangguhan wajib ditinjau dan izin dipulihkan jika sesuai dengan perjanjian.
+
+Perjanjian komersial tertulis sebaiknya mengatur akibat penangguhan atau
+pengakhiran, termasuk biaya yang belum dibayar, kewajiban yang telah timbul,
+transisi pengguna, penanganan data, dan masa penghentian bertahap yang
+diizinkan. Hak dan kewajiban yang telah timbul sebelum pengakhiran tetap
+diselesaikan berdasarkan perjanjian dan hukum yang berlaku.
+
+--------------------------------------------------------------------------------
+11. PENAFIAN JAMINAN DAN PEMBATASAN TANGGUNG JAWAB
+--------------------------------------------------------------------------------
+
+Sejauh diizinkan secara maksimal oleh hukum yang berlaku, MeInsert disediakan
+"SEBAGAIMANA ADANYA" dan "SEBAGAIMANA TERSEDIA", tanpa jaminan atau ketentuan
+dalam bentuk apa pun, baik tersurat, tersirat, maupun berdasarkan
+undang-undang, termasuk jaminan kelayakan jual, kesesuaian untuk tujuan
+tertentu, kepemilikan, tidak adanya pelanggaran hak, keakuratan, ketersediaan,
+atau operasi tanpa gangguan.
+
+Sejauh diizinkan secara maksimal oleh hukum yang berlaku, Pemegang Hak dan
+Kontributor tidak bertanggung jawab atas kerugian tidak langsung, insidental,
+khusus, teladan, punitif, atau konsekuensial, maupun kehilangan data,
+keuntungan, bisnis, goodwill, atau gangguan layanan yang timbul dari atau
+berkaitan dengan MeInsert atau lisensi ini.
+
+Tidak ada ketentuan dalam lisensi ini yang mengecualikan atau membatasi
+tanggung jawab, hak, atau upaya hukum yang menurut hukum tidak dapat
+dikecualikan atau dibatasi, termasuk tanggung jawab yang timbul dari penipuan
+atau kesengajaan apabila pembatasan tersebut dilarang oleh hukum.
+
+Anda bertanggung jawab untuk mengevaluasi MeInsert sebelum menerapkannya,
+menjaga pencadangan dan kontrol keamanan yang sesuai, serta mematuhi hukum
+yang berlaku terhadap penggunaan Anda.
+
+--------------------------------------------------------------------------------
+12. HUKUM YANG BERLAKU DAN SENGKETA
+--------------------------------------------------------------------------------
+
+Lisensi ini dan kewajiban non-kontraktual yang timbul dari atau berkaitan
+dengannya diatur oleh hukum Republik Indonesia, tanpa mengurangi perlindungan
+hukum wajib yang berlaku di yurisdiksi lain dan tidak dapat dikesampingkan
+secara sah.
+
+Para pihak terlebih dahulu harus berupaya dengan itikad baik untuk
+menyelesaikan sengketa melalui pembahasan langsung. Jika sengketa tidak
+terselesaikan dalam waktu tiga puluh (30) hari kalender sejak pemberitahuan
+tertulis mengenai sengketa, salah satu pihak boleh mengajukan perkara ke
+pengadilan yang memiliki yurisdiksi berwenang di Republik Indonesia, dengan
+tetap tunduk pada aturan yurisdiksi wajib.
+
+Tidak ada ketentuan dalam bagian ini yang menghalangi pihak mana pun untuk
+meminta tindakan sementara atau perlindungan mendesak dari pengadilan yang
+memiliki yurisdiksi yang tepat apabila diperlukan.
+
+--------------------------------------------------------------------------------
+13. BAHASA
+--------------------------------------------------------------------------------
+
+Lisensi ini diterbitkan dalam Bahasa Inggris dan Bahasa Indonesia. Versi
+Bahasa Inggris merupakan versi yang berlaku dan harus diutamakan apabila
+terdapat ketidaksesuaian, ketidakjelasan, atau perbedaan penafsiran antara
+kedua versi.
+
+Versi Bahasa Indonesia disediakan untuk kemudahan pemahaman. Versi tersebut
+harus ditafsirkan secara konsisten dengan versi Bahasa Inggris dan tidak boleh
+digunakan untuk memperluas, mengurangi, atau bertentangan dengan teks Bahasa
+Inggris.
+
+--------------------------------------------------------------------------------
+14. KETENTUAN UMUM
+--------------------------------------------------------------------------------
+
+14.1 Tidak ada pengesampingan hak
+
+Kegagalan atau keterlambatan Pemegang Hak dalam menegakkan suatu ketentuan
+tidak menghapus hak untuk menegakkan ketentuan tersebut di kemudian hari.
+
+14.2 Keterpisahan ketentuan
+
+Jika suatu ketentuan dinyatakan tidak sah atau tidak dapat diberlakukan,
+ketentuan tersebut hanya akan dibatasi atau dipisahkan sejauh diperlukan.
+Ketentuan lainnya tetap berlaku sejauh diizinkan oleh hukum.
+
+14.3 Keseluruhan lisensi untuk penggunaan yang tercakup
+
+Lisensi ini menetapkan izin dan ketentuan yang berlaku terhadap bagian
+MeInsert yang tercakup dalam suatu rilis yang secara tegas mengadopsinya.
+Izin Komersial tertulis terpisah dapat melengkapi lisensi ini untuk kegiatan
+dan pihak yang disebutkan di dalamnya.
+
+14.4 Perubahan lisensi
+
+Pemegang Hak boleh menerbitkan lisensi revisi untuk rilis MeInsert
+berikutnya. Revisi tidak mengubah secara retroaktif ketentuan yang berlaku
+terhadap salinan yang telah diterima, kecuali penerima menyetujuinya secara
+terpisah atau hukum yang berlaku mewajibkannya.
+
+14.5 Kontak
+
+Pertanyaan dan permohonan Izin Komersial dapat dikirimkan kepada:
+
+Mifada (mifada2543)
+Email: mifada2543@gmail.com
