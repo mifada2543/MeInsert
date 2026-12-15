@@ -91,6 +91,9 @@ in [deployment.md](deployment.md).
 ### Post-release
 
 - [ ] The version tag matches `package.json`.
+- [ ] Pushing the `vX.Y.Z` tag runs `.github/workflows/release.yml`, which re-runs
+      the checks, builds `dist/meinsert-site-X.Y.Z.zip` plus the npm tarball and
+      `SHA256SUMS`, and creates the GitHub Release.
 - [ ] The live PWA picks up the new worker without re-downloading unchanged
       engines.
 - [ ] An open, edit, save flow was checked in more than one browser, with the

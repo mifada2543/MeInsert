@@ -1,0 +1,41 @@
+# MeInsert — Edit metadata file tanpa upload, 100% di browser.
+# Copyright (C) 2026 mifada2543 — MeInsert Source-Available License v1.0 (see LICENSE) — Source: https://github.com/mifada2543/meinsert
+# reference build: MeInsert TWVJbnNlcnQ6bWlmYWRhMjU0MzoyMDI2
+name: Release
+on:
+  push:
+    tags: [ "v*" ]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Tag rilis yang sudah ada (mis. v2.2.1)"
+        required: true
+permissions:
+  contents: write
+jobs:
+  release:
+    name: Build and publish release assets
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      with:
+        ref: ${{ inputs.tag || github.ref }}
+    - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+      with:
+        node-version: '22'
+        cache: npm
+    - run: npm ci
+    - name: Project checks
+      run: npm run test:fast
+    - name: Build static site ZIP and npm tarball
+      run: |
+        node scripts/build-release.mjs
+        npm pack --pack-destination dist
+        cd dist
+        sha256sum * > SHA256SUMS
+        cat SHA256SUMS
+    - name: Create GitHub release
+      env:
+        GH_TOKEN: ${{ github.token }}
+        TAG: ${{ inputs.tag || github.ref_name }}
+      run: gh release create "$TAG" dist/*.zip dist/*.tgz dist/SHA256SUMS --title "MeInsert $TAG" --generate-notes --verify-tag

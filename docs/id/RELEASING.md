@@ -90,6 +90,9 @@ lengkap ada di [deployment.md](deployment.md).
 ### Pasca-rilis
 
 - [ ] Tag versi sesuai dengan `package.json`.
+- [ ] Push tag `vX.Y.Z` menjalankan `.github/workflows/release.yml`, yang
+      mengulang pengecekan, membangun `dist/meinsert-site-X.Y.Z.zip` beserta
+      tarball npm dan `SHA256SUMS`, lalu membuat GitHub Release.
 - [ ] PWA live mengambil worker baru tanpa mengunduh ulang engine yang tidak
       berubah.
 - [ ] Alur buka, edit, save sudah dicek di lebih dari satu browser, dengan
