@@ -10,6 +10,7 @@ mengikuti [Semantic Versioning](https://semver.org/lang/id/).
 
 ## Daftar isi
 
+- [2.2.4 — 2026-12-15](#224--2026-12-15)
 - [2.2.3 — 2026-12-15](#223--2026-12-15)
 - [2.2.2 — 2026-12-15](#222--2026-12-15)
 - [2.2.1 — 2026-12-15](#221--2026-12-15)
@@ -26,6 +27,20 @@ mengikuti [Semantic Versioning](https://semver.org/lang/id/).
 - [1.4.1 — 2026-11-21](#141--2026-11-21)
 - [1.4.0 — 2026-11-21](#140--2026-11-21)
 - [1.3.0 — 2026-11-18](#130--2026-11-18)
+
+## [2.2.4] — 2026-12-15
+
+### Changed
+
+- Versi naik ke **2.2.4** setelah 2.2.3 terbit di npm, dengan cache shell
+  `meinsert-v91` karena label versi di `about.html` berubah; cache engine tetap
+  `meinsert-engine-v12`. Tidak ada perubahan perilaku aplikasi.
+
+### Fixed
+
+- Tes npm menjalankan `bin/meinsert.js` lewat Node di Windows, sehingga job
+  `npm-package` tidak lagi gagal dengan `EFTYPE`. Perbaikan ini hanya menyentuh
+  harness tes dan tidak mengubah isi paket yang diterbitkan.
 
 ## [2.2.3] — 2026-12-15
 
