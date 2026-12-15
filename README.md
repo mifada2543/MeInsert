@@ -14,7 +14,7 @@ Tanpa server. Tanpa upload. Tanpa akun.
 [Demo langsung](https://meinsert.my.id/) · [Editor satu file](https://meinsert.my.id/single.html) · [Mode batch](https://meinsert.my.id/batch.html) · [Dokumentasi](#dokumentasi-lanjutan)
 
 [![CI](https://github.com/mifada2543/meinsert/actions/workflows/ci.yml/badge.svg)](https://github.com/mifada2543/meinsert/actions/workflows/ci.yml)
-[![Versi](https://img.shields.io/badge/version-v2.2.3-blue?style=flat-square)](https://github.com/mifada2543/meinsert/blob/main/package.json)
+[![Versi](https://img.shields.io/badge/version-v2.2.4-blue?style=flat-square)](https://github.com/mifada2543/meinsert/blob/main/package.json)
 [![Lisensi](https://img.shields.io/badge/Lisensi-Source_Available-orange?style=flat-square)](https://github.com/mifada2543/meinsert/blob/main/LICENSE)
 [![Client-side](https://img.shields.io/badge/100%25-client--side-lightgrey?style=flat-square)](#cara-memverifikasi-klaim-lokal)
 [![PWA](https://img.shields.io/badge/PWA-offline--ready-7B3FF2?style=flat-square)](https://meinsert.my.id/)
@@ -278,7 +278,7 @@ Prasyarat: Node.js 18.3 atau lebih baru. CLI hanya menyajikan file situs statis 
 ```bash
 npm install -g @mifada2543/meinsert
 meinsert
-# MeInsert 2.2.3 siap di http://127.0.0.1:8000/
+# MeInsert 2.2.4 siap di http://127.0.0.1:8000/
 ```
 
 Instalasi lokal dalam proyek juga didukung:
