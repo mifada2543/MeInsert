@@ -39,9 +39,11 @@ editing `sw.js` already triggers `install`. The list `KNOWN_OPTIONAL_URLS` must
 equal the union of `OFFLINE_FEATURES[*].urls`; the offline manifest test checks
 this.
 
-For v2.2.1, the active markers are shell `meinsert-v88` and engine
-`meinsert-engine-v12`; v2.2.0 used shell `meinsert-v87` and engine v12, and
-v2.1.4 used shell `meinsert-v85` and engine v10. The Office adapter belongs to
+For v2.2.3, the active markers are shell `meinsert-v90` and engine
+`meinsert-engine-v12`; v2.2.2 used shell `meinsert-v89` and engine v12, v2.2.1
+used shell `meinsert-v88` and engine v12, v2.2.0 used shell `meinsert-v87` and
+engine v12, and v2.1.4 used shell `meinsert-v85` and engine v10. The Office
+adapter belongs to
 the optional Office pack.
 Migration from v11 or v10 refreshes `formats/image.js`, `formats/mp4.js`,
 `engines/exiftool.js`, and the vendored ExifTool loader while reusing unchanged
@@ -61,18 +63,23 @@ npm run check:assets
 node --test tests/unit/readme-parity.test.js
 npm run test:e2e:all
 npm run test:compat
+mkdir -p dist && npm pack --pack-destination dist
+node tests/npm/package-smoke.mjs
+node tests/npm/browser-smoke.mjs   # requires Chrome
 ```
 
 - [ ] The target version is set in `package.json` and both lock file fields.
 - [ ] Both README badges show that version.
 - [ ] `CACHE_VERSION` equals `CURRENT_VERSION`; `ENGINE_VERSION` is consistent.
 - [ ] Changed optional assets are refreshed, not copied stale during migration;
-      run `node --test tests/unit/office-cache-migration.test.js` for v10→v11,
-      v9→v11, and cumulative refresh from older versions.
+      run `node --test tests/unit/office-cache-migration.test.js` for the
+      v11→v12 chain and cumulative refresh from v10 and older.
 - [ ] CSS and policy generators were run when their sources changed.
 - [ ] New known losses are recorded in
       [LIMITATIONS.md](LIMITATIONS.md).
 - [ ] `CHANGELOG.md` and [launch notes](launch-notes.md) are updated.
+- [ ] The npm tarball from `npm pack` is tested: version, allowlist, HTTP,
+      occupied port, and the browser flow from the installed package.
 - [ ] No new DNS or hosting change is required by the release.
 
 ### Deploy and host
@@ -100,6 +107,8 @@ in [deployment.md](deployment.md).
       Network panel still showing same-origin requests only.
 - [ ] [Launch notes](launch-notes.md) are used by the owner for repository
       metadata and announcements; CI never publishes those drafts.
+- [ ] Publishing to the npm registry, if desired, is done **manually** from the
+      audited tarball; no workflow runs `npm publish`.
 
 ### Policy note
 

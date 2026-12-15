@@ -177,6 +177,39 @@ never as `PASS`.
 - Results depend on the Chrome/Playwright version; `SKIP` is a legitimate
   result and is reported, not counted as a pass.
 
+### 5. Local CLI server (`npx @mifada2543/meinsert`)
+
+The npm package only wraps the same static files in a small Node server; it adds
+no application code and no runtime dependencies. Its security boundaries:
+
+- The server binds **`127.0.0.1:8000`** by default. A non-loopback address is
+  used only when `--host` is given explicitly, and without HTTPS the server
+  warns that the site is reachable from the network. An empty `--host`, or one
+  containing whitespace, slashes, or `*`, is rejected.
+- Only `GET` and `HEAD` are served. Paths pass the `SITE_FILES`/`SITE_PREFIXES`
+  allowlist and then `realpath`; traversal, encoded separators, null bytes, and
+  symlinks pointing outside the package are rejected with `404` or `400` and
+  never served. Internal names such as `package.json` or `bin/meinsert.js`
+  cannot be downloaded.
+- `--cert`/`--key` must be supplied together. Files are read as buffers, checked
+  for a PEM marker, and private-key contents are never printed. HSTS is sent
+  only over HTTPS.
+- Headers come from `_headers`. The local header CSP removes the
+  `https://static.cloudflareinsights.com` directive because the CLI does not
+  inject the host beacon; the meta CSP and the policy for hosted pages are
+  unchanged.
+- Error responses use `Cache-Control: no-store` and keep the security headers.
+  `SIGINT`/`SIGTERM` shut the server down cleanly, and an occupied port is
+  reported as a clear error with a nonzero exit code.
+- `/LICENSE` is served because the HTML pages link to it.
+
+`tests/unit/cli.test.js` covers the allowlist, traversal, symlinks, MIME/cache,
+TLS, signals, and error messages. `tests/npm/package-smoke.mjs` repeats the key
+checks against a **real installed npm tarball** (including a global install),
+while `tests/npm/browser-smoke.mjs` drives read → edit → download in Chrome from
+that package. These tests do not replace a production-host audit and do not test
+the user's network firewall.
+
 ### Important note for the host owner
 
 > [!WARNING]

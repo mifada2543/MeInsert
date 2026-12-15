@@ -1,6 +1,6 @@
 # MeInsert — Kebijakan Penggunaan
 
-**Indonesia** · [English](TERMS-en.md) · [Privasi](PRIVACY.md) · [README](README.md)
+**Indonesia** · [English](TERMS-en.md) · [Privasi](PRIVACY.md) · [README](https://github.com/mifada2543/meinsert/blob/main/README.md)
 
 Terakhir diperbarui: **15 November 2026**.
 
@@ -67,7 +67,7 @@ preferensi browser, cache aplikasi, dan log akses hosting.
   Metadata yang bisa diedit bukan bukti keaslian dengan sendirinya.
 - Menulis ulang metadata dapat menghilangkan tag yang tidak didukung, mengubah
   struktur container, timestamp, atau durasi. Temuan integritas bukan jaminan
-  validitas semua konten. Lihat [keterbatasan](README.md#keterbatasan).
+  validitas semua konten. Lihat [keterbatasan](https://github.com/mifada2543/meinsert/blob/main/README.md#keterbatasan).
 - **Mengedit PDF bertanda tangan digital dapat membatalkan validitas tanda
   tangannya.** Mempertahankan byte tanda tangan bukan mempertahankan validitasnya.
   Gunakan salinan, simpan dokumen asli, dan lakukan verifikasi independen.

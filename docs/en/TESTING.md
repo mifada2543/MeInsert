@@ -39,6 +39,7 @@ Chrome/Chromium over CDP, and some use real-file fixtures.
 | E2E, all suites | `npm run test:e2e:all` | Every suite listed in `tests/e2e/run-all.mjs`, one shared Chrome process. |
 | Compatibility | `npm run test:compat` | Real files with real Workers and WASM; jobs are listed in `tests/compat/jobs.mjs`. |
 | Independent | `npm run test:audit`, `npm run test:independent:office`, `npm run test:independent:audio` | Out-of-browser verification; artifacts go to an OS temporary directory. |
+| npm package | `npm run test:package`, `npm run test:package:browser` | Install the real tarball, audit the server/allowlist/TLS/signals, and run the browser flow. |
 | Static | `npm run lint`, `npm run check:css`, `npm run check:policies`, `npm run check:assets` | Bundles, policy pages, vendored assets, and README parity. |
 
 Detailed harness notes live in
@@ -61,6 +62,8 @@ npm run test:cut          # audio/video range-cut suite only
 npm run test:history      # change-history / rollback suite only
 npm run test:timed-text   # lyrics/subtitle editor suite only
 npm run test:compat       # real-file harness
+npm run test:package      # install the real npm tarball, audit the server
+npm run test:package:browser # browser flow from the tarball (needs Chrome)
 npm run fixtures:generate # regenerate optional fixtures
 ```
 
@@ -125,6 +128,29 @@ physical phone. The offline-real scenario from v8 to the active engine checks
 server requests to prove that Office is refreshed without downloading WASM/media
 again, then opens Office offline. In v2.1.4, image and the ExifTool bridge are also
 refreshed.
+
+### npm package tests
+
+Package tests use the tarball produced by `npm pack`, not the working tree, so
+`files`, `bin`, and the published contents are exercised as users receive them:
+
+```bash
+npm pack --pack-destination dist
+node tests/npm/package-smoke.mjs
+node tests/npm/browser-smoke.mjs   # requires Chrome
+```
+
+`package-smoke.mjs` installs the tarball in a temporary directory (local and
+global), runs `meinsert --version`, then checks the HTTP server: 21 required
+public paths, `404` for internal files (`package.json`, `bin/meinsert.js`),
+rejection of an occupied port, and a clean `SIGTERM` exit. `browser-smoke.mjs`
+opens pages from the tarball, verifies CSS, fonts, and the service worker load,
+runs a Worker plus Brotli WASM, edits the title, downloads the result, and
+confirms the original file is unchanged with no external requests or uploads.
+On Windows, CI runs `package-smoke.mjs --skip-global` because global shims
+differ; the browser flow remains Linux-only. CI covers Node 22, Node 18.3.0,
+and Windows 22; paths not run locally are reported as CI evidence, not local
+evidence.
 
 ### Selection and sharding
 

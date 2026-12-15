@@ -10,6 +10,8 @@ mengikuti [Semantic Versioning](https://semver.org/lang/id/).
 
 ## Daftar isi
 
+- [2.2.3 — 2026-12-15](#223--2026-12-15)
+- [2.2.2 — 2026-12-15](#222--2026-12-15)
 - [2.2.1 — 2026-12-15](#221--2026-12-15)
 - [2.2.0 — 2026-12-14](#220--2026-12-14)
 - [2.1.4 — 2026-12-06](#214--2026-12-06)
@@ -24,6 +26,72 @@ mengikuti [Semantic Versioning](https://semver.org/lang/id/).
 - [1.4.1 — 2026-11-21](#141--2026-11-21)
 - [1.4.0 — 2026-11-21](#140--2026-11-21)
 - [1.3.0 — 2026-11-18](#130--2026-11-18)
+
+## [2.2.3] — 2026-12-15
+
+### Changed
+
+- Versi naik ke **2.2.3** sebagai penerbitan ulang setelah 2.2.2 ditarik dari
+  npm; nomor versi 2.2.2 tidak dapat dipakai lagi. Isi aplikasi sama dengan
+  2.2.2. Cache shell naik ke `meinsert-v90` karena label versi di `about.html`
+  berubah; cache engine tetap `meinsert-engine-v12`.
+
+### Fixed
+
+- `tests/npm/package-smoke.mjs` dan `tests/npm/browser-smoke.mjs` tidak lagi
+  menganggap flag `--skip-global`/`--keep` sebagai path tarball. Job Windows
+  `npm-package` kini menerima argumen dengan benar.
+
+## [2.2.2] — 2026-12-15
+
+> Versi ini sempat terbit di npm lalu ditarik dan tidak dapat diterbitkan
+> ulang; gunakan [2.2.3](#223--2026-12-15).
+
+### Changed
+
+- Versi naik ke **2.2.2** dan cache shell ke `meinsert-v89` karena label versi
+  di `about.html` berubah; cache engine tetap `meinsert-engine-v12`. Arsitektur
+  lokal-first, `127.0.0.1` sebagai default, dan tidak adanya dependensi runtime
+  tidak berubah.
+- Metadata npm dilengkapi: `author`, `repository`, `homepage`, `bugs`,
+  `keywords`, dan `engines.node: ">=18.3.0"` yang selaras dengan
+  `package-lock.json`. Tarball
+  memuat `LICENSE` — sebelumnya tidak ikut padahal halaman menautkannya — dan
+  tetap mengecualikan `.wasm` ExifTool 22 MB yang tidak terkompresi; hanya
+  `.wasm.br` yang dikirim. `files` kini diuji terhadap tarball nyata.
+- README dan README-en memakai tautan dokumentasi absolut ke GitHub serta gambar
+  dari `https://meinsert.my.id/`, sehingga tautan di halaman npm tidak rusak.
+  Contoh pemasangan lokal/global dan catatan batas keamanan CLI ditambahkan.
+- Server CLI diperketat: `--host` kosong, berisi spasi/garis miring, atau `*`
+  ditolak; alamat non-loopback hanya dipakai bila diminta eksplisit dan memicu
+  peringatan akses jaringan. Header CSP lokal membuang direktif beacon
+  Cloudflare yang tidak disuntikkan CLI, sementara meta CSP dan kebijakan
+  halaman yang di-host tetap sama.
+  `--cert`/`--key` divalidasi sebagai PEM tanpa mencetak isi private key, HSTS
+  hanya dikirim pada HTTPS, dan `/LICENSE` disajikan.
+- Respons error memakai `Cache-Control: no-store` dan tetap membawa header
+  keamanan; port yang sudah dipakai dilaporkan jelas dengan exit code nonzero;
+  `SIGINT`/`SIGTERM` menutup server dengan rapi. Stat berkas yang gagal tidak
+  lagi menjadi error 500.
+- Tautan halaman yang salah di `TERMS.md` dan `TERMS-en.md` diperbaiki, lalu
+  `Terms.html` diregenerasi.
+
+### Added
+
+- `tests/unit/package-metadata.test.js` memeriksa metadata npm, `files`, dan
+  berkas runtime yang wajib ikut terbit.
+- `tests/unit/cli.test.js` diperluas menjadi 22 tes: allowlist, traversal dan
+  separator terenkode, symlink keluar paket, MIME/cache, TLS, sinyal, dan pesan
+  error.
+- `tests/npm/package-smoke.mjs` memasang tarball nyata (lokal dan global),
+  menjalankan `meinsert --version`, mengaudit path publik dan internal, port
+  terpakai, serta `SIGTERM`. `tests/npm/browser-smoke.mjs` menguji alur baca →
+  edit → unduh di Chrome dari tarball, termasuk Worker + WASM Brotli, dan
+  memastikan tidak ada request eksternal atau upload.
+- CI mendapat job `npm-package` (Node 22, Node 18.3.0, Windows 22) dan
+  `npm-package-browser` (Chrome); workflow rilis mengaudit tarball. Tidak ada
+  langkah `npm publish` otomatis; workflow rilis hanya membuat GitHub Release
+  dari tag yang didorong.
 
 ## [2.2.1] — 2026-12-15
 

@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="assets/img/icon-512.webp" alt="Logo MeInsert" width="112" height="112" />
+<img src="https://meinsert.my.id/assets/img/icon-512.webp" alt="Logo MeInsert" width="112" height="112" />
 
 # MeInsert
 
@@ -9,17 +9,17 @@
 Baca dan tulis metadata gambar, PDF, audio, video, dan dokumen Office langsung di perangkat Anda.<br />
 Tanpa server. Tanpa upload. Tanpa akun.
 
-**Bahasa Indonesia** · [English](README-en.md)
+**Bahasa Indonesia** · [English](https://github.com/mifada2543/meinsert/blob/main/README-en.md)
 
 [Demo langsung](https://meinsert.my.id/) · [Editor satu file](https://meinsert.my.id/single.html) · [Mode batch](https://meinsert.my.id/batch.html) · [Dokumentasi](#dokumentasi-lanjutan)
 
 [![CI](https://github.com/mifada2543/meinsert/actions/workflows/ci.yml/badge.svg)](https://github.com/mifada2543/meinsert/actions/workflows/ci.yml)
-[![Versi](https://img.shields.io/badge/version-v2.2.1-blue?style=flat-square)](./package.json)
-[![Lisensi](https://img.shields.io/badge/Lisensi-Source_Available-orange?style=flat-square)](./LICENSE)
+[![Versi](https://img.shields.io/badge/version-v2.2.3-blue?style=flat-square)](https://github.com/mifada2543/meinsert/blob/main/package.json)
+[![Lisensi](https://img.shields.io/badge/Lisensi-Source_Available-orange?style=flat-square)](https://github.com/mifada2543/meinsert/blob/main/LICENSE)
 [![Client-side](https://img.shields.io/badge/100%25-client--side-lightgrey?style=flat-square)](#cara-memverifikasi-klaim-lokal)
 [![PWA](https://img.shields.io/badge/PWA-offline--ready-7B3FF2?style=flat-square)](https://meinsert.my.id/)
 
-![Pratinjau antarmuka MeInsert](assets/img/og-image.jpg)
+![Pratinjau antarmuka MeInsert](https://meinsert.my.id/assets/img/og-image.jpg)
 
 </div>
 
@@ -27,7 +27,7 @@ Tanpa server. Tanpa upload. Tanpa akun.
 
 **Baru di v2.0** · preset metadata lokal, cari/ganti dan penomoran trek di Batch,
 proses langsung ke ZIP pada browser yang mendukung, raw diff setelah verifikasi,
-serta metadata EPUB dan SVG. Lihat [catatan batas fitur](docs/id/LIMITATIONS.md#meinsert-20).
+serta metadata EPUB dan SVG. Lihat [catatan batas fitur](https://github.com/mifada2543/meinsert/blob/main/docs/id/LIMITATIONS.md#meinsert-20).
 
 Semua mode berjalan di browser Anda, tanpa akun.
 
@@ -37,7 +37,7 @@ Semua mode berjalan di browser Anda, tanpa akun.
 | Edit **banyak file** sekaligus | [Mode batch](https://meinsert.my.id/batch.html) | Hasil berupa ZIP dan laporan JSON/CSV. |
 | **Bersihkan metadata** dari berkas | [Bersihkan metadata](https://meinsert.my.id/index.html?clean=1) | Hapus GPS/EXIF sensitif atau pilih tag per kategori. |
 
-Menjalankan salinan lokal? Lihat [Instalasi CLI (npm)](#instalasi-cli-npm) atau [Instalasi cepat](#instalasi-cepat-xampp). Halaman lokal: [`single.html`](./single.html) · [`batch.html`](./batch.html) · [`index.html?clean=1`](./index.html?clean=1).
+Menjalankan salinan lokal? Lihat [Instalasi CLI (npm)](#instalasi-cli-npm) atau [Instalasi cepat](#instalasi-cepat-xampp). Halaman lokal: [`single.html`](https://meinsert.my.id/single.html) · [`batch.html`](https://meinsert.my.id/batch.html) · [`index.html?clean=1`](https://meinsert.my.id/index.html?clean=1).
 
 ## Daftar isi
 
@@ -81,7 +81,7 @@ Format dikenali dari **isi berkas**, bukan hanya ekstensi, sehingga berkas yang 
 | Video | MP4 / M4A / MOV, MKV / WebM | ItemList + XMP (ExifTool); Matroska SimpleTag (remux lossless) |
 | Office | DOCX, XLSX, PPTX, ODT, ODS, ODP | Hanya menambal bagian XML metadata; semua entri ZIP lain diverifikasi byte-for-byte |
 
-Detail teknis dan batas tiap format ada di [dokumentasi keterbatasan](docs/id/LIMITATIONS.md).
+Detail teknis dan batas tiap format ada di [dokumentasi keterbatasan](https://github.com/mifada2543/meinsert/blob/main/docs/id/LIMITATIONS.md).
 
 ### GPS & metadata IPTC/XMP
 
@@ -112,7 +112,7 @@ ekstensi, aplikasi menampilkan peringatan bahwa identitas format belum pasti.
 CinemaDNG di dalam kontainer MOV/MKV tetap memakai adapter `mp4`/`mkv`, bukan
 adapter RAW. Semua alur tetap berjalan di perangkat Anda dan berfungsi offline
 setelah cache terpasang; tidak ada yang diunggah. Detail ada di
-[dokumentasi keterbatasan](docs/id/LIMITATIONS.md).
+[dokumentasi keterbatasan](https://github.com/mifada2543/meinsert/blob/main/docs/id/LIMITATIONS.md).
 
 ### Sampul / thumbnail
 
@@ -142,7 +142,7 @@ Tombol **Lirik & Subtitle** di editor membuka editor dua kolom: pratinjau media 
 | MP4 / M4A | `©lyr` + track WebVTT |
 | MKV / WebM | Track WebVTT |
 
-Blok `STYLE` dan cue settings ikut ditulis. Warna dan latar dijamin pada pratinjau dan file `.vtt`; pemutar internal mungkin berbeda. Detail ada di [dokumentasi keterbatasan](docs/id/LIMITATIONS.md).
+Blok `STYLE` dan cue settings ikut ditulis. Warna dan latar dijamin pada pratinjau dan file `.vtt`; pemutar internal mungkin berbeda. Detail ada di [dokumentasi keterbatasan](https://github.com/mifada2543/meinsert/blob/main/docs/id/LIMITATIONS.md).
 
 ### Potong audio/video
 
@@ -241,7 +241,7 @@ Klik **Simpan**, tinjau seluruh perubahan, lalu konfirmasi. Hasil dibaca ulang d
 - **Pratinjau media kontinu** — mengganti thumbnail atau membatalkan perubahan tidak menghentikan pratinjau audio/video.
 - **Pratinjau beranimasi** — buka/tutup halus, tidak menghentikan putar media, dan menghormati pengaturan pengurangan gerak di sistem.
 - **Nyaman di layar kecil** — tombol tema, bahasa, dan pengaturan masuk ke menu ☰ (berubah menjadi ✕ saat terbuka); tombol aksi utama tetap terlihat, pengaturan lain ada di panel **Opsi**.
-- **Halaman Tentang** — ringkasan prinsip, format yang didukung, dan tautan kebijakan dalam satu halaman ([`about.html`](about.html)).
+- **Halaman Tentang** — ringkasan prinsip, format yang didukung, dan tautan kebijakan dalam satu halaman ([`about.html`](https://meinsert.my.id/about.html)).
 - **Pemberitahuan kebijakan sekali konfirmasi** — cukup klik **Mengerti**; pilihan Anda disimpan di browser selama 30 hari.
 
 ### Offline dan penyimpanan
@@ -260,7 +260,7 @@ MeInsert menulis ulang metadata secara lokal dan memverifikasi hasilnya, tetapi 
 - **Format tertentu:** chapter dan attachment MKV/WebM umumnya tidak ikut terbawa; FLAC-in-Ogg dan Speex tidak didukung; PDF terenkripsi tidak didukung dan Office terenkripsi ditolak.
 - **Pemutar:** sebagian pemutar tidak menampilkan sampul Ogg/Opus atau warna subtitle yang tertanam.
 
-Rincian lengkap per format: [docs/id/LIMITATIONS.md](docs/id/LIMITATIONS.md).
+Rincian lengkap per format: [docs/id/LIMITATIONS.md](https://github.com/mifada2543/meinsert/blob/main/docs/id/LIMITATIONS.md).
 
 ## Bahasa antarmuka
 
@@ -269,29 +269,41 @@ Pilih **ID** (Indonesia) atau **EN** (English) di header beranda, editor satu fi
 - Pilihan disimpan secara lokal dengan kunci `meinsert-language`.
 - Tanpa preferensi, bahasa browser Indonesia/Inggris dipakai; bahasa lain memakai Indonesia sebagai fallback.
 - Pergantian bahasa tidak memuat ulang halaman dan tidak mengubah file, nilai metadata, atau skema laporan JSON/CSV.
-- Dokumentasi: **[Indonesia](README.md)** · **[English](README-en.md)**.
+- Dokumentasi: **[Indonesia](https://github.com/mifada2543/meinsert/blob/main/README.md)** · **[English](https://github.com/mifada2543/meinsert/blob/main/README-en.md)**.
 
 ## Instalasi CLI (npm)
 
-Prasyarat: Node.js 18.3 atau lebih baru. CLI hanya menyajikan file situs statis; semua pemrosesan berkas tetap di browser.
+Prasyarat: Node.js 18.3 atau lebih baru. CLI hanya menyajikan file situs statis yang sudah termasuk dalam paket; semua pemrosesan berkas tetap di browser. Paket npm diuji dari tarball hasil `npm pack`, bukan hanya dari source repository.
 
 ```bash
 npm install -g @mifada2543/meinsert
 meinsert
-# MeInsert 2.2.0 siap di http://127.0.0.1:8000/
+# MeInsert 2.2.3 siap di http://127.0.0.1:8000/
+```
+
+Instalasi lokal dalam proyek juga didukung:
+
+```bash
+npm install @mifada2543/meinsert
+npx meinsert
 ```
 
 ```bash
 meinsert -p 8080                                # port lain
 meinsert -H 127.0.0.1                           # alamat bind (default)
+meinsert -H 0.0.0.0                             # hanya bila ingin diakses dari jaringan
 meinsert --cert fullchain.pem --key privkey.pem # HTTPS langsung
-meinsert -h                                    # bantuan
-meinsert -v                                    # versi
+meinsert -h                                     # bantuan
+meinsert -v                                     # versi
 ```
 
 - Default `127.0.0.1:8000`; port divalidasi 1-65535 dan `--cert`/`--key` harus berpasangan.
-- Hanya `GET` dan `HEAD`. `package.json`, `bin/`, dotfile (kecuali `.well-known/security.txt`), dan `node_modules` selalu 404.
-- Browser hanya menganggap `localhost` sebagai secure context. Tanpa HTTPS, akses dari perangkat lain membuat Web Crypto mati dan gambar gagal dibaca; CLI memperingatkan bila bind ke selain localhost tanpa TLS.
+- Hanya `GET` dan `HEAD`. `package.json`, `bin/`, dotfile (kecuali `.well-known/security.txt`), `tests/`, `scripts/`, `docs/`, dan `node_modules` selalu 404.
+- `--host` kosong atau tidak valid ditolak. Bind ke `0.0.0.0` atau alamat non-loopback hanya bila diminta secara eksplisit; CLI memberi peringatan karena situs menjadi terbuka ke jaringan.
+- Browser hanya menganggap `localhost` sebagai secure context. Tanpa HTTPS, akses dari perangkat lain membuat Web Crypto mati dan gambar gagal dibaca; CLI memperingatkan bila bind ke selain loopback tanpa TLS.
+- File sertifikat dan private key divalidasi sebagai PEM. Isi private key tidak pernah dicetak ke log; pesan error hanya menyebut nama file.
+- Header CSP server lokal menghapus origin beacon Cloudflare yang disuntikkan host produksi. Paket npm tidak memuat beacon tersebut, jadi tidak ada skrip analitik yang diizinkan.
+- CLI tidak menyediakan autentikasi. Jalankan di localhost atau di belakang reverse proxy/TLS untuk akses jaringan; jangan mengeksposnya langsung ke internet.
 
 ### Reverse proxy HTTPS
 
@@ -341,7 +353,7 @@ git clone https://github.com/mifada2543/meinsert.git MeInsert
 # http://localhost/MeInsert/
 ```
 
-`npm install` **tidak** diperlukan untuk memakai aplikasi. Perintah `npm install` dan `npm run vendor` hanya dibutuhkan jika Anda **mengembangkan** atau memperbarui library (lihat [CONTRIBUTING.md](CONTRIBUTING.md)).
+`npm install` **tidak** diperlukan untuk memakai aplikasi. Perintah `npm install` dan `npm run vendor` hanya dibutuhkan jika Anda **mengembangkan** atau memperbarui library (lihat [CONTRIBUTING.md](https://github.com/mifada2543/meinsert/blob/main/CONTRIBUTING.md)).
 
 Gunakan menu browser **Install / Tambahkan ke layar utama** untuk memasang PWA.
 
@@ -354,7 +366,7 @@ Menjalankan server lokal tanpa XAMPP:
 npm run serve  # http://localhost:8000
 ```
 
-Catatan hosting: `.htaccess` untuk Apache/XAMPP, `_headers` untuk Netlify/Cloudflare Pages, dan GitHub Pages mengabaikan keduanya. Lihat [panduan deployment](docs/id/deployment.md).
+Catatan hosting: `.htaccess` untuk Apache/XAMPP, `_headers` untuk Netlify/Cloudflare Pages, dan GitHub Pages mengabaikan keduanya. Lihat [panduan deployment](https://github.com/mifada2543/meinsert/blob/main/docs/id/deployment.md).
 
 ## Cara memverifikasi klaim lokal
 
@@ -365,7 +377,7 @@ Catatan hosting: `.htaccess` untuk Apache/XAMPP, `_headers` untuk Netlify/Cloudf
 
 Aturan keamanan konten (`Content-Security-Policy`) dikirim lewat tag meta di enam halaman (`index`, `single`, `batch`, `about`, `privacy`, `Terms`) dan dikonfigurasi pula di `_headers` / `.htaccess` untuk host; direktif seperti `connect-src 'self'` membatasi koneksi jaringan dari halaman, dan `script-src` mengizinkan beacon Cloudflare yang disuntikkan host. Konfigurasi di repo hanya berlaku pada host yang mendukungnya; GitHub Pages mengabaikan keduanya, sehingga header HTTP produksi ditentukan di edge. Cek 2026-12-06 masih menunjukkan CSP HTTP hanya `frame-ancestors 'none'` tanpa `Permissions-Policy`; SEC-003 (temuan audit: CSP HTTP produksi belum lengkap) tetap terbuka.
 
-Panduan lengkap beserta penjelasan beacon analitik host produksi: [docs/id/security.md](docs/id/security.md). Pemeriksaan otomatis: `node tests/e2e/security.mjs`.
+Panduan lengkap beserta penjelasan beacon analitik host produksi: [docs/id/security.md](https://github.com/mifada2543/meinsert/blob/main/docs/id/security.md). Pemeriksaan otomatis: `node tests/e2e/security.mjs`.
 
 ## Dokumentasi lanjutan
 
@@ -373,22 +385,22 @@ Detail teknis dipisahkan dari README agar halaman ini tetap ringkas.
 
 | Dokumen | Isi |
 |---|---|
-| [Peta dokumentasi](docs/id/README.md) | Tempat mulai: dokumen, audiens, dan bahasanya. |
-| [Pemecahan masalah](docs/id/TROUBLESHOOTING.md) | Gejala umum, penyebab, dan tindakan aman. |
-| [Panduan pengujian](docs/id/TESTING.md) | Lapisan tes, perintah, dan variabel lingkungan. |
-| [Checklist rilis](docs/id/RELEASING.md) | Sinkronisasi versi dan cache untuk maintainer. |
-| [Arsitektur & struktur proyek](docs/id/ARCHITECTURE.md) | Alur kerja, modul, worker, dan WASM. |
-| [Keterbatasan & temuan kompatibilitas](docs/id/LIMITATIONS.md) | Batas per format, verifikasi, dan bukti harness. |
-| [Verifikasi klaim lokal](docs/id/security.md) | DevTools, mode pesawat, dan CSP. |
-| [Deployment & header hosting](docs/id/deployment.md) | `.htaccess`, `_headers`, GitHub Pages, dan cache `/sw.js`. |
-| [Halaman Tentang](about.html) | Penjelasan singkat untuk pengguna baru. |
-| [Catatan peluncuran](docs/id/launch-notes.md) | Ringkasan rilis. |
-| [Panduan kontribusi](CONTRIBUTING.md) | Aturan proyek, skrip npm, dan cara menambah format. |
-| [Catatan perubahan](CHANGELOG.md) | Riwayat perubahan. |
+| [Peta dokumentasi](https://github.com/mifada2543/meinsert/blob/main/docs/id/README.md) | Tempat mulai: dokumen, audiens, dan bahasanya. |
+| [Pemecahan masalah](https://github.com/mifada2543/meinsert/blob/main/docs/id/TROUBLESHOOTING.md) | Gejala umum, penyebab, dan tindakan aman. |
+| [Panduan pengujian](https://github.com/mifada2543/meinsert/blob/main/docs/id/TESTING.md) | Lapisan tes, perintah, dan variabel lingkungan. |
+| [Checklist rilis](https://github.com/mifada2543/meinsert/blob/main/docs/id/RELEASING.md) | Sinkronisasi versi dan cache untuk maintainer. |
+| [Arsitektur & struktur proyek](https://github.com/mifada2543/meinsert/blob/main/docs/id/ARCHITECTURE.md) | Alur kerja, modul, worker, dan WASM. |
+| [Keterbatasan & temuan kompatibilitas](https://github.com/mifada2543/meinsert/blob/main/docs/id/LIMITATIONS.md) | Batas per format, verifikasi, dan bukti harness. |
+| [Verifikasi klaim lokal](https://github.com/mifada2543/meinsert/blob/main/docs/id/security.md) | DevTools, mode pesawat, dan CSP. |
+| [Deployment & header hosting](https://github.com/mifada2543/meinsert/blob/main/docs/id/deployment.md) | `.htaccess`, `_headers`, GitHub Pages, dan cache `/sw.js`. |
+| [Halaman Tentang](https://meinsert.my.id/about.html) | Penjelasan singkat untuk pengguna baru. |
+| [Catatan peluncuran](https://github.com/mifada2543/meinsert/blob/main/docs/id/launch-notes.md) | Ringkasan rilis. |
+| [Panduan kontribusi](https://github.com/mifada2543/meinsert/blob/main/CONTRIBUTING.md) | Aturan proyek, skrip npm, dan cara menambah format. |
+| [Catatan perubahan](https://github.com/mifada2543/meinsert/blob/main/CHANGELOG.md) | Riwayat perubahan. |
 
 ## Pengembangan
 
-Prasyarat: Node.js 22. Instal dependensi pengembangan dengan `npm ci`. Aturan kontribusi lengkap ada di [CONTRIBUTING.md](CONTRIBUTING.md).
+Prasyarat: Node.js 22. Instal dependensi pengembangan dengan `npm ci`. Aturan kontribusi lengkap ada di [CONTRIBUTING.md](https://github.com/mifada2543/meinsert/blob/main/CONTRIBUTING.md).
 
 ### Perintah utama
 
@@ -429,25 +441,25 @@ CI membagi suite E2E ke 4 runner: `MEINSERT_E2E_SHARD=1/4 npm run test:e2e:all`.
 
 ## Lisensi
 
-**Kode aplikasi:** [MeInsert Source-Available License v1.0](./LICENSE) — Copyright (C) 2026 mifada2543.
+**Kode aplikasi:** [MeInsert Source-Available License v1.0](https://github.com/mifada2543/meinsert/blob/main/LICENSE) — Copyright (C) 2026 mifada2543.
 
 **Source:** [github.com/mifada2543/meinsert](https://github.com/mifada2543/meinsert). Tautan **Source** juga ada di footer setiap halaman.
 
-**Pemberitahuan:** [NOTICE.md](./NOTICE.md) (Indonesia) · [NOTICE-en.md](./NOTICE-en.md) (English).
+**Pemberitahuan:** [NOTICE.md](https://github.com/mifada2543/meinsert/blob/main/NOTICE.md) (Indonesia) · [NOTICE-en.md](https://github.com/mifada2543/meinsert/blob/main/NOTICE-en.md) (English).
 
 ### Atribusi pihak ketiga
 
-Library pihak ketiga yang dibundel tetap berada di bawah lisensi aslinya. Lihat [indeks atribusi](assets/THIRD_PARTY_LICENSES.md).
+Library pihak ketiga yang dibundel tetap berada di bawah lisensi aslinya. Lihat [indeks atribusi](https://github.com/mifada2543/meinsert/blob/main/assets/THIRD_PARTY_LICENSES.md).
 
 - **ExifTool 13.60** (Artistic/GPL), **@colorhythm/exiftool-wasm** (Apache-2.0) + **zeroperl** (MIT)
 - **Mediabunny** (MPL-2.0), **pdf-lib**, **browser-id3-writer**, **fflate** (MIT)
 - **Font IBM Plex** — SIL Open Font License 1.1
-- **MEeL — editor LRC & helper teks berirama** (MeInsert Source-Available License v1.0, © 2026 Mifada) — kode adaptasi dari MEeL-HUB untuk editor lirik/subtitle; rilis asli MEeL tetap AGPL-3.0. Daftar file sumber dan tujuan ada di [NOTICE.md](./NOTICE.md) dan [indeks atribusi](assets/THIRD_PARTY_LICENSES.md).
-- **Gambar merek** — karya asli proyek; lihat [provenance](assets/img/PROVENANCE.md).
+- **MEeL — editor LRC & helper teks berirama** (MeInsert Source-Available License v1.0, © 2026 Mifada) — kode adaptasi dari MEeL-HUB untuk editor lirik/subtitle; rilis asli MEeL tetap AGPL-3.0. Daftar file sumber dan tujuan ada di [NOTICE.md](https://github.com/mifada2543/meinsert/blob/main/NOTICE.md) dan [indeks atribusi](https://github.com/mifada2543/meinsert/blob/main/assets/THIRD_PARTY_LICENSES.md).
+- **Gambar merek** — karya asli proyek; lihat [provenance](https://github.com/mifada2543/meinsert/blob/main/assets/img/PROVENANCE.md).
 
 ### Lisensi dan monetisasi
 
-Lisensi ini bukan lisensi *open source*: Versi Asli boleh dipakai dan di-host untuk keperluan internal tanpa batas pengguna, sedangkan **Versi Modifikasi untuk penggunaan internal dibatasi maksimal tiga orang**. Hosting Publik boleh tanpa batas pengguna jika gratis, tanpa iklan, dan mematuhi kewajiban NOTICE. **Monetisasi hosting, akses, atau distribusi memerlukan izin tertulis terpisah** dari Pemegang Hak; pekerjaan jasa dengan MeInsert tetap diperbolehkan. Rilis sebelum lisensi ini tetap tunduk pada lisensi semula (§7 [LICENSE](./LICENSE)). Teks LICENSE yang mengikat; ringkasan lengkap ada di [NOTICE.md](./NOTICE.md) / [NOTICE-en.md](./NOTICE-en.md).
+Lisensi ini bukan lisensi *open source*: Versi Asli boleh dipakai dan di-host untuk keperluan internal tanpa batas pengguna, sedangkan **Versi Modifikasi untuk penggunaan internal dibatasi maksimal tiga orang**. Hosting Publik boleh tanpa batas pengguna jika gratis, tanpa iklan, dan mematuhi kewajiban NOTICE. **Monetisasi hosting, akses, atau distribusi memerlukan izin tertulis terpisah** dari Pemegang Hak; pekerjaan jasa dengan MeInsert tetap diperbolehkan. Rilis sebelum lisensi ini tetap tunduk pada lisensi semula (§7 [LICENSE](https://github.com/mifada2543/meinsert/blob/main/LICENSE)). Teks LICENSE yang mengikat; ringkasan lengkap ada di [NOTICE.md](https://github.com/mifada2543/meinsert/blob/main/NOTICE.md) / [NOTICE-en.md](https://github.com/mifada2543/meinsert/blob/main/NOTICE-en.md).
 
 ### Catatan penggunaan yang pantas
 
@@ -457,11 +469,11 @@ MeInsert hanya menyediakan *alat* untuk membaca dan menulis tag standar. Anda be
 
 | Dokumen | Halaman | Sumber |
 |---|---|---|
-| Kebijakan Penggunaan | [Halaman ID/EN](Terms.html) | [Indonesia](TERMS.md) · [English](TERMS-en.md) |
-| Kebijakan Privasi | [Halaman ID/EN](privacy.html) | [Indonesia](PRIVACY.md) · [English](PRIVACY-en.md) |
-| Keamanan | [SECURITY.md](SECURITY.md) | [security.txt](.well-known/security.txt) |
+| Kebijakan Penggunaan | [Halaman ID/EN](https://meinsert.my.id/Terms.html) | [Indonesia](https://github.com/mifada2543/meinsert/blob/main/TERMS.md) · [English](https://github.com/mifada2543/meinsert/blob/main/TERMS-en.md) |
+| Kebijakan Privasi | [Halaman ID/EN](https://meinsert.my.id/privacy.html) | [Indonesia](https://github.com/mifada2543/meinsert/blob/main/PRIVACY.md) · [English](https://github.com/mifada2543/meinsert/blob/main/PRIVACY-en.md) |
+| Keamanan | [SECURITY.md](https://github.com/mifada2543/meinsert/blob/main/SECURITY.md) | [security.txt](https://meinsert.my.id/.well-known/security.txt) |
 
-**Isi berkas, metadata yang diedit, sampul, dan hasil pemrosesan tidak dikirim atau diunggah ke server oleh engine aplikasi resmi.** Situs resmi menggunakan **Cloudflare Web Analytics** untuk statistik kunjungan halaman publik dan performa situs, bukan untuk membaca berkas atau perubahan metadata. Crawling mesin pencari tidak memerlukan analytics. Baca [Kebijakan Privasi](PRIVACY.md) dan [docs/id/security.md](docs/id/security.md) untuk rincian dan cara memverifikasi klaim pemrosesan lokal.
+**Isi berkas, metadata yang diedit, sampul, dan hasil pemrosesan tidak dikirim atau diunggah ke server oleh engine aplikasi resmi.** Situs resmi menggunakan **Cloudflare Web Analytics** untuk statistik kunjungan halaman publik dan performa situs, bukan untuk membaca berkas atau perubahan metadata. Crawling mesin pencari tidak memerlukan analytics. Baca [Kebijakan Privasi](https://github.com/mifada2543/meinsert/blob/main/PRIVACY.md) dan [docs/id/security.md](https://github.com/mifada2543/meinsert/blob/main/docs/id/security.md) untuk rincian dan cara memverifikasi klaim pemrosesan lokal.
 
 **Pemalsuan untuk menipu atau melakukan pelanggaran hukum dilarang.** Pelanggaran yang terbukti dapat dikenai sanksi sesuai hukum dan proses pihak berwenang; MeInsert tidak menjatuhkan hukuman otomatis. Kebijakan penggunaan tidak menambahkan pembatasan pada Lisensi MeInsert Source-Available v1.0.
 

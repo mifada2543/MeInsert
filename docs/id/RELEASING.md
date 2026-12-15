@@ -37,9 +37,11 @@ berubah. Menambah URL ke `SHELL_URLS` tidak selalu perlu bump, karena mengubah
 `sw.js` sudah memicu `install`. `KNOWN_OPTIONAL_URLS` harus sama dengan gabungan
 `OFFLINE_FEATURES[*].urls`; tes manifest offline memeriksanya.
 
-Untuk v2.2.1, penanda aktif adalah shell `meinsert-v88` dan engine
-`meinsert-engine-v12`; v2.2.0 memakai shell `meinsert-v87` dan engine v12, dan
-v2.1.4 memakai shell `meinsert-v85` dan engine v10.
+Untuk v2.2.3, penanda aktif adalah shell `meinsert-v90` dan engine
+`meinsert-engine-v12`; v2.2.2 memakai shell `meinsert-v89` dan engine v12,
+v2.2.1 memakai shell `meinsert-v88` dan engine v12, v2.2.0 memakai shell
+`meinsert-v87` dan engine v12, dan v2.1.4 memakai shell `meinsert-v85` dan
+engine v10.
 Adapter Office termasuk paket Office opsional. Migrasi dari v11 atau v10
 menyegarkan `formats/image.js`, `formats/mp4.js`, `engines/exiftool.js`, dan
 loader ExifTool yang di-vendor, sambil memakai ulang WASM/vendor/media yang
@@ -60,18 +62,23 @@ npm run check:assets
 node --test tests/unit/readme-parity.test.js
 npm run test:e2e:all
 npm run test:compat
+mkdir -p dist && npm pack --pack-destination dist
+node tests/npm/package-smoke.mjs
+node tests/npm/browser-smoke.mjs   # butuh Chrome
 ```
 
 - [ ] Versi target sudah ditetapkan di `package.json` dan dua field lock file.
 - [ ] Kedua badge README menampilkan versi tersebut.
 - [ ] `CACHE_VERSION` sama dengan `CURRENT_VERSION`; `ENGINE_VERSION` konsisten.
 - [ ] Aset opsional yang berubah disegarkan, bukan disalin basi saat migrasi;
-      jalankan `node --test tests/unit/office-cache-migration.test.js` untuk kasus
-      v10→v11, v9→v11, dan refresh kumulatif versi lebih lama.
+      jalankan `node --test tests/unit/office-cache-migration.test.js` untuk rantai
+      v11→v12 dan refresh kumulatif dari v10 ke bawah.
 - [ ] Generator CSS dan kebijakan dijalankan bila sumbernya berubah.
 - [ ] Kehilangan data baru dicatat di
       [LIMITATIONS.md](LIMITATIONS.md).
 - [ ] `CHANGELOG.md` dan [catatan peluncuran](launch-notes.md) diperbarui.
+- [ ] Tarball npm hasil `npm pack` sudah diuji: versi, allowlist, HTTP,
+      port terpakai, dan alur browser dari paket terpasang.
 - [ ] Tidak ada perubahan DNS atau hosting yang disyaratkan rilis ini.
 
 ### Deploy dan hosting
@@ -99,6 +106,8 @@ lengkap ada di [deployment.md](deployment.md).
       Network tetap hanya menampilkan permintaan same-origin.
 - [ ] [Catatan peluncuran](launch-notes.md) dipakai owner untuk metadata repo
       dan pengumuman; CI tidak pernah mempublikasikan draf tersebut.
+- [ ] Publikasi ke registry npm, bila diinginkan, dilakukan **manual** dari
+      tarball yang sudah diaudit; workflow tidak menjalankan `npm publish`.
 
 ### Catatan kebijakan
 
