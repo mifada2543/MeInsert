@@ -1,6 +1,6 @@
 # MeInsert — Acceptable Use Policy
 
-[Indonesia](TERMS.md) · **English** · [Privacy](PRIVACY-en.md) · [README](README-en.md)
+[Indonesia](TERMS.md) · **English** · [Privacy](PRIVACY-en.md) · [README](https://github.com/mifada2543/meinsert/blob/main/README-en.md)
 
 Last updated: **15 November 2026**.
 
@@ -67,7 +67,7 @@ contents, browser preferences, application caches, and hosting access logs.
   Editable metadata is not, by itself, evidence of authenticity.
 - Rewriting metadata may remove unsupported tags or change container structure,
   timestamps, or duration. Integrity findings do not guarantee all content is
-  valid. See the [limitations](README-en.md#limitations).
+  valid. See the [limitations](https://github.com/mifada2543/meinsert/blob/main/README-en.md#limitations).
 - **Editing a digitally signed PDF can invalidate its signature.** Preserving
   signature bytes does not preserve cryptographic validity. Work on copies,
   keep originals, and verify signatures independently.

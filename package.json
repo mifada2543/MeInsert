@@ -1,9 +1,35 @@
 {
   "name": "@mifada2543/meinsert",
-  "version": "2.2.1",
+  "version": "2.2.2",
   "license": "SEE LICENSE IN LICENSE",
   "description": "Insert and edit file metadata locally in your browser.",
+  "author": "mifada2543",
   "type": "module",
+  "homepage": "https://meinsert.my.id/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/mifada2543/meinsert.git"
+  },
+  "bugs": {
+    "url": "https://github.com/mifada2543/meinsert/issues"
+  },
+  "keywords": [
+    "metadata",
+    "metadata-editor",
+    "exif",
+    "iptc",
+    "xmp",
+    "id3",
+    "mp4",
+    "pdf",
+    "epub",
+    "office",
+    "browser",
+    "cli",
+    "offline",
+    "privacy",
+    "wasm"
+  ],
   "scripts": {
     "vendor": "node scripts/vendor.mjs",
     "build:css": "node scripts/build-css.mjs",
@@ -44,6 +70,8 @@
     "test:audit": "node tests/independent/audit-rerun.mjs",
     "test:independent:office": "node tests/independent/office-validation.mjs",
     "test:independent:audio": "node tests/independent/audio-validation.mjs",
+    "test:package": "node tests/npm/package-smoke.mjs",
+    "test:package:browser": "node tests/npm/browser-smoke.mjs",
     "fixtures:generate": "node tests/fixtures/generate.mjs"
   },
   "devDependencies": {
@@ -67,7 +95,7 @@
     "meinsert": "bin/meinsert.js"
   },
   "engines": {
-    "node": ">=18.3"
+    "node": ">=18.3.0"
   },
   "publishConfig": {
     "access": "public"

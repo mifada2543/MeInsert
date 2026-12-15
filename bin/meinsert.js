@@ -13,7 +13,6 @@ import { parseArgs } from 'node:util';
 export const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
 export const DEFAULT_PORT = 8000;
 export const DEFAULT_HOST = '127.0.0.1';
-export const LOOPBACK_HOSTS = new Set(['127.0.0.1', 'localhost', '::1']);
 export const SITE_FILES = new Set([
   'index.html',
   'single.html',
@@ -31,6 +30,7 @@ export const SITE_FILES = new Set([
   'TERMS-en.md',
   'PRIVACY.md',
   'PRIVACY-en.md',
+  'LICENSE',
   '.well-known/security.txt',
 ]);
 export const SITE_PREFIXES = ['assets/'];
@@ -69,7 +69,8 @@ Options:
 
 Without --cert/--key the site is served over HTTP. Browsers only treat
 localhost as a secure context, so use HTTPS (or a reverse proxy) when
-binding to another host.
+binding to another host. Binding to 0.0.0.0 (or another non-loopback
+address) exposes the site to your network; do it only when intended.
 `;
 const realRoots = new Map();
 
@@ -96,21 +97,34 @@ export function parseCliArgs(argv) {
     allowPositionals: false,
   });
   const portText = values.port ?? String(DEFAULT_PORT);
+  if (!/^\d+$/.test(portText)) {
+    throw new Error(`Port tidak valid: ${portText} (gunakan 1-65535).`);
+  }
   const port = Number(portText);
   if (!Number.isInteger(port) || port < 1 || port > 65535) {
     throw new Error(`Port tidak valid: ${portText} (gunakan 1-65535).`);
+  }
+  const host = values.host ?? DEFAULT_HOST;
+  if (!host || host.length > 253 || host.trim() !== host || /[\s/\\\0[\]]/.test(host) || host === '*') {
+    throw new Error(`Host tidak valid: ${host || '(kosong)'}.`);
   }
   if (Boolean(values.cert) !== Boolean(values.key)) {
     throw new Error('Opsi --cert dan --key harus dipakai berpasangan.');
   }
   return {
     port,
-    host: values.host ?? DEFAULT_HOST,
+    host,
     cert: values.cert ?? null,
     key: values.key ?? null,
     help: Boolean(values.help),
     version: Boolean(values.version),
   };
+}
+
+export function isLoopbackHost(host) {
+  const normalized = String(host || '').toLowerCase();
+  if (normalized === 'localhost' || normalized === '::1') return true;
+  return /^127(?:\.\d{1,3}){3}$/.test(normalized);
 }
 
 export function isAllowedSitePath(sitePath) {
@@ -138,11 +152,13 @@ export function parseSecurityHeaders(text) {
   return entries;
 }
 
-export function headersFor(entries, isHttps) {
+export function headersFor(entries, isHttps, { localOnly = false } = {}) {
   const headers = {};
   for (const [name, value] of entries) {
     if (!isHttps && name.toLowerCase() === 'strict-transport-security') continue;
-    headers[name] = value;
+    headers[name] = localOnly && name.toLowerCase() === 'content-security-policy'
+      ? value.replace(/\s*https:\/\/static\.cloudflareinsights\.com\b/g, '')
+      : value;
   }
   return headers;
 }
@@ -187,7 +203,12 @@ export async function resolveRequestPath(root, requestUrl) {
   }
   const rootPath = await realRootOf(root);
   if (resolved !== rootPath && !resolved.startsWith(rootPath + sep)) return { status: 404 };
-  const info = await stat(resolved);
+  let info;
+  try {
+    info = await stat(resolved);
+  } catch {
+    return { status: 404 };
+  }
   if (!info.isFile()) return { status: 404 };
   return { file: resolved, size: info.size };
 }
@@ -199,6 +220,7 @@ async function handleRequest(req, res, { root, securityHeaders }) {
       ...securityHeaders,
       'Content-Type': 'text/plain; charset=utf-8',
       'Content-Length': Buffer.byteLength(text),
+      'Cache-Control': 'no-store',
       ...extra,
     });
     res.end(req.method === 'HEAD' ? undefined : text);
@@ -219,14 +241,27 @@ async function handleRequest(req, res, { root, securityHeaders }) {
   createReadStream(found.file).on('error', () => res.destroy()).pipe(res);
 }
 
-export function createAppServer({ root = ROOT, isHttps = false, cert = null, key = null } = {}) {
+export function createAppServer({
+  root = ROOT,
+  isHttps = false,
+  cert = null,
+  key = null,
+  localOnly = true,
+} = {}) {
   const securityHeaders = headersFor(
     parseSecurityHeaders(readFileSync(join(root, '_headers'), 'utf8')),
     isHttps,
+    { localOnly },
   );
   const handler = (req, res) => {
     handleRequest(req, res, { root, securityHeaders }).catch(() => {
-      if (!res.headersSent) res.writeHead(500, { 'Content-Type': 'text/plain; charset=utf-8' });
+      if (!res.headersSent) {
+        res.writeHead(500, {
+          ...securityHeaders,
+          'Content-Type': 'text/plain; charset=utf-8',
+          'Cache-Control': 'no-store',
+        });
+      }
       res.end();
     });
   };
@@ -257,30 +292,68 @@ async function main() {
     return;
   }
   const isHttps = Boolean(options.cert);
-  if (!isHttps && !LOOPBACK_HOSTS.has(options.host)) {
-    console.warn('Peringatan: host bukan localhost dan HTTPS tidak aktif. Browser hanya menganggap localhost sebagai secure context, jadi Web Crypto dan pembacaan gambar bisa gagal.');
+  if (!isHttps && !isLoopbackHost(options.host)) {
+    console.warn('Peringatan: host bukan localhost dan HTTPS tidak aktif. Situs ini akan dapat diakses dari jaringan. Browser hanya menganggap localhost sebagai secure context, jadi Web Crypto dan pembacaan gambar bisa gagal.');
   }
   let server;
   try {
     server = createAppServer({
       root: ROOT,
       isHttps,
-      cert: isHttps ? readFileSync(options.cert) : null,
-      key: isHttps ? readFileSync(options.key) : null,
+      cert: isHttps ? readPemFile('Sertifikat --cert', options.cert, /-----BEGIN CERTIFICATE-----/) : null,
+      key: isHttps ? readPemFile('Private key --key', options.key, /-----BEGIN [A-Z0-9 ]*PRIVATE KEY-----/) : null,
     });
   } catch (error) {
     console.error(`meinsert: gagal menyiapkan server: ${error.message}`);
     process.exitCode = 1;
     return;
   }
+  let shuttingDown = false;
+  const shutdown = (signal) => {
+    if (shuttingDown) return;
+    shuttingDown = true;
+    console.error(`meinsert: menerima ${signal}, menghentikan server...`);
+    const timer = setTimeout(() => {
+      server.closeAllConnections?.();
+      process.exit(1);
+    }, 5000);
+    timer.unref();
+    server.close(() => {
+      clearTimeout(timer);
+      process.exit(0);
+    });
+    server.closeIdleConnections?.();
+  };
+  process.once('SIGINT', () => shutdown('SIGINT'));
+  process.once('SIGTERM', () => shutdown('SIGTERM'));
   server.on('error', (error) => {
-    console.error(`meinsert: ${error.message}`);
+    if (error.code === 'EADDRINUSE') {
+      console.error(`meinsert: port ${options.port} pada ${options.host} sudah digunakan.`);
+    } else {
+      console.error(`meinsert: ${error.message}`);
+    }
     process.exitCode = 1;
   });
   server.listen(options.port, options.host, () => {
     const host = options.host.includes(':') ? `[${options.host}]` : options.host;
     console.log(`MeInsert ${packageVersion()} siap di ${isHttps ? 'https' : 'http'}://${host}:${options.port}/`);
   });
+}
+
+function readPemFile(label, file, pattern) {
+  let contents;
+  try {
+    contents = readFileSync(file);
+  } catch (error) {
+    const reason = error.code === 'ENOENT'
+      ? 'file tidak ditemukan'
+      : `tidak dapat dibaca (${error.code || 'ERROR'})`;
+    throw new Error(`${label} ${reason}: ${file}`);
+  }
+  if (!pattern.test(contents.toString('utf8'))) {
+    throw new Error(`${label} bukan file PEM yang valid: ${file}`);
+  }
+  return contents;
 }
 
 function invokedDirectly() {

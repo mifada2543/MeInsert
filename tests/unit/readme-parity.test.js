@@ -21,7 +21,9 @@ function docsLinks(text) {
     ...[...withoutFences(text).matchAll(/href\s*=\s*["']([^"']+)["']/gi)].map((m) => m[1]),
   ];
   for (const url of urls) {
-    const path = url.split(/[#?]/)[0].replace(/^\.\//, '')
+    const path = url.split(/[#?]/)[0]
+      .replace(/^https:\/\/github\.com\/mifada2543\/meinsert\/blob\/main\//, '')
+      .replace(/^\.\//, '')
       .replace(/^docs\/(?:en|id)\//, 'docs/');
     if (path.includes('docs/') && path.endsWith('.md')) found.add(path);
   }
@@ -58,5 +60,16 @@ test('version badge in both READMEs matches package.json', async () => {
   for (const file of FILES) {
     const text = await read(file);
     assert.ok(text.includes(`version-v${version}-`), `${file} badge must show v${version}`);
+    assert.match(text, new RegExp(`^# MeInsert ${version.replaceAll('.', '\\.')} (?:siap di|ready at) http://127\\.0\\.0\\.1:8000/$`, 'm'),
+      `${file} CLI example must show the package version`);
+  }
+});
+test('repository docs and images use absolute URLs that work on the npm page', async () => {
+  for (const file of FILES) {
+    const text = await read(file);
+    assert.doesNotMatch(text, /\]\((?:\.\/)?docs\//, `${file} must not link to docs with a relative path`);
+    assert.doesNotMatch(text, /\]\((?:\.\/)?(?:README|CONTRIBUTING|CHANGELOG|SECURITY|LICENSE|NOTICE|TERMS|PRIVACY)[^)]*\)/,
+      `${file} must not link to repository documents with a relative path`);
+    assert.doesNotMatch(text, /(?:src|href)="assets\//, `${file} must not use relative asset URLs`);
   }
 });

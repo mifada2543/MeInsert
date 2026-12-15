@@ -4,9 +4,9 @@
 name: CI
 on:
   push:
-    branches: [ "main" ]
+    branches: [ "main", "npm-cli" ]
   pull_request:
-    branches: [ "main" ]
+    branches: [ "main", "npm-cli" ]
 concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
@@ -90,3 +90,51 @@ jobs:
       env:
         CHROME_BIN: /usr/bin/google-chrome
         COMPAT_CONCURRENCY: '2'
+  npm-package:
+    name: npm tarball install (${{ matrix.os }}, Node ${{ matrix.node }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+        - os: ubuntu-latest
+          node: '22'
+        - os: ubuntu-latest
+          node: '18.3.0'
+        - os: windows-latest
+          node: '22'
+    steps:
+    - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+    - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+      with:
+        node-version: ${{ matrix.node }}
+    - name: Prepare the dist directory
+      run: node -e "require('fs').mkdirSync('dist',{recursive:true})"
+    - name: Pack the real npm tarball
+      run: npm pack --pack-destination dist
+    - name: Install tarball and audit the served package (POSIX)
+      if: runner.os != 'Windows'
+      run: node tests/npm/package-smoke.mjs
+    - name: Install tarball and audit the served package (Windows)
+      if: runner.os == 'Windows'
+      run: node tests/npm/package-smoke.mjs --skip-global
+  npm-package-browser:
+    name: npm tarball browser flow (Chrome)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+    - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+    - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+      with:
+        node-version: '22'
+        cache: npm
+    - run: npm ci
+    - name: Prepare the dist directory
+      run: node -e "require('fs').mkdirSync('dist',{recursive:true})"
+    - name: Pack the real npm tarball
+      run: npm pack --pack-destination dist
+    - name: Browser read/edit/download from the installed tarball
+      run: node tests/npm/browser-smoke.mjs
+      env:
+        CHROME_BIN: /usr/bin/google-chrome

@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: "Tag rilis yang sudah ada (mis. v2.2.1)"
+        description: "Tag rilis yang sudah ada (mis. v2.2.2)"
         required: true
 permissions:
   contents: write
@@ -34,6 +34,8 @@ jobs:
         cd dist
         sha256sum * > SHA256SUMS
         cat SHA256SUMS
+    - name: Install and audit the npm tarball
+      run: node tests/npm/package-smoke.mjs
     - name: Create GitHub release
       env:
         GH_TOKEN: ${{ github.token }}

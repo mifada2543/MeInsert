@@ -82,7 +82,7 @@ export default [
     },
   },
   {
-    files: ['tests/e2e/**/*.mjs'],
+    files: ['tests/e2e/**/*.mjs', 'tests/npm/**/*.mjs'],
     languageOptions: {
       globals: {
         ...globals.node,

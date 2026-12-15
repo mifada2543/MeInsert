@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="assets/img/icon-512.webp" alt="MeInsert logo" width="112" height="112" />
+<img src="https://meinsert.my.id/assets/img/icon-512.webp" alt="MeInsert logo" width="112" height="112" />
 
 # MeInsert
 
@@ -9,17 +9,17 @@
 Read and write image, PDF, audio, video, and Office document metadata directly on your device.<br />
 No backend. No uploads. No account.
 
-[Bahasa Indonesia](README.md) · **English**
+[Bahasa Indonesia](https://github.com/mifada2543/meinsert/blob/main/README.md) · **English**
 
 [Live demo](https://meinsert.my.id/) · [Single-file editor](https://meinsert.my.id/single.html) · [Batch mode](https://meinsert.my.id/batch.html) · [Documentation](#further-documentation)
 
 [![CI](https://github.com/mifada2543/meinsert/actions/workflows/ci.yml/badge.svg)](https://github.com/mifada2543/meinsert/actions/workflows/ci.yml)
-[![Version](https://img.shields.io/badge/version-v2.2.1-blue?style=flat-square)](./package.json)
-[![License](https://img.shields.io/badge/License-Source_Available-orange?style=flat-square)](./LICENSE)
+[![Version](https://img.shields.io/badge/version-v2.2.2-blue?style=flat-square)](https://github.com/mifada2543/meinsert/blob/main/package.json)
+[![License](https://img.shields.io/badge/License-Source_Available-orange?style=flat-square)](https://github.com/mifada2543/meinsert/blob/main/LICENSE)
 [![Client-side](https://img.shields.io/badge/100%25-client--side-lightgrey?style=flat-square)](#how-to-verify-the-local-only-claim)
 [![PWA](https://img.shields.io/badge/PWA-offline--ready-7B3FF2?style=flat-square)](https://meinsert.my.id/)
 
-![MeInsert interface preview](assets/img/og-image.jpg)
+![MeInsert interface preview](https://meinsert.my.id/assets/img/og-image.jpg)
 
 </div>
 
@@ -27,7 +27,7 @@ No backend. No uploads. No account.
 
 **New in v2.0** · local metadata presets, batch find and replace and track numbering,
 direct batch ZIP in supported browsers, read-back raw diffs, and EPUB and SVG
-metadata. See [feature limits](docs/en/LIMITATIONS.md#meinsert-20).
+metadata. See [feature limits](https://github.com/mifada2543/meinsert/blob/main/docs/en/LIMITATIONS.md#meinsert-20).
 
 Every mode runs in your browser, with no account.
 
@@ -37,7 +37,7 @@ Every mode runs in your browser, with no account.
 | Edit **many files** at once | [Batch mode](https://meinsert.my.id/batch.html) | Output is a ZIP plus JSON/CSV reports. |
 | **Clean metadata** from files | [Clean metadata](https://meinsert.my.id/index.html?clean=1) | Remove sensitive GPS/EXIF data or pick tags per category. |
 
-Running a local copy? See [CLI installation (npm)](#cli-installation-npm) or [Quick installation](#quick-installation-xampp). Local pages: [`single.html`](./single.html) · [`batch.html`](./batch.html) · [`index.html?clean=1`](./index.html?clean=1).
+Running a local copy? See [CLI installation (npm)](#cli-installation-npm) or [Quick installation](#quick-installation-xampp). Local pages: [`single.html`](https://meinsert.my.id/single.html) · [`batch.html`](https://meinsert.my.id/batch.html) · [`index.html?clean=1`](https://meinsert.my.id/index.html?clean=1).
 
 ## Contents
 
@@ -81,7 +81,7 @@ Formats are detected from the **file contents**, not just the extension, so a wr
 | Video | MP4 / M4A / MOV, MKV / WebM | ItemList + XMP through ExifTool; Matroska SimpleTag with stream-copy remuxing |
 | Office | DOCX, XLSX, PPTX, ODT, ODS, ODP | Patches only the metadata XML parts; all other ZIP entries are verified byte-for-byte |
 
-Technical details and per-format limits are in the [limitations documentation](docs/en/LIMITATIONS.md).
+Technical details and per-format limits are in the [limitations documentation](https://github.com/mifada2543/meinsert/blob/main/docs/en/LIMITATIONS.md).
 
 ### GPS & metadata IPTC/XMP
 
@@ -111,7 +111,7 @@ marked with an explicit uncertainty warning.
 CinemaDNG inside MOV/MKV containers keeps using the `mp4`/`mkv` adapters, not the
 RAW adapter. Every flow still runs on your device and works offline once cached;
 nothing is uploaded. Details are in the
-[limitations documentation](docs/en/LIMITATIONS.md).
+[limitations documentation](https://github.com/mifada2543/meinsert/blob/main/docs/en/LIMITATIONS.md).
 
 ### Cover art / thumbnails
 
@@ -141,7 +141,7 @@ The **Lyrics & subtitles** button opens a two-column editor: media preview on th
 | MP4 / M4A | `©lyr` + WebVTT track |
 | MKV / WebM | WebVTT track |
 
-The `STYLE` block and cue settings are written too. Colours and backgrounds are guaranteed in the preview and the `.vtt` file; internal players may differ. Details are in the [limitations documentation](docs/en/LIMITATIONS.md).
+The `STYLE` block and cue settings are written too. Colours and backgrounds are guaranteed in the preview and the `.vtt` file; internal players may differ. Details are in the [limitations documentation](https://github.com/mifada2543/meinsert/blob/main/docs/en/LIMITATIONS.md).
 
 ### Cut audio/video
 
@@ -240,7 +240,7 @@ Select **Save**, review the changes, and confirm. The output is read again and v
 - **Continuous media preview** — changing a thumbnail or discarding changes does not stop audio/video preview.
 - **Animated preview** — smooth open/close that keeps media playing and respects the system's reduced-motion setting.
 - **Comfortable on small screens** — theme, language, and settings move into the ☰ menu (which turns into ✕ when open); primary actions stay visible, secondary controls live in the **Options** panel.
-- **About page** — a short summary of principles, supported formats, and policy links on one page ([`about.html`](about.html)).
+- **About page** — a short summary of principles, supported formats, and policy links on one page ([`about.html`](https://meinsert.my.id/about.html)).
 - **One-time policy notice** — just click **Got it**; the choice is saved in your browser for 30 days.
 
 ### Offline and storage
@@ -259,7 +259,7 @@ MeInsert rewrites metadata locally and verifies the result, but some data cannot
 - **Specific formats:** MKV/WebM chapters and attachments are generally not carried over; FLAC-in-Ogg and Speex are unsupported; encrypted PDFs are unsupported and encrypted Office files are rejected.
 - **Players:** some players do not show Ogg/Opus cover art or embedded subtitle colours.
 
-Full per-format details: [docs/en/LIMITATIONS.md](docs/en/LIMITATIONS.md).
+Full per-format details: [docs/en/LIMITATIONS.md](https://github.com/mifada2543/meinsert/blob/main/docs/en/LIMITATIONS.md).
 
 ## Interface language
 
@@ -268,29 +268,41 @@ Select **ID** (Indonesian) or **EN** (English) in the header of the home, single
 - The preference is stored locally under `meinsert-language`.
 - Without a saved preference, the Indonesian/English browser language is used; other languages fall back to Indonesian.
 - Switching language does not reload the page or change files, metadata values, or JSON/CSV report schemas.
-- Documentation: **[Indonesian](README.md)** · **[English](README-en.md)**.
+- Documentation: **[Indonesian](https://github.com/mifada2543/meinsert/blob/main/README.md)** · **[English](https://github.com/mifada2543/meinsert/blob/main/README-en.md)**.
 
 ## CLI installation (npm)
 
-Requires Node.js 18.3 or newer. The CLI only serves the static site; all file processing still happens in the browser.
+Requires Node.js 18.3 or newer. The CLI only serves the static site that is already inside the package; all file processing still happens in the browser. The npm package is tested from the tarball produced by `npm pack`, not only from the source repository.
 
 ```bash
 npm install -g @mifada2543/meinsert
 meinsert
-# MeInsert 2.2.0 ready at http://127.0.0.1:8000/
+# MeInsert 2.2.2 ready at http://127.0.0.1:8000/
+```
+
+A local project install is supported too:
+
+```bash
+npm install @mifada2543/meinsert
+npx meinsert
 ```
 
 ```bash
 meinsert -p 8080                                # another port
 meinsert -H 127.0.0.1                           # bind address (default)
+meinsert -H 0.0.0.0                             # only when network access is intended
 meinsert --cert fullchain.pem --key privkey.pem # HTTPS directly
-meinsert -h                                    # help
-meinsert -v                                    # version
+meinsert -h                                     # help
+meinsert -v                                     # version
 ```
 
 - Defaults to `127.0.0.1:8000`; the port is validated as 1-65535 and `--cert`/`--key` must be used together.
-- Only `GET` and `HEAD`. `package.json`, `bin/`, dotfiles (except `.well-known/security.txt`), and `node_modules` always return 404.
-- Browsers only treat `localhost` as a secure context. Without HTTPS, access from other devices disables Web Crypto and image reads fail; the CLI warns when binding beyond localhost without TLS.
+- Only `GET` and `HEAD`. `package.json`, `bin/`, dotfiles (except `.well-known/security.txt`), `tests/`, `scripts/`, `docs/`, and `node_modules` always return 404.
+- An empty or invalid `--host` is rejected. Bind to `0.0.0.0` or another non-loopback address only when requested explicitly; the CLI warns because the site becomes reachable from the network.
+- Browsers only treat `localhost` as a secure context. Without HTTPS, access from other devices disables Web Crypto and image reads fail; the CLI warns when binding beyond loopback without TLS.
+- Certificate and private-key files are validated as PEM. Private-key contents are never logged; error messages only name the file.
+- The local server's HTTP CSP removes the Cloudflare beacon origin injected by the production host. The npm package contains no such beacon, so no analytics script is allowed.
+- The CLI has no authentication. Keep it on localhost or behind a TLS reverse proxy for network access; do not expose it directly to the internet.
 
 ### HTTPS reverse proxy
 
@@ -340,7 +352,7 @@ git clone https://github.com/mifada2543/meinsert.git MeInsert
 # http://localhost/MeInsert/
 ```
 
-You do **not** need `npm install` to use the app. `npm install` and `npm run vendor` are only for **development** or when upgrading libraries (see [CONTRIBUTING.md](CONTRIBUTING.md)).
+You do **not** need `npm install` to use the app. `npm install` and `npm run vendor` are only for **development** or when upgrading libraries (see [CONTRIBUTING.md](https://github.com/mifada2543/meinsert/blob/main/CONTRIBUTING.md)).
 
 Use your browser's **Install / Add to Home Screen** action to install the PWA.
 
@@ -353,7 +365,7 @@ Run a local server without XAMPP:
 npm run serve  # http://localhost:8000
 ```
 
-Hosting note: `.htaccess` is for Apache/XAMPP, `_headers` is for Netlify/Cloudflare Pages, and GitHub Pages ignores both. See the [deployment guide](docs/en/deployment.md).
+Hosting note: `.htaccess` is for Apache/XAMPP, `_headers` is for Netlify/Cloudflare Pages, and GitHub Pages ignores both. See the [deployment guide](https://github.com/mifada2543/meinsert/blob/main/docs/en/deployment.md).
 
 ## How to verify the local-only claim
 
@@ -364,7 +376,7 @@ Hosting note: `.htaccess` is for Apache/XAMPP, `_headers` is for Netlify/Cloudfl
 
 The Content Security Policy is delivered by a meta tag on six pages (`index`, `single`, `batch`, `about`, `privacy`, `Terms`) and is also configured in `_headers` / `.htaccess` for hosts; directives such as `connect-src 'self'` restrict connections from the page, and `script-src` permits the host-injected Cloudflare beacon. The repo files only apply on hosts that support them; GitHub Pages ignores both, so production HTTP headers come from the edge. The 2026-12-06 check still showed HTTP CSP `frame-ancestors 'none'` only and no `Permissions-Policy`; SEC-003 (audit finding: production HTTP CSP is incomplete) remains open.
 
-Full guide plus a note about the production host's analytics beacon: [docs/en/security.md](docs/en/security.md). Automated check: `node tests/e2e/security.mjs`.
+Full guide plus a note about the production host's analytics beacon: [docs/en/security.md](https://github.com/mifada2543/meinsert/blob/main/docs/en/security.md). Automated check: `node tests/e2e/security.mjs`.
 
 ## Further documentation
 
@@ -372,22 +384,22 @@ Technical depth is kept out of this README to keep it short.
 
 | Document | Contents |
 |---|---|
-| [Documentation map](docs/en/README.md) | Start here: every document, its audience, and language. |
-| [Troubleshooting](docs/en/TROUBLESHOOTING.md) | Common symptoms, causes, and safe actions. |
-| [Testing guide](docs/en/TESTING.md) | Test layers, commands, and environment variables. |
-| [Release checklist](docs/en/RELEASING.md) | Version and cache sync for maintainers. |
-| [Architecture and project layout](docs/en/ARCHITECTURE.md) | Workflow, modules, workers, and WASM. |
-| [Limitations and compatibility findings](docs/en/LIMITATIONS.md) | Per-format limits, verification, and harness evidence. |
-| [Verifying the local-only claim](docs/en/security.md) | DevTools, airplane mode, and CSP. |
-| [Deployment and hosting headers](docs/en/deployment.md) | `.htaccess`, `_headers`, GitHub Pages, and `/sw.js` caching. |
-| [About page](about.html) | A quick explanation for new users. |
-| [Launch notes](docs/en/launch-notes.md) | Release summary. |
-| [Contributing guide](CONTRIBUTING.md) | Project rules, npm scripts, and how to add a format. |
-| [Changelog](CHANGELOG.md) | Change history. |
+| [Documentation map](https://github.com/mifada2543/meinsert/blob/main/docs/en/README.md) | Start here: every document, its audience, and language. |
+| [Troubleshooting](https://github.com/mifada2543/meinsert/blob/main/docs/en/TROUBLESHOOTING.md) | Common symptoms, causes, and safe actions. |
+| [Testing guide](https://github.com/mifada2543/meinsert/blob/main/docs/en/TESTING.md) | Test layers, commands, and environment variables. |
+| [Release checklist](https://github.com/mifada2543/meinsert/blob/main/docs/en/RELEASING.md) | Version and cache sync for maintainers. |
+| [Architecture and project layout](https://github.com/mifada2543/meinsert/blob/main/docs/en/ARCHITECTURE.md) | Workflow, modules, workers, and WASM. |
+| [Limitations and compatibility findings](https://github.com/mifada2543/meinsert/blob/main/docs/en/LIMITATIONS.md) | Per-format limits, verification, and harness evidence. |
+| [Verifying the local-only claim](https://github.com/mifada2543/meinsert/blob/main/docs/en/security.md) | DevTools, airplane mode, and CSP. |
+| [Deployment and hosting headers](https://github.com/mifada2543/meinsert/blob/main/docs/en/deployment.md) | `.htaccess`, `_headers`, GitHub Pages, and `/sw.js` caching. |
+| [About page](https://meinsert.my.id/about.html) | A quick explanation for new users. |
+| [Launch notes](https://github.com/mifada2543/meinsert/blob/main/docs/en/launch-notes.md) | Release summary. |
+| [Contributing guide](https://github.com/mifada2543/meinsert/blob/main/CONTRIBUTING.md) | Project rules, npm scripts, and how to add a format. |
+| [Changelog](https://github.com/mifada2543/meinsert/blob/main/CHANGELOG.md) | Change history. |
 
 ## Development
 
-Prerequisite: Node.js 22. Install development dependencies with `npm ci`. Full contribution rules are in [CONTRIBUTING.md](CONTRIBUTING.md).
+Prerequisite: Node.js 22. Install development dependencies with `npm ci`. Full contribution rules are in [CONTRIBUTING.md](https://github.com/mifada2543/meinsert/blob/main/CONTRIBUTING.md).
 
 ### Main commands
 
@@ -428,25 +440,25 @@ CI shards the E2E suites across 4 runners: `MEINSERT_E2E_SHARD=1/4 npm run test:
 
 ## License
 
-**Application code:** [MeInsert Source-Available License v1.0](./LICENSE) — Copyright (C) 2026 mifada2543.
+**Application code:** [MeInsert Source-Available License v1.0](https://github.com/mifada2543/meinsert/blob/main/LICENSE) — Copyright (C) 2026 mifada2543.
 
 **Source:** [github.com/mifada2543/meinsert](https://github.com/mifada2543/meinsert). Every page also links to Source in its footer.
 
-**Notices:** [NOTICE.md](./NOTICE.md) (Indonesian) · [NOTICE-en.md](./NOTICE-en.md) (English).
+**Notices:** [NOTICE.md](https://github.com/mifada2543/meinsert/blob/main/NOTICE.md) (Indonesian) · [NOTICE-en.md](https://github.com/mifada2543/meinsert/blob/main/NOTICE-en.md) (English).
 
 ### Third-party attribution
 
-Bundled dependencies retain their own licenses. See the [attribution index](assets/THIRD_PARTY_LICENSES.md).
+Bundled dependencies retain their own licenses. See the [attribution index](https://github.com/mifada2543/meinsert/blob/main/assets/THIRD_PARTY_LICENSES.md).
 
 - **ExifTool 13.60** (Artistic/GPL), **@colorhythm/exiftool-wasm** (Apache-2.0) + **zeroperl** (MIT)
 - **Mediabunny** (MPL-2.0), **pdf-lib**, **browser-id3-writer**, **fflate** (MIT)
 - **IBM Plex fonts** — SIL Open Font License 1.1
-- **MEeL — LRC editor & timed-text helpers** (MeInsert Source-Available License v1.0, © 2026 Mifada) — adapted from MEeL-HUB for the lyrics/subtitle editor; original MEeL releases remain AGPL-3.0. The exact source and destination files are listed in [NOTICE-en.md](./NOTICE-en.md) and the [attribution index](assets/THIRD_PARTY_LICENSES.md).
-- **Brand artwork** — original project assets; see [provenance](assets/img/PROVENANCE.md).
+- **MEeL — LRC editor & timed-text helpers** (MeInsert Source-Available License v1.0, © 2026 Mifada) — adapted from MEeL-HUB for the lyrics/subtitle editor; original MEeL releases remain AGPL-3.0. The exact source and destination files are listed in [NOTICE-en.md](https://github.com/mifada2543/meinsert/blob/main/NOTICE-en.md) and the [attribution index](https://github.com/mifada2543/meinsert/blob/main/assets/THIRD_PARTY_LICENSES.md).
+- **Brand artwork** — original project assets; see [provenance](https://github.com/mifada2543/meinsert/blob/main/assets/img/PROVENANCE.md).
 
 ### Licensing and monetization
 
-This is not an *open source* license: the Original Version may be used and self-hosted internally without a user limit, while a **Modified Version for internal use is limited to three people**. Public Hosting is allowed without a user limit when it is free of charge, ad-free, and meets the NOTICE obligations. **Monetizing hosting, access, or distribution requires separate written permission** from the Rights Holder; paid work done with MeInsert remains allowed. Earlier releases stay under their original license (section 7 of [LICENSE](./LICENSE)). The LICENSE text is binding; the full plain-language summary is in [NOTICE.md](./NOTICE.md) / [NOTICE-en.md](./NOTICE-en.md).
+This is not an *open source* license: the Original Version may be used and self-hosted internally without a user limit, while a **Modified Version for internal use is limited to three people**. Public Hosting is allowed without a user limit when it is free of charge, ad-free, and meets the NOTICE obligations. **Monetizing hosting, access, or distribution requires separate written permission** from the Rights Holder; paid work done with MeInsert remains allowed. Earlier releases stay under their original license (section 7 of [LICENSE](https://github.com/mifada2543/meinsert/blob/main/LICENSE)). The LICENSE text is binding; the full plain-language summary is in [NOTICE.md](https://github.com/mifada2543/meinsert/blob/main/NOTICE.md) / [NOTICE-en.md](https://github.com/mifada2543/meinsert/blob/main/NOTICE-en.md).
 
 ### Responsible use
 
@@ -456,11 +468,11 @@ MeInsert only provides a *tool* for reading and writing standard tags. You are r
 
 | Document | Page | Source |
 |---|---|---|
-| Acceptable Use | [ID/EN page](Terms.html) | [Indonesian](TERMS.md) · [English](TERMS-en.md) |
-| Privacy Policy | [ID/EN page](privacy.html) | [Indonesian](PRIVACY.md) · [English](PRIVACY-en.md) |
-| Security | [SECURITY.md](SECURITY.md) | [security.txt](.well-known/security.txt) |
+| Acceptable Use | [ID/EN page](https://meinsert.my.id/Terms.html) | [Indonesian](https://github.com/mifada2543/meinsert/blob/main/TERMS.md) · [English](https://github.com/mifada2543/meinsert/blob/main/TERMS-en.md) |
+| Privacy Policy | [ID/EN page](https://meinsert.my.id/privacy.html) | [Indonesian](https://github.com/mifada2543/meinsert/blob/main/PRIVACY.md) · [English](https://github.com/mifada2543/meinsert/blob/main/PRIVACY-en.md) |
+| Security | [SECURITY.md](https://github.com/mifada2543/meinsert/blob/main/SECURITY.md) | [security.txt](https://meinsert.my.id/.well-known/security.txt) |
 
-**The official application engine does not send or upload file contents, edited metadata, cover art, or processing outputs to a server.** The official site uses **Cloudflare Web Analytics** for public-page traffic and site-performance statistics, not to inspect files or metadata changes. Search engine crawling does not require analytics. See the [Privacy Policy](PRIVACY-en.md) and [docs/en/security.md](docs/en/security.md) for details and local-processing verification steps.
+**The official application engine does not send or upload file contents, edited metadata, cover art, or processing outputs to a server.** The official site uses **Cloudflare Web Analytics** for public-page traffic and site-performance statistics, not to inspect files or metadata changes. Search engine crawling does not require analytics. See the [Privacy Policy](https://github.com/mifada2543/meinsert/blob/main/PRIVACY-en.md) and [docs/en/security.md](https://github.com/mifada2543/meinsert/blob/main/docs/en/security.md) for details and local-processing verification steps.
 
 **Forgery for deception or unlawful purposes is prohibited.** Established violations may result in penalties under applicable law and lawful proceedings; MeInsert does not automatically impose punishment. The use policy does not add restrictions to the MeInsert Source-Available License v1.0.
 

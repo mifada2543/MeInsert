@@ -187,6 +187,39 @@ dijalankan tanpa merusak isolasi dicetak sebagai `SKIP:` dengan alasan — bukan
 - Hasil bergantung pada versi Chrome/Playwright; `SKIP` adalah hasil yang sah
   dan tetap dilaporkan, bukan dianggap lulus.
 
+### 5. Server CLI lokal (`npx @mifada2543/meinsert`)
+
+Paket npm hanya membungkus berkas statis yang sama dengan server Node kecil;
+tidak ada kode aplikasi tambahan dan tidak ada dependensi runtime. Batas
+keamanannya:
+
+- Server mengikat **`127.0.0.1:8000`** secara default. Alamat non-loopback hanya
+  dipakai bila `--host` diberikan eksplisit, dan tanpa HTTPS server mencetak
+  peringatan bahwa situs dapat diakses dari jaringan. `--host` kosong, berisi
+  spasi/garis miring, atau `*` ditolak.
+- Hanya `GET` dan `HEAD` yang dilayani. Path melewati allowlist
+  `SITE_FILES`/`SITE_PREFIXES`, lalu `realpath`; traversal, separator
+  terenkode, null byte, dan symlink yang menunjuk keluar paket ditolak dengan
+  `404` atau `400` dan tidak pernah disajikan. Nama berkas internal seperti
+  `package.json` atau `bin/meinsert.js` tidak dapat diunduh.
+- `--cert`/`--key` harus dipakai berpasangan. Berkas dibaca sebagai buffer,
+  diperiksa pola PEM, dan isi private key tidak pernah dicetak ke log. HSTS
+  hanya dikirim pada HTTPS.
+- Header diambil dari `_headers`. Header CSP pada server lokal membuang direktif
+  `https://static.cloudflareinsights.com` karena CLI tidak menyuntikkan beacon
+  host; meta CSP dan kebijakan halaman yang di-host tidak berubah.
+- Respons error memakai `Cache-Control: no-store` dan tetap membawa header
+  keamanan. `SIGINT`/`SIGTERM` menutup server dengan rapi, dan port yang sudah
+  dipakai dilaporkan sebagai error yang jelas dengan exit code nonzero.
+- `/LICENSE` ikut disajikan karena halaman HTML menautkannya.
+
+`tests/unit/cli.test.js` menguji allowlist, traversal, symlink, MIME/cache,
+TLS, sinyal, dan pesan error. `tests/npm/package-smoke.mjs` mengulang pemeriksaan
+kunci terhadap **tarball npm yang benar-benar dipasang** (termasuk instalasi
+global), sedangkan `tests/npm/browser-smoke.mjs` menjalankan alur baca → edit →
+unduh di Chrome dari paket tersebut. Tes ini tidak menggantikan audit host
+produksi dan tidak menguji firewall jaringan pengguna.
+
 ### Catatan penting untuk pemilik host
 
 > [!WARNING]

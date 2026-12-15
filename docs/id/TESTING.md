@@ -38,6 +38,7 @@ mengendarai Chrome/Chromium lewat CDP, dan sebagian memakai fixture nyata.
 | E2E semua | `npm run test:e2e:all` | Semua suite dalam `tests/e2e/run-all.mjs`, satu proses Chrome bersama. |
 | Kompatibilitas | `npm run test:compat` | File nyata dengan Worker dan WASM sungguhan; job ada di `tests/compat/jobs.mjs`. |
 | Independen | `npm run test:audit`, `npm run test:independent:office`, `npm run test:independent:audio` | Verifikasi di luar browser; artefak di direktori sementara OS. |
+| Paket npm | `npm run test:package`, `npm run test:package:browser` | Pasang tarball nyata, audit server/allowlist/TLS/sinyal, dan alur browser. |
 | Statis | `npm run lint`, `npm run check:css`, `npm run check:policies`, `npm run check:assets` | Bundel, halaman kebijakan, aset vendor, parity README. |
 
 Catatan tiap harness ada di
@@ -60,6 +61,8 @@ npm run test:cut          # hanya suite potong audio/video
 npm run test:history      # hanya suite riwayat perubahan / rollback
 npm run test:timed-text   # hanya suite editor lirik/subtitle
 npm run test:compat       # harness file nyata
+npm run test:package      # pasang tarball npm nyata, audit server
+npm run test:package:browser # alur browser dari tarball (butuh Chrome)
 npm run fixtures:generate # regenerasi fixture opsional
 ```
 
@@ -125,6 +128,29 @@ dan audio saat berpindah tab. Simulasi ini tidak menggantikan pengujian di HP
 fisik. Skenario offline-real dari cache v8 ke engine aktif memeriksa request server
 untuk membuktikan refresh Office tanpa mengunduh ulang WASM/media, lalu membuka
 Office offline. Pada v2.1.4, gambar dan jembatan ExifTool juga disegarkan.
+
+### Tes paket npm
+
+Tes paket memakai tarball hasil `npm pack`, bukan direktori kerja, sehingga
+`files`, `bin`, dan isi publikasi diuji seperti yang diterima pengguna:
+
+```bash
+npm pack --pack-destination dist
+node tests/npm/package-smoke.mjs
+node tests/npm/browser-smoke.mjs   # butuh Chrome
+```
+
+`package-smoke.mjs` memasang tarball di direktori sementara (lokal dan global),
+menjalankan `meinsert --version`, lalu memeriksa server HTTP: 21 path publik
+yang wajib ada, `404` untuk berkas internal (`package.json`,
+`bin/meinsert.js`), penolakan port yang sudah dipakai, dan exit bersih pada
+`SIGTERM`. `browser-smoke.mjs` membuka halaman dari tarball, memastikan CSS,
+font, dan service worker termuat, menjalankan Worker + WASM Brotli, mengedit
+judul, mengunduh hasil, dan memastikan berkas asli tidak berubah serta tidak ada
+request eksternal atau upload. Pada Windows, CI menjalankan
+`package-smoke.mjs --skip-global` karena shim global berbeda; alur browser tetap
+Linux. CI juga menguji Node 22, Node 18.3.0, dan Windows 22; jalur yang tidak
+dijalankan lokal dicatat sebagai bukti CI, bukan bukti lokal.
 
 ### Seleksi dan sharding
 
