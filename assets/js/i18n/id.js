@@ -1,5 +1,5 @@
 /* MeInsert — Edit metadata file tanpa upload, 100% di browser. */
-/* Copyright (C) 2026 mifada2543 — MeInsert Source-Available License v1.0 (see LICENSE) — Source: https://github.com/mifada2543/meinsert */
+/* Copyright (C) 2026 mifada2543 — MeInsert Source-Available License (see LICENSE) — Source: https://github.com/mifada2543/meinsert */
 /* reference build: MeInsert TWVJbnNlcnQ6bWlmYWRhMjU0MzoyMDI2 */
 // Semantic message keys shared by both catalogs. Values are plain text, never HTML.
 export default {
@@ -412,7 +412,7 @@ export default {
   "ui.aboutShort": "Tentang",
   "ui.aboutPrinciplesTitle": "Prinsip kami",
   "ui.aboutIntro": "MeInsert adalah editor metadata lokal: berkas Anda dibaca, diubah, diverifikasi, dan diunduh kembali seluruhnya di browser. Tidak ada server, tidak ada upload, tidak ada akun.",
-  "ui.aboutPrinciples": "Prinsipnya sederhana: berkas Anda tidak pernah meninggalkan perangkat, hasil selalu ditinjau dan diverifikasi sebelum diunduh, dan kode MeInsert tersedia di bawah MeInsert Source-Available License v1.0.",
+  "ui.aboutPrinciples": "Prinsipnya sederhana: berkas Anda tidak pernah meninggalkan perangkat, hasil selalu ditinjau dan diverifikasi sebelum diunduh, dan kode MeInsert tersedia di bawah MeInsert Source-Available License v2.0.",
   "ui.aboutFormatsIntro": "MeInsert mendukung gambar (JPG, PNG, WebP, TIFF), PDF, audio (MP3, FLAC, OGG), video (MP4, MKV), dan dokumen Office (DOCX, XLSX, PPTX, ODT, ODS, ODP, termasuk varian makro). Beberapa kasus seperti PDF bertanda tangan dan makro bersifat best-effort; format lama dan dokumen terenkripsi tidak didukung.",
   "ui.aboutPrivacyShort": "MeInsert memproses berkas sepenuhnya di perangkat Anda tanpa mengunggah berkas untuk diedit. Situs resmi menggunakan Cloudflare Web Analytics untuk statistik kunjungan terbatas. Analitik tidak digunakan untuk mengakses isi berkas, metadata yang diedit, atau hasil pemrosesan. Satu cap waktu lokal disimpan untuk mengingat bahwa Anda telah membaca pemberitahuan kebijakan.",
   "ui.aboutTermsShort": "Gunakan MeInsert hanya pada berkas yang Anda miliki atau berhak edit. Pemalsuan untuk menipu dan penyalahgunaan dilarang; hasil edit bukan bukti keaslian.",
@@ -941,12 +941,12 @@ export default {
   "ui.timedTextClose": "Tutup editor teks berirama",
   "ui.timedTextHint": "Klik baris untuk lompat · Spasi untuk play/jeda · ←/→ untuk ±5 detik",
   "ui.timedTextShow": "Tampilkan",
-  "ui.timedTextCredit": "Berdasarkan editor LRC MEeL — © 2026 Mifada — MeInsert Source-Available License v1.0",
+  "ui.timedTextCredit": "Berdasarkan editor LRC MEeL — © 2026 Mifada — MeInsert Source-Available License v2.0",
   "ui.timedTextEmpty": "Belum ada baris. Tambahkan baris atau impor berkas .lrc/.srt/.vtt.",
   "ui.timedTextSave": "Terapkan",
   "ui.timedTextUnsupported": "Buka berkas MP3, FLAC, OGG/Opus, MP4/M4A, atau MKV/WebM terlebih dahulu.",
   "ui.timedTextPlanRow": "Teks berirama: {v0} baris lirik, {v1} cue subtitle",
-  "ui.timedTextAboutCredit": "Editor lirik dan subtitle diadaptasi dari MEeL — © 2026 Mifada — MeInsert Source-Available License v1.0. Sumber: github.com/mifada2543/MEeL-HUB.",
+  "ui.timedTextAboutCredit": "Editor lirik dan subtitle diadaptasi dari MEeL — © 2026 Mifada — MeInsert Source-Available License v2.0. Sumber: github.com/mifada2543/MEeL-HUB.",
   "ui.cutOpen": "Potong audio/video",
   "ui.cutOpenAudio": "Potong audio",
   "ui.cutOpenVideo": "Potong video",

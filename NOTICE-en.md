@@ -8,7 +8,7 @@ uploaded, there is no backend, and no account is required. The application works
 offline after the first visit, because a service worker caches the app shell.
 
 Unless a file or component states otherwise, the source code in this repository is
-licensed under the MeInsert Source-Available License, version 1.0. A
+licensed under the MeInsert Source-Available License, version 2.0. A
 copy of the license is available in the LICENSE file. This is not an *open source*
 license; a summary of its obligations follows.
 
@@ -33,7 +33,7 @@ MeInsert bundles the following independent software in `assets/vendor/` and
   (SIL Open Font License 1.1)
 - MEeL — LRC editor & timed-text helpers (adapted source) — © 2026 Mifada
   (mifada2543) — https://github.com/mifada2543/MEeL-HUB (original releases: AGPL-3.0-or-later;
-  adaptation in MeInsert: MeInsert Source-Available License v1.0)
+  adaptation in MeInsert: MeInsert Source-Available License v2.0)
   Source files used (MEeL repo, commit `95e4937c74c3929977a907a463a415dcea50d2da`):
   - `assets/js/music/lrc-editor.js` — LRC parser, tap-to-timestamp, player controls
   - `assets/css/music/lrc-editor.css` — editor and karaoke styling
@@ -73,40 +73,41 @@ and notice files shipped with each dependency before redistribution.
 
 ## License, use limits, and monetization
 
-The MeInsert Source-Available License v1.0 governs use as follows.
+The MeInsert Source-Available License v2.0 governs use as follows.
 
-- **Original Version** — an official release whose code, assets, and behavior
-  are unchanged. It may be used and self-hosted for Internal Use, including
-  commercial activity, with no user limit.
-- **Modified Version** — a copy with changes to code, assets, appearance,
-  features, or behavior. Internal use is limited to three people; a fourth
-  user requires a paid license from the Rights Holder. The count covers all
-  teams, accounts, devices, and instances of the same organization, and each
-  person is counted once.
-- **Public Hosting** — offering an Original or Modified Version to external
-  parties is allowed without a user limit when access is free of charge,
-  ad-free, and sections 5 and 6 are met. Access restricted to invitations or
-  specific accounts still counts as Public Hosting.
+- **Internal Use** — Original and Modified Versions may be used, self-hosted,
+  built, and modified for Internal Use, including commercial operations, with no
+  user limit and no license fee. Giving customers or other external parties
+  access for their own purposes counts as Public Hosting.
+- **Free Public Hosting** — allowed without a user limit when access is free of
+  charge, with no ads or paid promotional placements, no mandatory payment,
+  contribution, purchase, or membership, compliant attribution, and no other
+  monetization requiring Commercial Permission.
+- **Contributions and donations** — voluntary Hosting Cost Contributions and
+  voluntary Donations may be accepted without Commercial Permission only when
+  genuinely optional, with no benefit or extra access in return, and hosting
+  contributions must not exceed documented actual costs. Sponsorship and
+  promotional placements require prior written Commercial Permission.
 - **Monetization** — separate written permission from the Rights Holder is
   required before monetizing hosting, access, or distribution, including
   advertising, paywalls, selling copies, or inclusion in a paid package.
-  Requests may be sent to mifada2543@gmail.com. An unsolicited contribution
-  does not grant permission to monetize. Charges for work or services performed
-  with MeInsert, such as photography and metadata editing, remain allowed.
-- **Attribution** — when redistributing or providing Public Hosting, retain
-  LICENSE, NOTICE, copyright notices, and component license texts. Mark
-  modified copies and give users reasonable access to LICENSE and NOTICE, for
-  example through an attribution page.
+  Requests may be sent to mifada2543@gmail.com. Paid independent professional
+  work or services performed with MeInsert remain allowed, provided customers
+  are not charged for access to MeInsert.
+- **Redistribution and attribution** — free copies may be redistributed when
+  LICENSE, NOTICE, copyright notices, and component license texts are included;
+  modified versions must be clearly marked and must not imply official
+  endorsement. Public Hosting must give users reasonable access to LICENSE and
+  NOTICE.
 - **Components and earlier releases** — third-party components keep their own
   licenses. Original MEeL-HUB releases remain AGPL-3.0-or-later; the adapted code
-  in MeInsert uses the MeInsert Source-Available License v1.0. This license does
+  in MeInsert uses the MeInsert Source-Available License v2.0. This license does
   not revoke rights in copies previously released under GNU AGPLv3 or another
-  license.
+  license; Version 2.0 applies only to releases that expressly adopt it.
 
-In short: the Original Version is unrestricted for internal use, a Modified
-Version is limited to three internal users, and monetization requires written
-permission. The text of the `LICENSE` file is binding; this is only a
-plain-language summary.
+In short: internal use has no user limit, free Public Hosting is allowed with
+conditions, and monetization requires written permission. The text of the
+`LICENSE` file is binding; this is only a plain-language summary.
 
 ## User-provided content and external services
 

@@ -1,5 +1,5 @@
 <!-- MeInsert — Edit metadata file tanpa upload, 100% di browser. -->
-<!-- Copyright (C) 2026 mifada2543 — MeInsert Source-Available License v1.0 (see LICENSE) — Source: https://github.com/mifada2543/meinsert -->
+<!-- Copyright (C) 2026 mifada2543 — MeInsert Source-Available License (see LICENSE) — Source: https://github.com/mifada2543/meinsert -->
 <!-- reference build: MeInsert TWVJbnNlcnQ6bWlmYWRhMjU0MzoyMDI2 -->
 
 # Launch notes (drafts for the owner)
@@ -70,7 +70,7 @@ PDFs lose their signature validity, MKV/WebM chapters and attachments are not
 carried over, and a few exotic ID3 frames may be dropped. These cases are
 documented and surfaced in the integrity report rather than hidden.
 
-The code is under the MeInsert Source-Available License v1.0 and the source is on GitHub:
+The code is under the MeInsert Source-Available License v2.0 and the source is on GitHub:
 https://github.com/mifada2543/meinsert
 
 Live app: https://meinsert.my.id/

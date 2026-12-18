@@ -1,5 +1,5 @@
 <!-- MeInsert — Edit metadata file tanpa upload, 100% di browser. -->
-<!-- Copyright (C) 2026 mifada2543 — MeInsert Source-Available License v1.0 (see LICENSE) — Source: https://github.com/mifada2543/meinsert -->
+<!-- Copyright (C) 2026 mifada2543 — MeInsert Source-Available License (see LICENSE) — Source: https://github.com/mifada2543/meinsert -->
 <!-- reference build: MeInsert TWVJbnNlcnQ6bWlmYWRhMjU0MzoyMDI2 -->
 
 # Contributing to MeInsert
@@ -121,9 +121,13 @@ Nearly every source file begins with this three-line header:
 
 ```js
 /* MeInsert — Edit metadata file tanpa upload, 100% di browser. */
-/* Copyright (C) 2026 mifada2543 — MeInsert Source-Available License v1.0 (see LICENSE) — Source: https://github.com/mifada2543/meinsert */
+/* Copyright (C) 2026 mifada2543 — MeInsert Source-Available License (see LICENSE) — Source: https://github.com/mifada2543/meinsert */
 /* reference build: MeInsert TWVJbnNlcnQ6bWlmYWRhMjU0MzoyMDI2 */
 ```
+
+The copyright line deliberately omits the license version; `LICENSE` is the
+single source of truth for the current version, so a version bump does not
+require rewriting every source header.
 
 The `reference build:` line is a **non-functional provenance marker**. No test
 evaluates it, and it does not affect runtime behavior. `scripts/build-policies.mjs`
@@ -218,7 +222,7 @@ Maintainers follow the [release checklist](docs/en/RELEASING.md).
 ## Licensing
 
 By contributing you agree that your work is licensed under the MeInsert
-Source-Available License v1.0, the same license as the project — including the
+Source-Available License v2.0, the same license as the project — including the
 MEeL-derived lyrics/subtitle code, whose provenance is retained. Third-party
 components keep their own license notices. See [LICENSE](LICENSE),
 [NOTICE.md](NOTICE.md) / [NOTICE-en.md](NOTICE-en.md), and the

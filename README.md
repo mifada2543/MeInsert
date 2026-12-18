@@ -151,16 +151,16 @@ npm run test:fast
 
 ## Lisensi
 
-**Kode aplikasi:** [MeInsert Source-Available License v1.0](LICENSE) — bukan lisensi open source. Teks [LICENSE](LICENSE) mengikat; ringkasan ada di [NOTICE.md](NOTICE.md) dan [NOTICE-en.md](NOTICE-en.md).
+**Kode aplikasi:** [MeInsert Source-Available License v2.0](LICENSE) — bukan lisensi open source. Teks [LICENSE](LICENSE) mengikat; ringkasan ada di [NOTICE.md](NOTICE.md) dan [NOTICE-en.md](NOTICE-en.md).
 
-1. **Versi Asli** boleh dipakai dan di-host untuk keperluan internal tanpa batas pengguna.
-2. **Versi Modifikasi untuk penggunaan internal** dibatasi maksimal tiga orang.
-3. **Hosting Publik** boleh tanpa batas pengguna bila gratis, tanpa iklan, dan mematuhi kewajiban NOTICE.
-4. **Monetisasi hosting, akses, atau distribusi** memerlukan izin tertulis terpisah dari Pemegang Hak; pekerjaan jasa dengan MeInsert tetap diperbolehkan.
+1. **Versi Asli dan Modifikasi untuk penggunaan internal** boleh dipakai, di-host sendiri, dibangun, dan dimodifikasi untuk penggunaan internal, termasuk operasional komersial, tanpa batas pengguna.
+2. **Hosting Publik gratis** boleh tanpa batas pengguna bila tanpa biaya akses, iklan/promosi berbayar, atau pembayaran wajib, serta mematuhi atribusi; kontribusi biaya hosting dan donasi sukarela harus benar-benar opsional tanpa imbalan, sedangkan sponsor memerlukan izin tertulis.
+3. **Monetisasi hosting, akses, atau distribusi** (termasuk iklan, paywall, langganan, penjualan salinan, atau sponsor) memerlukan izin tertulis terpisah dari Pemegang Hak; pekerjaan jasa profesional dengan MeInsert tetap diperbolehkan selama tidak menjual akses ke MeInsert.
+4. **Redistribusi dan atribusi** wajib menyertakan LICENSE, NOTICE, dan lisensi pihak ketiga; versi modifikasi harus ditandai dan tidak boleh mengesankan dukungan resmi.
 
-Rilis sebelum lisensi ini tetap tunduk pada lisensi semula (§7 [LICENSE](LICENSE)).
+Rilis sebelum lisensi ini tetap tunduk pada lisensi semula (§9.3 [LICENSE](LICENSE)).
 
-**Atribusi pihak ketiga.** ExifTool (Artistic/GPL), @colorhythm/exiftool-wasm (Apache-2.0), zeroperl (MIT); Mediabunny (MPL-2.0), pdf-lib, browser-id3-writer, fflate (MIT); font IBM Plex (SIL Open Font License 1.1); gambar merek adalah karya asli ([provenance](assets/img/PROVENANCE.md)). MEeL — editor LRC dan helper teks berirama (MeInsert Source-Available License v1.0) diadaptasi dari MEeL-HUB; rilis asli MEeL tetap AGPL-3.0. Daftar file dan lisensi: [NOTICE.md](NOTICE.md) · [NOTICE-en.md](NOTICE-en.md) · [assets/THIRD_PARTY_LICENSES.md](assets/THIRD_PARTY_LICENSES.md).
+**Atribusi pihak ketiga.** ExifTool (Artistic/GPL), @colorhythm/exiftool-wasm (Apache-2.0), zeroperl (MIT); Mediabunny (MPL-2.0), pdf-lib, browser-id3-writer, fflate (MIT); font IBM Plex (SIL Open Font License 1.1); gambar merek adalah karya asli ([provenance](assets/img/PROVENANCE.md)). MEeL — editor LRC dan helper teks berirama (MeInsert Source-Available License v2.0) diadaptasi dari MEeL-HUB; rilis asli MEeL tetap AGPL-3.0. Daftar file dan lisensi: [NOTICE.md](NOTICE.md) · [NOTICE-en.md](NOTICE-en.md) · [assets/THIRD_PARTY_LICENSES.md](assets/THIRD_PARTY_LICENSES.md).
 
 ## Kebijakan penggunaan
 
@@ -168,4 +168,4 @@ Rilis sebelum lisensi ini tetap tunduk pada lisensi semula (§7 [LICENSE](LICENS
 - **Kebijakan Privasi:** [halaman ID/EN](https://meinsert.my.id/privacy.html) · [sumber Indonesia](PRIVACY.md) · [English](PRIVACY-en.md)
 - **Keamanan:** [SECURITY.md](SECURITY.md) · [security.txt](https://meinsert.my.id/.well-known/security.txt)
 
-Gunakan MeInsert sebagai alat untuk membaca dan menulis tag standar secara bertanggung jawab. Anda bertanggung jawab atas berkas yang diedit: jangan menghapus atau memalsukan atribusi hak cipta, dan patuhi hukum setempat. Pemalsuan untuk menipu atau melakukan pelanggaran hukum dilarang; pelanggaran yang terbukti dapat dikenai sanksi sesuai hukum dan proses pihak berwenang. Kebijakan penggunaan tidak menambahkan pembatasan pada Lisensi MeInsert Source-Available v1.0.
+Gunakan MeInsert sebagai alat untuk membaca dan menulis tag standar secara bertanggung jawab. Anda bertanggung jawab atas berkas yang diedit: jangan menghapus atau memalsukan atribusi hak cipta, dan patuhi hukum setempat. Pemalsuan untuk menipu atau melakukan pelanggaran hukum dilarang; pelanggaran yang terbukti dapat dikenai sanksi sesuai hukum dan proses pihak berwenang. Kebijakan penggunaan tidak menambahkan pembatasan pada Lisensi MeInsert Source-Available v2.0.

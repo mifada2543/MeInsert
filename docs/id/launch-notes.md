@@ -1,5 +1,5 @@
 <!-- MeInsert — Edit metadata file tanpa upload, 100% di browser. -->
-<!-- Copyright (C) 2026 mifada2543 — MeInsert Source-Available License v1.0 (see LICENSE) — Source: https://github.com/mifada2543/meinsert -->
+<!-- Copyright (C) 2026 mifada2543 — MeInsert Source-Available License (see LICENSE) — Source: https://github.com/mifada2543/meinsert -->
 <!-- reference build: MeInsert TWVJbnNlcnQ6bWlmYWRhMjU0MzoyMDI2 -->
 
 # Catatan peluncuran (draf untuk pemilik)
@@ -71,7 +71,7 @@ attachment MKV/WebM tidak ikut terbawa, dan beberapa frame ID3 yang tidak umum
 mungkin hilang. Kasus-kasus ini didokumentasikan dan ditampilkan di laporan
 integritas, bukan disembunyikan.
 
-Kodenya memakai MeInsert Source-Available License v1.0 dan sumbernya ada di GitHub:
+Kodenya memakai MeInsert Source-Available License v2.0 dan sumbernya ada di GitHub:
 https://github.com/mifada2543/meinsert
 
 Aplikasi live: https://meinsert.my.id/

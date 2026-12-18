@@ -1,5 +1,5 @@
 <!-- MeInsert — Edit metadata file tanpa upload, 100% di browser. -->
-<!-- Copyright (C) 2026 mifada2543 — MeInsert Source-Available License v1.0 (see LICENSE) — Source: https://github.com/mifada2543/meinsert -->
+<!-- Copyright (C) 2026 mifada2543 — MeInsert Source-Available License (see LICENSE) — Source: https://github.com/mifada2543/meinsert -->
 <!-- reference build: MeInsert TWVJbnNlcnQ6bWlmYWRhMjU0MzoyMDI2 -->
 
 # Panduan gaya dokumentasi
@@ -85,7 +85,7 @@ Beberapa file dibaca kode atau disajikan apa adanya, sehingga punya aturan tamba
 | `README.md`, `README-en.md` | Urutan level judul sama; kumpulan tautan `docs/*.md` sama setelah awalan `docs/en/` atau `docs/id/` dinormalisasi; badge versi dinamis; maksimal tiga badge; tautan relatif dan anchor valid; tidak ada nomor versi aplikasi, tanggal, atau ID audit; tidak ada kalimat yang menyajikan fitur yang sudah rilis sebagai rencana. | `tests/unit/readme-parity.test.js` |
 | `PRIVACY*.md`, `TERMS*.md` | Dirender oleh `scripts/build-policies.mjs`. Hanya judul baris pertama `# MeInsert — …`, baris navigasi, `##`, paragraf, `-` dan `1.`, tautan, **tebal**, dan `code`. Tanpa tabel, blockquote, atau HTML. Regenerate dengan `npm run build:policies`. | `npm run check:policies` |
 | `NOTICE*.md`, `assets/THIRD_PARTY_LICENSES.md` | Ditaut dari footer setiap halaman dan disajikan sebagai teks polos, jadi harus tetap enak dibaca mentah: tanpa HTML dan tanpa sintaks alert. | Tinjau manual |
-| `LICENSE`, `NOTICE*.md` | Mengikat dan dua bahasa; ringkasan bahasa plain tidak boleh bertentangan dengan teks lisensi. Baris watermark kedua harus menyebut lisensi aktif. | Tinjau manual, `tests/unit/watermark.test.js` |
+| `LICENSE`, `NOTICE*.md` | Mengikat dan dua bahasa; ringkasan bahasa plain tidak boleh bertentangan dengan teks lisensi. Baris watermark kedua menyebut nama lisensi tanpa nomor versi; versi aktif mengikuti `LICENSE`. | Tinjau manual, `tests/unit/watermark.test.js` |
 | `assets/vendor/licenses/*` | Teks lisensi upstream apa adanya. Jangan pernah diformat ulang. | Tinjau manual |
 | `CHANGELOG.md` | Layout [Keep a Changelog](https://keepachangelog.com/), terbaru lebih dulu, bahasa Indonesia. | Tinjau manual |
 

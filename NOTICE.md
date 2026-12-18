@@ -9,7 +9,7 @@ tetap bisa dipakai offline setelah kunjungan pertama, karena service worker
 menyimpan app shell di cache.
 
 Kecuali dinyatakan lain pada file atau komponennya, kode sumber pada repositori
-ini dilisensikan di bawah MeInsert Source-Available License versi 1.0.
+ini dilisensikan di bawah MeInsert Source-Available License versi 2.0.
 Salinan lisensi tersedia pada file LICENSE. Lisensi ini bukan lisensi *open
 source*; ringkasan kewajibannya ada di bawah.
 
@@ -34,7 +34,7 @@ MeInsert membundel perangkat lunak independen berikut di `assets/vendor/` dan
   (SIL Open Font License 1.1)
 - MEeL — editor LRC & helper teks berirama (kode yang diadaptasi) — © 2026 Mifada
   (mifada2543) — https://github.com/mifada2543/MEeL-HUB (rilis asli: AGPL-3.0-or-later;
-  adaptasi di MeInsert: MeInsert Source-Available License v1.0)
+  adaptasi di MeInsert: MeInsert Source-Available License v2.0)
   Sumber yang dipakai (repo MEeL, commit `95e4937c74c3929977a907a463a415dcea50d2da`):
   - `assets/js/music/lrc-editor.js` — parser LRC, tap-to-timestamp, kontrol player
   - `assets/css/music/lrc-editor.css` — gaya editor dan karaoke
@@ -75,39 +75,43 @@ redistribusi.
 
 ## Lisensi, batas penggunaan, dan monetisasi
 
-MeInsert Source-Available License v1.0 mengatur penggunaan sebagai berikut.
+MeInsert Source-Available License v2.0 mengatur penggunaan sebagai berikut.
 
-- **Versi Asli** — salinan rilis resmi yang kode, aset, dan perilakunya tidak
-  diubah. Boleh dipakai dan di-host sendiri untuk Penggunaan Internal, termasuk
-  kegiatan komersial, tanpa batas jumlah pengguna.
-- **Versi Modifikasi** — salinan dengan perubahan pada kode, aset, tampilan,
-  fitur, atau perilaku. Penggunaan internal dibatasi maksimal tiga orang;
-  pengguna keempat mensyaratkan lisensi berbayar dari Pemegang Hak.
-  Penghitungan mencakup semua tim, akun, perangkat, dan instance organisasi
-  yang sama; orang yang sama dihitung sekali.
-- **Hosting Publik** — menyediakan Versi Asli atau Modifikasi kepada pihak luar
-  boleh tanpa batas pengguna jika aksesnya gratis, tanpa iklan, dan Bagian 5
-  serta 6 dipatuhi. Akses yang dibatasi pada undangan atau akun tertentu tetap
-  dihitung sebagai Hosting Publik.
+- **Penggunaan Internal** — Versi Asli maupun Versi Modifikasi boleh dipakai,
+  di-host sendiri, dibangun, dan dimodifikasi untuk Penggunaan Internal,
+  termasuk operasional komersial, tanpa batas jumlah pengguna dan tanpa biaya
+  lisensi. Memberikan akses kepada pelanggan atau pihak luar untuk keperluan
+  mereka sendiri termasuk Hosting Publik.
+- **Hosting Publik gratis** — boleh tanpa batas pengguna jika tanpa biaya
+  akses, langganan, atau penggunaan; tanpa iklan atau penempatan promosi
+  berbayar; tanpa pembayaran, kontribusi, pembelian, atau keanggotaan wajib;
+  mematuhi atribusi; dan tidak melakukan monetisasi lain yang memerlukan Izin
+  Komersial.
+- **Kontribusi dan donasi** — Kontribusi Biaya Hosting sukarela dan Donasi
+  sukarela boleh diterima tanpa Izin Komersial selama benar-benar opsional,
+  tanpa imbalan atau akses tambahan, dan kontribusi biaya tidak melebihi biaya
+  aktual yang terdokumentasi. Sponsor dan penempatan promosi memerlukan Izin
+  Komersial tertulis.
 - **Monetisasi** — izin tertulis terpisah dari Pemegang Hak wajib diperoleh
   sebelum memonetisasi hosting, akses, atau distribusi, termasuk iklan,
   paywall, penjualan salinan, atau penyertaan dalam paket berbayar. Permohonan
-  izin dapat dikirim ke mifada2543@gmail.com. Kontribusi sukarela tidak
-  memberikan izin monetisasi. Bayaran atas pekerjaan atau jasa yang dilakukan
-  dengan MeInsert, seperti fotografi dan penyuntingan metadata, tetap
-  diperbolehkan.
-- **Atribusi** — saat mendistribusikan atau melakukan Hosting Publik,
-  pertahankan LICENSE, NOTICE, pemberitahuan hak cipta, serta teks lisensi
-  komponen. Tandai salinan yang dimodifikasi dan berikan akses wajar bagi
-  pengguna untuk membaca LICENSE dan NOTICE, misalnya lewat halaman atribusi.
+  izin dapat dikirim ke mifada2543@gmail.com. Pekerjaan atau jasa profesional
+  yang dilakukan dengan MeInsert tetap diperbolehkan selama pengguna tidak
+  dikenai biaya untuk mengakses MeInsert.
+- **Redistribusi dan atribusi** — salinan gratis boleh didistribusikan dengan
+  menyertakan LICENSE, NOTICE, pemberitahuan hak cipta, dan teks lisensi
+  komponen; versi modifikasi wajib ditandai dan tidak boleh mengesankan
+  dukungan resmi. Saat Hosting Publik, berikan akses wajar bagi pengguna untuk
+  membaca LICENSE dan NOTICE.
 - **Komponen dan rilis terdahulu** — komponen pihak ketiga tetap memakai
   lisensinya masing-masing. Rilis asli MEeL-HUB tetap AGPL-3.0-or-later;
-  kode adaptasinya di MeInsert memakai MeInsert Source-Available License v1.0.
+  kode adaptasinya di MeInsert memakai MeInsert Source-Available License v2.0.
   Lisensi ini tidak mencabut hak atas salinan yang sebelumnya dirilis di bawah
-  GNU AGPLv3 atau lisensi lain.
+  GNU AGPLv3 atau lisensi lain; Versi 2.0 berlaku hanya untuk rilis yang secara
+  tegas mengadopsinya.
 
-Ringkasnya: Versi Asli bebas untuk penggunaan internal, Versi Modifikasi
-dibatasi tiga pengguna internal, dan monetisasi memerlukan izin tertulis.
+Ringkasnya: penggunaan internal tidak dibatasi jumlah pengguna, Hosting Publik
+gratis diperbolehkan dengan syarat, dan monetisasi memerlukan izin tertulis.
 Teks `LICENSE` yang mengikat; bagian ini hanya penjelasan sederhana.
 
 ## Konten pengguna dan layanan eksternal

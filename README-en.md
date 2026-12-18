@@ -151,16 +151,16 @@ npm run test:fast
 
 ## License
 
-**Application code:** [MeInsert Source-Available License v1.0](LICENSE) — not an open source license. The [LICENSE](LICENSE) text is binding; summaries are in [NOTICE.md](NOTICE.md) and [NOTICE-en.md](NOTICE-en.md).
+**Application code:** [MeInsert Source-Available License v2.0](LICENSE) — not an open source license. The [LICENSE](LICENSE) text is binding; summaries are in [NOTICE.md](NOTICE.md) and [NOTICE-en.md](NOTICE-en.md).
 
-1. The **Original Version** may be used and self-hosted for internal purposes without a user limit.
-2. A **Modified Version for internal use** is limited to three people.
-3. **Public Hosting** is allowed without a user limit when free of charge, ad-free, and compliant with NOTICE obligations.
-4. **Monetizing hosting, access, or distribution** requires separate written permission from the Rights Holder; paid work done with MeInsert remains allowed.
+1. **Original and Modified Versions for internal use** may be used, self-hosted, built, and modified for internal use, including commercial operations, with no user limit.
+2. **Free Public Hosting** is allowed without a user limit when access is free of charge, ad-free, and free of mandatory payments, with attribution met; voluntary hosting cost contributions and donations must be genuinely optional with no benefit in return, while sponsorship requires written permission.
+3. **Monetized hosting, access, or distribution** (including advertising, paywalls, subscriptions, selling copies, or sponsorship) requires separate written permission from the Rights Holder; paid professional services with MeInsert remain allowed as long as access to MeInsert is not sold.
+4. **Redistribution and attribution** must include LICENSE, NOTICE, and third-party licenses; modified versions must be marked and must not imply official endorsement.
 
-Earlier releases remain under their original license (section 7 of [LICENSE](LICENSE)).
+Earlier releases remain under their original license (section 9.3 of [LICENSE](LICENSE)).
 
-**Third-party attribution.** ExifTool (Artistic/GPL), @colorhythm/exiftool-wasm (Apache-2.0), zeroperl (MIT); Mediabunny (MPL-2.0), pdf-lib, browser-id3-writer, fflate (MIT); IBM Plex fonts (SIL Open Font License 1.1); brand artwork is original ([provenance](assets/img/PROVENANCE.md)). MEeL — LRC editor and timed-text helpers (MeInsert Source-Available License v1.0) adapted from MEeL-HUB; original MEeL releases remain AGPL-3.0. File list and licenses: [NOTICE.md](NOTICE.md) · [NOTICE-en.md](NOTICE-en.md) · [assets/THIRD_PARTY_LICENSES.md](assets/THIRD_PARTY_LICENSES.md).
+**Third-party attribution.** ExifTool (Artistic/GPL), @colorhythm/exiftool-wasm (Apache-2.0), zeroperl (MIT); Mediabunny (MPL-2.0), pdf-lib, browser-id3-writer, fflate (MIT); IBM Plex fonts (SIL Open Font License 1.1); brand artwork is original ([provenance](assets/img/PROVENANCE.md)). MEeL — LRC editor and timed-text helpers (MeInsert Source-Available License v2.0) adapted from MEeL-HUB; original MEeL releases remain AGPL-3.0. File list and licenses: [NOTICE.md](NOTICE.md) · [NOTICE-en.md](NOTICE-en.md) · [assets/THIRD_PARTY_LICENSES.md](assets/THIRD_PARTY_LICENSES.md).
 
 ## Usage policies
 
@@ -168,4 +168,4 @@ Earlier releases remain under their original license (section 7 of [LICENSE](LIC
 - **Privacy Policy:** [ID/EN page](https://meinsert.my.id/privacy.html) · [Indonesian source](PRIVACY.md) · [English source](PRIVACY-en.md)
 - **Security:** [SECURITY.md](SECURITY.md) · [security.txt](https://meinsert.my.id/.well-known/security.txt)
 
-Use MeInsert as a tool for reading and writing standard tags responsibly. You are responsible for files you edit: do not remove or forge copyright attribution, and comply with local law. Forgery for deception or unlawful purposes is prohibited; established violations may be subject to penalties under applicable law and lawful proceedings. The usage policy does not add restrictions to the MeInsert Source-Available License v1.0.
+Use MeInsert as a tool for reading and writing standard tags responsibly. You are responsible for files you edit: do not remove or forge copyright attribution, and comply with local law. Forgery for deception or unlawful purposes is prohibited; established violations may be subject to penalties under applicable law and lawful proceedings. The usage policy does not add restrictions to the MeInsert Source-Available License v2.0.

@@ -1,5 +1,5 @@
 /* MeInsert — Edit metadata file tanpa upload, 100% di browser. */
-/* Copyright (C) 2026 mifada2543 — MeInsert Source-Available License v1.0 (see LICENSE) — Source: https://github.com/mifada2543/meinsert */
+/* Copyright (C) 2026 mifada2543 — MeInsert Source-Available License (see LICENSE) — Source: https://github.com/mifada2543/meinsert */
 /* reference build: MeInsert TWVJbnNlcnQ6bWlmYWRhMjU0MzoyMDI2 */
 import { exiftoolBuild } from './image-engine-build.js';
 
@@ -68,7 +68,7 @@ export const OFFLINE_FEATURES = [
   {
     id: 'audio',
     labelKey: 'ui.offlineFeatureAudio',
-    bytes: 2_442_910,
+    bytes: 2_442_855,
     urls: [
       './assets/vendor/mediabunny.mjs',
       './assets/vendor/mediabunny-flac-encoder.mjs',
@@ -94,7 +94,7 @@ export const OFFLINE_FEATURES = [
   {
     id: 'image',
     labelKey: 'ui.offlineFeatureImage',
-    bytes: 2_808_163 + exiftoolBuild.brotliBytes,
+    bytes: 2_808_128 + exiftoolBuild.brotliBytes,
     urls: [
       './assets/vendor/exiftool-wasm/index.js',
       './assets/vendor/brotli-decode.mjs',
@@ -118,13 +118,13 @@ export const OFFLINE_FEATURES = [
   {
     id: 'pdf',
     labelKey: 'ui.offlineFeaturePdf',
-    bytes: 548_950,
+    bytes: 548_940,
     urls: ['./assets/vendor/pdf-lib.esm.js', './assets/js/workers/pdf.worker.js', './assets/js/formats/pdf.js'],
   },
   {
     id: 'office',
     labelKey: 'ui.offlineFeatureOffice',
-    bytes: 213_967,
+    bytes: 213_922,
     urls: [
       './assets/vendor/fflate.mjs',
       './assets/js/core/office-zip.js',
