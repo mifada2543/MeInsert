@@ -62,7 +62,7 @@ Every page follows this order:
 | Links | Relative paths for repository files; descriptive link text, never "click here". Verify anchors after renaming a heading. |
 | Callouts | GitHub alert syntax: `> [!NOTE]`, `> [!TIP]`, `> [!IMPORTANT]`, `> [!WARNING]`. Use sparingly, one per section at most. |
 | Emoji | Not in headings, tables, or body text. The only exception is the ☰ and ✕ characters that name real UI controls. |
-| Badges | One row, `flat-square` style, at most five. |
+| Badges | One row, `flat-square` style, at most three. The version badge uses a dynamic shields.io `github/package-json/v/...` URL; do not hard-code the app version. |
 | Diagrams | Prefer Mermaid fenced blocks so they diff cleanly. |
 
 ## Bilingual pages
@@ -82,7 +82,7 @@ Some files are consumed by code or served raw, so they have extra rules.
 
 | Files | Constraint | Enforced by |
 |---|---|---|
-| `README.md`, `README-en.md` | Same heading-level sequence; the same set of `docs/*.md` links after normalising the `docs/en/` and `docs/id/` prefixes; version badge equals `package.json`; no wording that presents a shipped feature as upcoming. | `tests/unit/readme-parity.test.js` |
+| `README.md`, `README-en.md` | Same heading-level sequence; the same set of `docs/*.md` links after normalising the `docs/en/` and `docs/id/` prefixes; dynamic version badge; at most three badges; valid relative links and anchors; no app version numbers, dates, or audit IDs; no wording that presents a shipped feature as upcoming. | `tests/unit/readme-parity.test.js` |
 | `PRIVACY*.md`, `TERMS*.md` | Rendered by `scripts/build-policies.mjs`. Only a first-line `# MeInsert — …` title, a navigation line, `##` headings, paragraphs, `-` and `1.` lists, links, **bold**, and `code`. No tables, blockquotes, or HTML. Regenerate with `npm run build:policies`. | `npm run check:policies` |
 | `NOTICE*.md`, `assets/THIRD_PARTY_LICENSES.md` | Linked from every page footer and served as plain text, so they must stay readable raw: no HTML and no alert syntax. | Manual review |
 | `LICENSE`, `NOTICE*.md` | Binding and bilingual; the plain-language summary must not contradict the license text. The second watermark line must name the current license. | Manual review, `tests/unit/watermark.test.js` |

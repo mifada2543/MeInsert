@@ -32,6 +32,7 @@ memakai [RELEASING.md](RELEASING.md) untuk checklist sinkronisasi versi dan
 |---|---|---|---|
 | [README.md](../../README.md) | Pengguna | ID | Ringkasan, format, instalasi cepat, kebijakan. |
 | [README-en.md](../../README-en.md) | Pengguna | EN | Ringkasan yang sama dalam bahasa Inggris. |
+| [Fitur dan detail teknis](FEATURES.md) | Pengguna, kontributor | ID | Fitur lengkap, format, editor media, dan perilaku UI. |
 | [Pemecahan masalah](TROUBLESHOOTING.md) | Pengguna, kontributor | ID | Gejala, penyebab, dan tindakan aman. |
 | [Keamanan](security.md) | Semua orang | ID | Cara membuktikan klaim tanpa upload. |
 | [Deployment](deployment.md) | Host, maintainer | ID | Header host, cache service worker. |

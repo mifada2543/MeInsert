@@ -32,7 +32,7 @@ per-format limits are in [LIMITATIONS.md](LIMITATIONS.md).
 | Lyrics or subtitles are not visible | Browser video cannot render MP4 `wvtt`; styling support varies; cues must be re-imported after reload | Export a `.vtt` sidecar or use a WebVTT-capable player | [Timed text](LIMITATIONS.md#timed-text-lyrics--subtitles) |
 | PWA update does not appear | A stale service worker caused by long-lived edge caching of `/sw.js` | Hard-reload or close all tabs. The host should not cache `/sw.js` | [Worker strategy](ARCHITECTURE.md#service-worker--offline-strategy) |
 | Preferences are reset | Theme, language, and the policy notice live only in this browser's `localStorage` | Re-apply them. No user file is affected | [Global limits](LIMITATIONS.md#global-limits) |
-| The PWA cannot be installed | A secure origin and a supporting browser are required | Use HTTPS or `localhost` in Chrome or Edge | [Installation](../../README-en.md#quick-installation-xampp) |
+| The PWA cannot be installed | A secure origin and a supporting browser are required | Use HTTPS or `localhost` in Chrome or Edge | [Installation](../../README-en.md#quick-start) |
 | Batch ZIP falls back to memory | The File System Access API is not available in every browser | Reduce the batch size or use Chrome or Edge | [Batch caveats](LIMITATIONS.md#batch-caveats) |
 
 ### Reporting a problem

@@ -50,12 +50,16 @@ Catatan tiap harness ada di
 
 ```bash
 npm ci                    # pasang dependensi pengembangan yang di-pin
+npm run serve             # server statis lokal di http://localhost:8000
 npm run test:fast         # gate lokal tercepat, tanpa browser
 npm test                  # unit test
 npm run lint              # ESLint
 npm run check:css         # bundel CSS sesuai sumber
 npm run check:policies    # HTML kebijakan sesuai Markdown
 npm run check:assets      # ukuran dan SHA-256 aset vendor
+npm run build:css         # regenerasi app.bundle.css
+npm run build:policies    # regenerasi halaman kebijakan dari Markdown
+npm run test:e2e          # smoke test browser, satu suite
 npm run test:e2e:all      # semua suite E2E, butuh Chrome
 npm run test:cut          # hanya suite potong audio/video
 npm run test:history      # hanya suite riwayat perubahan / rollback
@@ -65,6 +69,29 @@ npm run test:package      # pasang tarball npm nyata, audit server
 npm run test:package:browser # alur browser dari tarball (butuh Chrome)
 npm run fixtures:generate # regenerasi fixture opsional
 ```
+
+### Suite E2E per fitur
+
+| Perintah | Cakupan |
+|---|---|
+| `npm run test:preview` | Animasi buka/tutup pratinjau. |
+| `npm run test:action-bar` | Action bar dan panel Opsi. |
+| `npm run test:about` | Halaman Tentang dan menu mobile. |
+| `npm run test:offline` | Pengaturan Penyimpanan & Offline. |
+| `npm run test:offline:real` | Service Worker nyata dan Cache Storage. |
+| `npm run test:reveal` | Animasi muncul saat scroll. |
+| `npm run test:i18n` | UI bilingual dan offline. |
+| `npm run test:undo` · `npm run test:undo:batch` | Undo/redo satu file dan batch. |
+| `npm run test:security` | CSP dan audit jaringan. |
+| `npm run test:engine` | Unduh dan status engine WASM. |
+| `npm run test:wasm-integrity` | E2E WASM dengan Service Worker aktif. |
+| `npm run test:timed-text` | Editor lirik/subtitle dan preferensi tampilan. |
+| `npm run test:cut` | Potong audio/video. |
+| `npm run test:history` | Riwayat perubahan dan rollback. |
+| `npm run test:quick-save` | Simpan cepat. |
+| `npm run test:clean` · `npm run test:clean:batch` | Bersihkan metadata satu file dan batch. |
+| `npm run test:policy` | Pemberitahuan kebijakan. |
+| `npm run test:office` | Dokumen Office OOXML/ODF. |
 
 HEIC, gambar RAW, dan RAW video diuji lewat suite unit
 `tests/unit/image-metadata-fields.test.js`, `tests/unit/detector.test.js`, dan

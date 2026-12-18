@@ -31,7 +31,7 @@ aman; batas tiap format ada di [LIMITATIONS.md](LIMITATIONS.md).
 | Lirik atau subtitle tidak tampil | Video browser tidak merender `wvtt` MP4; dukungan gaya berbeda; cue harus diimpor ulang | Ekspor sidecar `.vtt` atau pakai pemutar yang mendukung WebVTT | [Teks berirama](LIMITATIONS.md#teks-berwaktu-lirik--subtitle) |
 | Update PWA tidak muncul | Service worker basi karena `/sw.js` di-cache edge terlalu lama | Muat ulang paksa atau tutup semua tab. Host sebaiknya tidak meng-cache `/sw.js` | [Strategi worker](ARCHITECTURE.md#service-worker--strategi-offline) |
 | Preferensi kembali ke awal | Tema, bahasa, dan notifikasi kebijakan hanya ada di `localStorage` browser ini | Atur ulang. Tidak ada file pengguna yang terpengaruh | [Batas global](LIMITATIONS.md#batas-global) |
-| PWA tidak bisa dipasang | Diperlukan origin aman dan browser yang mendukung | Pakai HTTPS atau `localhost` di Chrome/Edge | [Instalasi](../../README.md#instalasi-cepat-xampp) |
+| PWA tidak bisa dipasang | Diperlukan origin aman dan browser yang mendukung | Pakai HTTPS atau `localhost` di Chrome/Edge | [Instalasi](../../README.md#mulai-cepat) |
 | ZIP batch jatuh ke memori | File System Access API tidak tersedia di semua browser | Kurangi jumlah file atau pakai Chrome/Edge | [Caveat batch](LIMITATIONS.md#catatan-batch) |
 
 ### Melaporkan masalah

@@ -62,7 +62,7 @@ Setiap halaman mengikuti urutan ini:
 | Tautan | Jalur relatif untuk file di repo; teks tautan deskriptif, jangan pernah "klik di sini". Periksa anchor setelah mengganti judul. |
 | Callout | Sintaks alert GitHub: `> [!NOTE]`, `> [!TIP]`, `> [!IMPORTANT]`, `> [!WARNING]`. Pakai secukupnya, maksimal satu per bagian. |
 | Emoji | Tidak di judul, tabel, atau teks isi. Satu-satunya pengecualian ☰ dan ✕ yang memang nama kontrol UI. |
-| Badge | Satu baris, gaya `flat-square`, maksimal lima. |
+| Badge | Satu baris, gaya `flat-square`, maksimal tiga. Badge versi memakai URL dinamis shields.io `github/package-json/v/...`; jangan menulis versi aplikasi statis. |
 | Diagram | Utamakan blok Mermaid agar diff bersih. |
 
 ## Halaman dua bahasa
@@ -82,7 +82,7 @@ Beberapa file dibaca kode atau disajikan apa adanya, sehingga punya aturan tamba
 
 | File | Batasan | Diverifikasi oleh |
 |---|---|---|
-| `README.md`, `README-en.md` | Urutan level judul sama; kumpulan tautan `docs/*.md` sama setelah awalan `docs/en/` atau `docs/id/` dinormalisasi; badge versi sama dengan `package.json`; tidak ada kalimat yang menyajikan fitur yang sudah rilis sebagai rencana. | `tests/unit/readme-parity.test.js` |
+| `README.md`, `README-en.md` | Urutan level judul sama; kumpulan tautan `docs/*.md` sama setelah awalan `docs/en/` atau `docs/id/` dinormalisasi; badge versi dinamis; maksimal tiga badge; tautan relatif dan anchor valid; tidak ada nomor versi aplikasi, tanggal, atau ID audit; tidak ada kalimat yang menyajikan fitur yang sudah rilis sebagai rencana. | `tests/unit/readme-parity.test.js` |
 | `PRIVACY*.md`, `TERMS*.md` | Dirender oleh `scripts/build-policies.mjs`. Hanya judul baris pertama `# MeInsert — …`, baris navigasi, `##`, paragraf, `-` dan `1.`, tautan, **tebal**, dan `code`. Tanpa tabel, blockquote, atau HTML. Regenerate dengan `npm run build:policies`. | `npm run check:policies` |
 | `NOTICE*.md`, `assets/THIRD_PARTY_LICENSES.md` | Ditaut dari footer setiap halaman dan disajikan sebagai teks polos, jadi harus tetap enak dibaca mentah: tanpa HTML dan tanpa sintaks alert. | Tinjau manual |
 | `LICENSE`, `NOTICE*.md` | Mengikat dan dua bahasa; ringkasan bahasa plain tidak boleh bertentangan dengan teks lisensi. Baris watermark kedua harus menyebut lisensi aktif. | Tinjau manual, `tests/unit/watermark.test.js` |

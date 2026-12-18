@@ -123,6 +123,125 @@ Behavior to know about:
   `X-MeInsert-Engine-Version` equal to the version, deduplicates concurrent
   fetches, and supports cancellation by `jobId`.
 
+### XAMPP and static hosting
+
+No deployment build is needed. HTML/CSS/JS and vendor files are included in the
+repository.
+
+```bash
+# Put a copy in your XAMPP htdocs folder, then open it in the browser
+git clone https://github.com/mifada2543/meinsert.git MeInsert
+# http://localhost/MeInsert/
+```
+
+You do **not** need `npm install` to use the app. `npm install` and
+`npm run vendor` are only for **development** or when upgrading libraries (see
+[CONTRIBUTING.md](../../CONTRIBUTING.md)).
+
+Use your browser's **Install / Add to Home Screen** action to install the PWA.
+Stay online until the browser finishes caching the pages and main assets. Then
+the pages can open offline. Vendor libraries and ExifTool WASM are fetched on
+first use and then stored. WASM engine SHA-256 verification requires Web Crypto;
+without `crypto.subtle` the engine download fails instead of falling back to
+structural validation. In **Storage & Offline** you can choose Frugal, Mostly
+ready, or Download everything; see [LIMITATIONS.md](LIMITATIONS.md) for recorded
+download sizes.
+
+Run a local server without XAMPP:
+
+```bash
+npm run serve  # http://localhost:8000
+```
+
+Hosting note: `.htaccess` is for Apache/XAMPP, `_headers` is for
+Netlify/Cloudflare Pages, and GitHub Pages ignores both (see the table above).
+
+### npm CLI
+
+Requires Node.js 18.3 or newer. The CLI only serves the static site that is
+already inside the package; all file processing still happens in the browser.
+The npm package is tested from the tarball produced by `npm pack`, not only from
+the source repository.
+
+```bash
+npm install -g @mifada2543/meinsert
+meinsert
+```
+
+A local project install is supported too:
+
+```bash
+npm install @mifada2543/meinsert
+npx meinsert
+```
+
+```bash
+meinsert -p 8080                                # another port
+meinsert -H 127.0.0.1                           # bind address (default)
+meinsert -H 0.0.0.0                             # only when network access is intended
+meinsert --cert fullchain.pem --key privkey.pem # HTTPS directly
+meinsert -h                                     # help
+meinsert -v                                     # version
+```
+
+- Defaults to `127.0.0.1:8000`; the port is validated as 1-65535 and
+  `--cert`/`--key` must be used together.
+- Only `GET` and `HEAD`. `package.json`, `bin/`, dotfiles (except
+  `.well-known/security.txt`), `tests/`, `scripts/`, `docs/`, and `node_modules`
+  always return 404.
+- An empty or invalid `--host` is rejected. Bind to `0.0.0.0` or another
+  non-loopback address only when requested explicitly; the CLI warns because the
+  site becomes reachable from the network.
+- Browsers only treat `localhost` as a secure context. Without HTTPS, access from
+  other devices disables Web Crypto and image reads fail; the CLI warns when
+  binding beyond loopback without TLS.
+- Certificate and private-key files are validated as PEM. Private-key contents
+  are never logged; error messages only name the file.
+- The local server's HTTP CSP removes the Cloudflare beacon origin injected by
+  the production host. The npm package contains no such beacon, so no analytics
+  script is allowed.
+- The CLI has no authentication. Keep it on localhost or behind a TLS reverse
+  proxy for network access; do not expose it directly to the internet.
+
+### HTTPS reverse proxy
+
+nginx example; replace the hostname and certificate paths with your own:
+
+```nginx
+server {
+    listen 443 ssl;
+    server_name meinsert.example.com;
+
+    ssl_certificate     /etc/letsencrypt/live/meinsert.example.com/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/meinsert.example.com/privkey.pem;
+
+    location / {
+        proxy_pass http://127.0.0.1:8000;
+        proxy_set_header Host $host;
+    }
+}
+```
+
+### systemd unit
+
+```ini
+[Unit]
+Description=MeInsert metadata editor
+After=network-online.target
+
+[Service]
+Type=simple
+DynamicUser=yes
+ExecStart=/usr/local/bin/meinsert -H 127.0.0.1 -p 8000
+Restart=on-failure
+
+[Install]
+WantedBy=multi-user.target
+```
+
+Save it as `/etc/systemd/system/meinsert.service`, then run
+`systemctl enable --now meinsert`.
+
 ### Verification
 
 ```bash

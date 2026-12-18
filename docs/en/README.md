@@ -32,6 +32,7 @@ use [RELEASING.md](RELEASING.md) for the version-sync checklist and
 |---|---|---|---|
 | [README.md](../../README.md) | Users | ID | Overview, formats, quick install, policies. |
 | [README-en.md](../../README-en.md) | Users | EN | The same overview in English. |
+| [Features and technical details](FEATURES.md) | Users, contributors | EN | Full features, formats, media editors, and UI behavior. |
 | [Troubleshooting](TROUBLESHOOTING.md) | Users, contributors | EN | Symptoms, causes, and safe actions. |
 | [Security](security.md) | Everyone | EN | Verifying the no-upload claim. |
 | [Deployment](deployment.md) | Hosts, maintainers | EN | Host headers, service worker caching. |

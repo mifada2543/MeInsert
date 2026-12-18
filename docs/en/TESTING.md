@@ -51,12 +51,16 @@ Detailed harness notes live in
 
 ```bash
 npm ci                    # install pinned dev dependencies
+npm run serve             # local static server at http://localhost:8000
 npm run test:fast         # fastest local gate, no browser
 npm test                  # unit tests
 npm run lint              # ESLint
 npm run check:css         # CSS bundle matches its sources
 npm run check:policies    # policy HTML matches its Markdown sources
 npm run check:assets      # vendored asset size and SHA-256
+npm run build:css         # regenerate app.bundle.css
+npm run build:policies    # regenerate policy pages from Markdown
+npm run test:e2e          # browser smoke test, one suite
 npm run test:e2e:all      # all E2E suites, requires Chrome
 npm run test:cut          # audio/video range-cut suite only
 npm run test:history      # change-history / rollback suite only
@@ -66,6 +70,29 @@ npm run test:package      # install the real npm tarball, audit the server
 npm run test:package:browser # browser flow from the tarball (needs Chrome)
 npm run fixtures:generate # regenerate optional fixtures
 ```
+
+### Per-feature E2E suites
+
+| Command | Coverage |
+|---|---|
+| `npm run test:preview` | Preview open/close animation. |
+| `npm run test:action-bar` | Action bar and Options panel. |
+| `npm run test:about` | About page and mobile menu. |
+| `npm run test:offline` | Storage & Offline settings. |
+| `npm run test:offline:real` | Real Service Worker and Cache Storage. |
+| `npm run test:reveal` | Scroll-reveal animation. |
+| `npm run test:i18n` | Bilingual UI and offline. |
+| `npm run test:undo` · `npm run test:undo:batch` | Single-file and batch undo/redo. |
+| `npm run test:security` | CSP and network audit. |
+| `npm run test:engine` | WASM engine download and status. |
+| `npm run test:wasm-integrity` | WASM E2E with an active Service Worker. |
+| `npm run test:timed-text` | Lyrics/subtitle editor and appearance preferences. |
+| `npm run test:cut` | Audio/video range cut. |
+| `npm run test:history` | Change history and rollback. |
+| `npm run test:quick-save` | Quick save. |
+| `npm run test:clean` · `npm run test:clean:batch` | Clean metadata (single file and batch). |
+| `npm run test:policy` | Policy notice. |
+| `npm run test:office` | OOXML/ODF documents. |
 
 HEIC, RAW still images, and RAW video are covered by the unit suites
 `tests/unit/image-metadata-fields.test.js`, `tests/unit/detector.test.js`, and

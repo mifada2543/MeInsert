@@ -129,6 +129,126 @@ Perilaku yang perlu diketahui:
   `X-MeInsert-Engine-Version` sesuai versi, menduplikasi fetch konkuren, dan
   mendukung pembatalan per `jobId`.
 
+### XAMPP dan hosting statis
+
+Tidak perlu build. File HTML/CSS/JS statis dan library vendor sudah termasuk di
+repositori.
+
+```bash
+# Letakkan salinan di folder htdocs XAMPP Anda, lalu buka di browser
+git clone https://github.com/mifada2543/meinsert.git MeInsert
+# http://localhost/MeInsert/
+```
+
+`npm install` **tidak** diperlukan untuk memakai aplikasi. Perintah `npm install`
+dan `npm run vendor` hanya dibutuhkan jika Anda **mengembangkan** atau
+memperbarui library (lihat [CONTRIBUTING.md](../../CONTRIBUTING.md)).
+
+Gunakan menu browser **Install / Tambahkan ke layar utama** untuk memasang PWA.
+Kunjungan pertama tetap online sampai browser selesai menyimpan halaman dan aset
+utamanya. Setelah itu halaman bisa dibuka offline. Library vendor dan ExifTool
+WASM diambil saat pertama dipakai lalu disimpan. Verifikasi integritas SHA-256
+engine WASM memerlukan Web Crypto; tanpa `crypto.subtle` unduhan engine gagal,
+bukan memakai fallback validasi struktural. Di pengaturan **Penyimpanan &
+Offline** Anda bisa memilih mode Hemat, Siap sebagian, atau Unduh semuanya;
+lihat [LIMITATIONS.md](LIMITATIONS.md) untuk ukuran unduhan yang tercatat.
+
+Menjalankan server lokal tanpa XAMPP:
+
+```bash
+npm run serve  # http://localhost:8000
+```
+
+Catatan hosting: `.htaccess` untuk Apache/XAMPP, `_headers` untuk
+Netlify/Cloudflare Pages, dan GitHub Pages mengabaikan keduanya (lihat tabel di
+atas).
+
+### CLI npm
+
+Prasyarat: Node.js 18.3 atau lebih baru. CLI hanya menyajikan file situs statis
+yang sudah termasuk dalam paket; semua pemrosesan berkas tetap di browser. Paket
+npm diuji dari tarball hasil `npm pack`, bukan hanya dari source repository.
+
+```bash
+npm install -g @mifada2543/meinsert
+meinsert
+```
+
+Instalasi lokal dalam proyek juga didukung:
+
+```bash
+npm install @mifada2543/meinsert
+npx meinsert
+```
+
+```bash
+meinsert -p 8080                                # port lain
+meinsert -H 127.0.0.1                           # alamat bind (default)
+meinsert -H 0.0.0.0                             # hanya bila ingin diakses dari jaringan
+meinsert --cert fullchain.pem --key privkey.pem # HTTPS langsung
+meinsert -h                                     # bantuan
+meinsert -v                                     # versi
+```
+
+- Default `127.0.0.1:8000`; port divalidasi 1-65535 dan `--cert`/`--key` harus
+  berpasangan.
+- Hanya `GET` dan `HEAD`. `package.json`, `bin/`, dotfile (kecuali
+  `.well-known/security.txt`), `tests/`, `scripts/`, `docs/`, dan `node_modules`
+  selalu 404.
+- `--host` kosong atau tidak valid ditolak. Bind ke `0.0.0.0` atau alamat
+  non-loopback hanya bila diminta secara eksplisit; CLI memberi peringatan karena
+  situs menjadi terbuka ke jaringan.
+- Browser hanya menganggap `localhost` sebagai secure context. Tanpa HTTPS,
+  akses dari perangkat lain membuat Web Crypto mati dan gambar gagal dibaca; CLI
+  memperingatkan bila bind ke selain loopback tanpa TLS.
+- File sertifikat dan private key divalidasi sebagai PEM. Isi private key tidak
+  pernah dicetak ke log; pesan error hanya menyebut nama file.
+- Header CSP server lokal menghapus origin beacon Cloudflare yang disuntikkan
+  host produksi. Paket npm tidak memuat beacon tersebut, jadi tidak ada skrip
+  analitik yang diizinkan.
+- CLI tidak menyediakan autentikasi. Jalankan di localhost atau di belakang
+  reverse proxy/TLS untuk akses jaringan; jangan mengeksposnya langsung ke
+  internet.
+
+### Reverse proxy HTTPS
+
+Contoh nginx; ganti nama host dan path sertifikat sesuai milik Anda:
+
+```nginx
+server {
+    listen 443 ssl;
+    server_name meinsert.example.com;
+
+    ssl_certificate     /etc/letsencrypt/live/meinsert.example.com/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/meinsert.example.com/privkey.pem;
+
+    location / {
+        proxy_pass http://127.0.0.1:8000;
+        proxy_set_header Host $host;
+    }
+}
+```
+
+### Unit systemd
+
+```ini
+[Unit]
+Description=MeInsert metadata editor
+After=network-online.target
+
+[Service]
+Type=simple
+DynamicUser=yes
+ExecStart=/usr/local/bin/meinsert -H 127.0.0.1 -p 8000
+Restart=on-failure
+
+[Install]
+WantedBy=multi-user.target
+```
+
+Simpan sebagai `/etc/systemd/system/meinsert.service`, lalu jalankan
+`systemctl enable --now meinsert`.
+
 ### Verifikasi
 
 ```bash
