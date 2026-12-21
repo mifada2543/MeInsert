@@ -10,6 +10,7 @@ mengikuti [Semantic Versioning](https://semver.org/lang/id/).
 
 ## Daftar isi
 
+- [2.2.5 — 2026-12-21](#225--2026-12-21)
 - [2.2.4 — 2026-12-15](#224--2026-12-15)
 - [2.2.3 — 2026-12-15](#223--2026-12-15)
 - [2.2.2 — 2026-12-15](#222--2026-12-15)
@@ -27,6 +28,40 @@ mengikuti [Semantic Versioning](https://semver.org/lang/id/).
 - [1.4.1 — 2026-11-21](#141--2026-11-21)
 - [1.4.0 — 2026-11-21](#140--2026-11-21)
 - [1.3.0 — 2026-11-18](#130--2026-11-18)
+
+## [2.2.5] — 2026-12-21
+
+### Added
+
+- Mode pemrosesan batch **Sekuensial** (default) dan **Otomatis** (opt-in)
+  dengan penjadwal berbasis anggaran memori, batas per engine, finalisasi
+  berurutan, pembatalan seluruh pekerjaan aktif, serta batas kegagalan yang
+  menghentikan antrean tanpa memutus hasil yang sudah selesai.
+- `EnginePool` per engine di `MetadataClient`: beberapa lane worker untuk mode
+  otomatis, engine tetap hangat antara pemindaian dan penerapan, daur ulang lane
+  setelah 52 permintaan atau 128 MiB, dan retry sekali untuk `WORKER_CRASH` /
+  `WATCHDOG_TIMEOUT` tanpa menghasilkan output ganda.
+- Harness benchmark `scripts/bench-batch.mjs`, suite E2E `batch-scheduler` dan
+  `batch-resilience`, serta tes unit untuk penjadwal, integrasi
+  `BatchProcessor`, dan pool/retry worker.
+- Dokumentasi benchmark dan pembaruan arsitektur, batas memori, pengujian,
+  serta rilis untuk penanda shell `meinsert-v92`; cache engine tetap
+  `meinsert-engine-v12`.
+
+### Changed
+
+- Video dan berkas besar (≥64 MiB) tetap eksklusif dan diproses berurutan,
+  begitu pula mode hemat memori serta ZIP langsung. Urutan input
+  dipertahankan untuk hasil akhir dan laporan.
+- Panel Opsi batch menampilkan pilihan mode pemrosesan; label tersedia dalam
+  bahasa Indonesia dan Inggris.
+
+### Notes
+
+- Mode **Otomatis** belum menjadi default karena pengukuran penuh belum
+  membuktikan keuntungan yang konsisten di semua skenario; **Sekuensial** tetap
+  default yang aman. Benchmark mengukur heap JS thread utama, bukan RSS worker
+  atau WASM. Lihat `docs/id/BATCH-BENCH.md` untuk tabel dan batasannya.
 
 ## [2.2.4] — 2026-12-15
 
