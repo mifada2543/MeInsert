@@ -16,14 +16,14 @@ function findChrome() {
   if (!found) throw new Error('Set CHROME_BIN to Chrome/Chromium executable');
   return found;
 }
-export async function getBrowser() {
+export async function getBrowser({ args = [] } = {}) {
   const endpoint = process.env.MEINSERT_CDP_ENDPOINT;
   const browser = endpoint
     ? await chromium.connectOverCDP(endpoint)
     : await chromium.launch({
         executablePath: findChrome(),
         headless: true,
-        args: ['--disable-dev-shm-usage', '--no-first-run', '--no-default-browser-check'],
+        args: ['--disable-dev-shm-usage', '--no-first-run', '--no-default-browser-check', ...args],
       });
   const contexts = new Set();
   return new Proxy(browser, {
