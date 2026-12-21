@@ -35,6 +35,7 @@ export function initBatchActionBar() {
   const controls = [
     qs('#batchOperationCount', footer),
     qs('#batchRetryBtn', footer),
+    qs('.batch-processing-mode', footer),
     qs('.batch-stop-after', footer),
   ];
   for (const node of controls) {

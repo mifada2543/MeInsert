@@ -30,6 +30,7 @@ export class BatchController {
     this.applying = false;
     this.scanning = false;
     this.adding = false;
+    this.processingMode = 'sequential';
     this.previewItemId = null;
     this.previewUrl = null;
     this.previewCoverUrl = null;
@@ -78,6 +79,7 @@ export class BatchController {
       batchSelectedCount: qs('#batchSelectedCount'),
       batchOperationCount: qs('#batchOperationCount'),
       batchRetryBtn: qs('#batchRetryBtn'),
+      batchProcessingMode: qs('#batchProcessingMode'),
       batchStopAfter: qs('#batchStopAfter'),
       batchZipBtn: qs('#batchZipBtn'),
       batchReportJsonBtn: qs('#batchReportJsonBtn'),
@@ -133,6 +135,9 @@ export class BatchController {
     els.batchApplyBtn.addEventListener('click', () => this.handleApplyClick());
     els.batchZipBtn.addEventListener('click', () => this.downloadZip());
     els.batchRetryBtn?.addEventListener('click', () => this.retryFailed());
+    els.batchProcessingMode?.addEventListener('change', () => {
+      this.processingMode = els.batchProcessingMode.value === 'auto' ? 'auto' : 'sequential';
+    });
     els.batchReportJsonBtn.addEventListener('click', () => this.downloadReport('json'));
     els.batchReportCsvBtn.addEventListener('click', () => this.downloadReport('csv'));
     els.batchTabSummary.addEventListener('click', () => this.setDetailTab('summary'));
@@ -270,7 +275,7 @@ export class BatchController {
     this.setStatus('Memeriksa metadata…');
     this.showProgress(true);
     try {
-      await this.processor.scan(this.items, (item) => this.updateItem(item));
+      await this.processor.scan(this.items, (item) => this.updateItem(item), { mode: this.processingMode });
     } finally {
       this.scanning = false;
       this.setAddEnabled(true);

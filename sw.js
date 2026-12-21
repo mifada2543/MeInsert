@@ -1,7 +1,7 @@
 /* MeInsert — Edit metadata file tanpa upload, 100% di browser. */
 /* Copyright (C) 2026 mifada2543 — MeInsert Source-Available License (see LICENSE) — Source: https://github.com/mifada2543/meinsert */
 /* reference build: MeInsert TWVJbnNlcnQ6bWlmYWRhMjU0MzoyMDI2 */
-const CACHE_VERSION = 'meinsert-v91';
+const CACHE_VERSION = 'meinsert-v92';
 const ENGINE_VERSION = 'meinsert-engine-v12';
 const LEGACY_SHELL_VERSION = 'meinsert-v51';
 const BROTLI_WASM_PATH = './assets/vendor/exiftool-wasm/zeroperl-522d094a89cc.wasm.br';
@@ -118,6 +118,7 @@ const SHELL_URLS = [
   './assets/js/workers/rpc.js',
   './assets/js/batch/batch-folder-drop.js',
   './assets/js/batch/batch-limits.js',
+  './assets/js/batch/batch-scheduler.js',
   './assets/js/batch/batch-processor.js',
   './assets/js/batch/batch-report.js',
   './assets/js/batch/batch-view.js',

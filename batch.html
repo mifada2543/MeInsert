@@ -155,6 +155,13 @@
           <button class="button ghost small batch-retry-btn" id="batchRetryBtn" type="button" hidden>
             <span data-i18n="ui.retryFailedFiles">Coba lagi file gagal</span>
           </button>
+          <label class="batch-processing-mode">
+            <span data-i18n="ui.processingMode">Mode pemrosesan</span>
+            <select id="batchProcessingMode">
+              <option value="sequential" selected data-i18n="ui.processingModeSequential">Sekuensial</option>
+              <option value="auto" data-i18n="ui.processingModeAuto">Otomatis</option>
+            </select>
+          </label>
           <label class="batch-stop-after">
             <span data-i18n="ui.stopAfter">Henti setelah</span>
             <input id="batchStopAfter" type="number" min="1" max="20" step="1" value="3">

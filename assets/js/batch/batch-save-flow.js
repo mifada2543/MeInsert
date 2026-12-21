@@ -299,6 +299,7 @@ export class BatchSaveFlow {
         {
           lowMemory,
           maxFailures,
+          mode: this.processingMode,
           markPerFile: !zip,
           onOutput: zip
             ? async (item, blob) => {
