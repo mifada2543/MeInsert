@@ -21,6 +21,10 @@ export function retryableReadError(error) {
   const code = error?.code;
   return code === 'WATCHDOG_TIMEOUT' || code === 'WORKER_CRASH';
 }
+export function retryableWriteError(error) {
+  const code = error?.code;
+  return code === 'WATCHDOG_TIMEOUT' || code === 'WORKER_CRASH';
+}
 const MEMORY_MESSAGE = /out of memory|allocation failed|invalid array length|array buffer allocation failed|memory limit|maximum call stack/i;
 const MEMORY_CODES = new Set(['OOM', 'OUT_OF_MEMORY', 'ALLOCATION_FAILED', 'RANGE_ERROR', 'MEMORY_LIMIT']);
 export function isMemoryError(error) {
@@ -135,6 +139,7 @@ class EngineWorker {
       const finalError = friendlyMemoryError(error);
       for (const pending of [...this.pending.values()]) pending.reject(finalError);
       this.pending.clear();
+      try { worker.terminate(); } catch { /* worker sudah mati */ }
       this.worker = null;
       this.onActivity();
     };
@@ -148,7 +153,12 @@ class EngineWorker {
     return worker;
   }
   request(message, onProgress) {
-    const worker = this.ensure();
+    let worker;
+    try {
+      worker = this.ensure();
+    } catch (error) {
+      return Promise.reject(error);
+    }
     const id = ++this.sequence;
     const timeoutMs = message?.timeoutMs ?? timeoutForAction(message?.action, message?.file?.size);
     return new Promise((resolve, reject) => {
@@ -204,9 +214,117 @@ class EngineWorker {
     this.pending.clear();
   }
 }
+class EnginePool {
+  constructor(url, engine, {
+    max = 1,
+    maxRequestsPerLane = 52,
+    maxBytesPerLane = 128 * 1024 * 1024,
+    onActivity = () => {},
+  } = {}) {
+    this.url = url;
+    this.engine = engine;
+    this.max = Math.max(1, Math.floor(Number(max) || 1));
+    this.maxRequestsPerLane = Math.max(1, Math.floor(Number(maxRequestsPerLane) || 52));
+    this.maxBytesPerLane = Math.max(1, Number(maxBytesPerLane) || 128 * 1024 * 1024);
+    this.onActivity = onActivity;
+    this.lanes = new Set();
+    this.idle = [];
+    this.queue = [];
+    this.closed = false;
+  }
+  get pendingCount() {
+    let count = this.queue.length;
+    for (const lane of this.lanes) count += lane.pending.size;
+    return count;
+  }
+  get size() {
+    return this.lanes.size;
+  }
+  createLane() {
+    const lane = new EngineWorker(this.url, this.engine);
+    lane.onActivity = () => this.onActivity();
+    lane.requestCount = 0;
+    lane.byteCount = 0;
+    this.lanes.add(lane);
+    return lane;
+  }
+  request(message, onProgress) {
+    if (this.closed) {
+      const error = new Error('Pemrosesan dibatalkan.');
+      error.code = 'CANCELLED';
+      return Promise.reject(error);
+    }
+    return new Promise((resolve, reject) => {
+      this.queue.push({ message, onProgress, resolve, reject });
+      this.dispatch();
+    });
+  }
+  dispatch() {
+    if (this.closed) return;
+    while (this.queue.length) {
+      let lane = this.idle.pop();
+      if (!lane && this.lanes.size < this.max) lane = this.createLane();
+      if (!lane) break;
+      const task = this.queue.shift();
+      lane.requestCount += 1;
+      lane.byteCount += Number(task.message?.file?.size) || 0;
+      let failed = false;
+      lane.request(task.message, task.onProgress).then(
+        (result) => task.resolve(result),
+        (error) => {
+          const code = error?.code;
+          if (code === 'WORKER_CRASH' || code === 'WATCHDOG_TIMEOUT' || code === 'WORKER_MESSAGE_ERROR') failed = true;
+          task.reject(error);
+        },
+      ).finally(() => {
+        const healthy = !this.closed && !failed && Boolean(lane.worker)
+          && lane.requestCount < this.maxRequestsPerLane
+          && lane.byteCount < this.maxBytesPerLane;
+        if (healthy) {
+          this.idle.push(lane);
+          this.trimIdle();
+        } else {
+          this.lanes.delete(lane);
+          lane.terminate();
+        }
+        this.onActivity();
+        this.dispatch();
+      });
+    }
+  }
+  trimIdle() {
+    while (this.lanes.size > this.max && this.idle.length) {
+      const lane = this.idle.pop();
+      this.lanes.delete(lane);
+      lane.terminate();
+    }
+  }
+  setMax(max) {
+    this.max = Math.max(1, Math.floor(Number(max) || 1));
+    this.trimIdle();
+    this.dispatch();
+  }
+  terminate() {
+    if (this.closed) return;
+    this.closed = true;
+    const queued = this.queue.splice(0);
+    for (const task of queued) {
+      const error = new Error('Pemrosesan dibatalkan.');
+      error.code = 'CANCELLED';
+      task.reject(error);
+    }
+    for (const lane of [...this.lanes]) lane.terminate();
+    this.lanes.clear();
+    this.idle = [];
+  }
+  async dispose() {
+    this.terminate();
+  }
+}
 export class MetadataClient {
   constructor({ idleTimeout = 8 * 60 * 1000 } = {}) {
     this.workers = new Map();
+    this.engineLimits = new Map();
     this.idleTimeout = idleTimeout;
     this.idleTimer = null;
     liveClients.add(this);
@@ -214,13 +332,23 @@ export class MetadataClient {
   memoryStats() {
     return memorySnapshot();
   }
+  configureEngineConcurrency(engine, size) {
+    const limit = Math.max(1, Math.floor(Number(size) || 1));
+    this.engineLimits.set(engine, limit);
+    const pool = this.workers.get(engine);
+    if (pool) pool.setMax(limit);
+  }
   workerFor(engine) {
     const url = WORKER_URLS[engine];
     if (!url) throw new Error(`Mesin ${engine} tidak tersedia.`);
     if (!this.workers.has(engine)) {
-      const worker = new EngineWorker(url, engine);
-      worker.onActivity = () => this.noteActivity();
-      this.workers.set(engine, worker);
+      const pool = new EnginePool(url, engine, {
+        max: this.engineLimits.get(engine) || 1,
+        onActivity: () => {
+          if (this.workers.get(engine) === pool) this.noteActivity();
+        },
+      });
+      this.workers.set(engine, pool);
     }
     return this.workers.get(engine);
   }
@@ -229,7 +357,7 @@ export class MetadataClient {
     if (!this.idleTimeout || this.idleTimeout <= 0) return;
     this.idleTimer = setTimeout(() => {
       for (const worker of this.workers.values()) {
-        if (worker.pending.size > 0) {
+        if (worker.pendingCount > 0) {
           this.idleTimer = setTimeout(() => this.noteActivity(), this.idleTimeout);
           return;
         }
@@ -244,16 +372,22 @@ export class MetadataClient {
     } catch (error) {
       if (!retryableReadError(error)) throw error;
       try { onProgress?.({ stage: 'Mesin metadata dimulai ulang…', pct: 1 }); } catch { /* UI best-effort */ }
-      try { this.cancel(engine); } catch { /* fresh worker below */ }
       return await attempt();
     }
   }
-  write(engine, format, file, payload, options, onProgress) {
+  async write(engine, format, file, payload, options, onProgress) {
     const message = { action: 'write', format, file, payload, options };
     if (options?.timeoutMs !== undefined && options?.timeoutMs !== null) {
       message.timeoutMs = options.timeoutMs;
     }
-    return this.workerFor(engine).request(message, onProgress);
+    const attempt = () => this.workerFor(engine).request(message, onProgress);
+    try {
+      return await attempt();
+    } catch (error) {
+      if (!retryableWriteError(error)) throw error;
+      try { onProgress?.({ stage: 'Mesin metadata dimulai ulang…', pct: 1 }); } catch { /* UI best-effort */ }
+      return await attempt();
+    }
   }
   cancel(engine) {
     this.workers.get(engine)?.terminate();
@@ -262,29 +396,23 @@ export class MetadataClient {
   async disposeEngine(engine) {
     const entry = this.workers.get(engine);
     if (!entry) return;
-    try {
-      await entry.request({ action: 'dispose' });
-    } catch {
-    } finally {
-      entry.terminate();
-      this.workers.delete(engine);
-    }
+    this.workers.delete(engine);
+    await entry.dispose();
   }
   async disposeAll() {
     if (this.idleTimer) clearTimeout(this.idleTimer);
     this.idleTimer = null;
     const engines = [...this.workers.keys()];
     await Promise.all(engines.map((engine) => this.disposeEngine(engine)));
-    liveClients.delete(this);
   }
   disposeAllSync() {
     if (this.idleTimer) clearTimeout(this.idleTimer);
     this.idleTimer = null;
     for (const worker of this.workers.values()) worker.terminate();
     this.workers.clear();
-    liveClients.delete(this);
   }
   dispose() {
     this.disposeAllSync();
+    liveClients.delete(this);
   }
 }
