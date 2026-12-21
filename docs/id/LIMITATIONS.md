@@ -66,8 +66,10 @@ jaminan untuk setiap kombinasi berkas, codec, chapter, atau tag.
   pasti). `assets/js/core/memory-estimate.js` memberi peringatan sekitar 350 MB
   dan memblokir sekitar 900 MB estimasi puncak. Estimasi dihitung dari input +
   output yang ditahan + byte sampul, faktor salinan, dan overhead engine tetap;
-  engine WASM berjalan di worker dan dibebaskan setelah batch, setelah ~8 menit
-  idle, dan saat halaman ditutup. Pemakaian nyata bergantung browser dan perangkat.
+  engine WASM berjalan di worker, tetap hangat antara pemindaian dan penerapan
+  batch, mendaur ulang lane setelah pekerjaan terbatas (52 permintaan atau
+  128 MiB), dan dibebaskan setelah penerapan batch, setelah ~8 menit idle, dan
+  saat halaman ditutup. Pemakaian nyata bergantung browser dan perangkat.
   Flag `?mem=1` mencatat payload pesan/hasil worker terbesar agar estimasi bisa
   memakai puncak teramati; flag ini tidak mengubah pemrosesan. Buffer payload ke
   worker ditransfer, bukan disalin dua kali. Dialog tinjau batch menyarankan mode
@@ -394,6 +396,15 @@ acuan tiap berkas. Catatan yang diketahui:
   alur ZIP reguler, penyertaan memerlukan pilihan eksplisit di detail berkas.
 - Field umum dipetakan lintas grup format; field yang tidak diekspos format tujuan
   dilewati. Tag custom tetap per grup format.
+- **Mode pemrosesan** — **Sekuensial** adalah default. **Otomatis** opt-in dan
+  menjadwalkan format ringan dalam anggaran memori berbobot (default 256 MiB)
+  serta batas lane per engine; video dan berkas ≥64 MiB tetap eksklusif, dan
+  mode hemat memori atau ZIP langsung memaksa eksekusi sekuensial. Finalisasi
+  dan laporan tetap mengikuti urutan input. `maxFailures` menghentikan
+  penjadwalan baru dan menuntaskan pekerjaan aktif; pembatalan menghentikan
+  engine aktif dan membuang output yang belum dikomit. Lihat
+  [BATCH-BENCH.md](BATCH-BENCH.md) untuk batas terukur: benchmark hanya
+  mengambil sampel heap JS thread utama, bukan RSS/WASM worker.
 
 ## Temuan harness kompatibilitas (konteks)
 

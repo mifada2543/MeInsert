@@ -81,12 +81,18 @@ other browser request during editing.
   estimate now also considers an optional observed peak reported by the client.
 - `memory-meter.js` — opt-in (`?mem=1`) instrumentation that records the largest
   message/result payloads crossing the worker boundary. Normal runs do no work.
-- `worker-client.js` — `MetadataClient` and `EngineWorker`: one module Worker
-  per engine (`exiftool`, `media`, `pdf`), request/response with progress
-  messages, per-action timeouts scaled by file size, an inactivity watchdog
-  (each progress message re-arms it) with restart of crashed/timed-out workers,
-  and an idle (~8 min) disposal timer. Payload `ArrayBuffer`s are cloned and
-  **transferred** (not copied twice), so editor state is never detached.
+- `worker-client.js` — `MetadataClient`, `EngineWorker`, and `EnginePool`: one
+  pool per engine (`exiftool`, `media`, `pdf`, `office`, `document`) with one
+  module Worker lane by default and optional per-engine concurrency for Auto
+  batch mode. Requests carry progress messages, per-action timeouts scaled by
+  file size, and an inactivity watchdog (each progress message re-arms it).
+  Crashed or timed-out lanes are replaced; `WORKER_CRASH` and `WATCHDOG_TIMEOUT`
+  get one retry. Idle lanes are disposed after ~8 minutes, and a lane is
+  recycled after 52 requests or 128 MiB to bound engine/WASM memory growth.
+  `cancel(engine)` terminates every lane for that engine; `disposeAll()` keeps
+  the client registered for retry events until `dispose()`. Payload
+  `ArrayBuffer`s are cloned and **transferred** (not copied twice), so editor
+  state is never detached.
 - `pwa.js` / `build.js` / `reload-guard.js` — service-worker registration and
   update flow, the `CURRENT_VERSION` marker (must equal the shell `CACHE_VERSION`
   in `sw.js`) plus the independent `ENGINE_VERSION` marker for optional engines,
@@ -213,10 +219,19 @@ browser performance measurements are still needed.
 `batch-history.js` manage selection, grouping, preview, and undo per group;
 PDF previews in both single and batch views use the browser’s native PDF viewer in an iframe without a `sandbox` attribute.
 Both views use an `application/pdf` blob URL and offer an “Open in a new tab” link.
-`batch-limits.js` enforces per-type limits; `batch-processor.js` and
-`batch-save-flow.js` drive worker reads/writes and verification;
-`batch-report.js` builds JSON/CSV reports; `batch-zip.js` streams a ZIP to disk
-via the File System Access API when available, otherwise in memory (fflate).
+`batch-limits.js` enforces per-type limits; `batch-scheduler.js` is a pure,
+  injectable scheduler used by `batch-processor.js` and `batch-save-flow.js`
+  for worker reads/writes, ordered verification, and output finalization.
+  Sequential mode is the default; Auto is opt-in and uses a weighted memory
+  budget (`size * 2.3 + 32 MiB`, default 256 MiB), per-engine caps, adaptive
+  concurrency starting at one, and exclusive execution for video and files
+  ≥64 MiB. Low-memory mode and direct ZIP also force sequential execution.
+  Video and large files never overlap other work; results are finalized in input
+  order, `maxFailures` stops scheduling and drains active jobs, and
+  cancellation aborts active engines and drops uncommitted results.
+  `batch-report.js` builds JSON/CSV reports; `batch-zip.js` streams a ZIP to disk
+  via the File System Access API when available, otherwise in memory (fflate).
+  See [BATCH-BENCH.md](BATCH-BENCH.md) for the measured trade-offs.
 
 Photo camera fields (`iso`, `shutter`, `fNumber`, `focalLength`,
 `exposureCompensation`, `flash`, `whiteBalance`) are read from EXIF/XMP and are
@@ -375,7 +390,7 @@ assembles a ZIP and JSON/CSV report instead of a single download.
 `sw.js` treats the app as a precached, offline-first PWA with **two independent
 caches**:
 
-- **Shell cache** (`CACHE_VERSION`, currently `meinsert-v91`) holds the always-needed
+- **Shell cache** (`CACHE_VERSION`, currently `meinsert-v92`) holds the always-needed
   app shell. **Engine cache** (`ENGINE_VERSION`, currently `meinsert-engine-v12`) holds
   the optional format engines downloaded on demand. Separating them means a
   shell update never discards engines the user already paid to download, and

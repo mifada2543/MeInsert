@@ -33,7 +33,7 @@ Chrome/Chromium over CDP, and some use real-file fixtures.
 
 | Layer | Command | Scope |
 |---|---|---|
-| Unit | `npm test` | Detectors, change plans, integrity, adapters, i18n, offline manifest, README parity. |
+| Unit | `npm test` | Detectors, change plans, integrity, adapters, i18n, offline manifest, README parity, batch scheduler and worker pool. |
 | Fast gate | `npm run test:fast` | Unit, lint, CSS, policy, and asset checks without a browser. |
 | E2E, single suite | `npm run test:e2e` | Open, edit, save smoke flow. |
 | E2E, all suites | `npm run test:e2e:all` | Every suite listed in `tests/e2e/run-all.mjs`, one shared Chrome process. |
@@ -62,6 +62,9 @@ npm run build:css         # regenerate app.bundle.css
 npm run build:policies    # regenerate policy pages from Markdown
 npm run test:e2e          # browser smoke test, one suite
 npm run test:e2e:all      # all E2E suites, requires Chrome
+node tests/e2e/batch-scheduler.mjs # batch scheduler Auto/lane suite
+node tests/e2e/batch-resilience.mjs # cancel/corrupt/mixed/worker retry
+node scripts/bench-batch.mjs --quick # batch timing and heap hint
 npm run test:cut          # audio/video range-cut suite only
 npm run test:history      # change-history / rollback suite only
 npm run test:timed-text   # lyrics/subtitle editor suite only
@@ -93,12 +96,30 @@ npm run fixtures:generate # regenerate optional fixtures
 | `npm run test:clean` · `npm run test:clean:batch` | Clean metadata (single file and batch). |
 | `npm run test:policy` | Policy notice. |
 | `npm run test:office` | OOXML/ODF documents. |
+| `node tests/e2e/batch-scheduler.mjs` | Batch Auto mode, sequential default, multiple engine lanes. |
+| `node tests/e2e/batch-resilience.mjs` | Cancellation, corrupt sibling, mixed image+video, write retry after worker crash. |
 
 HEIC, RAW still images, and RAW video are covered by the unit suites
 `tests/unit/image-metadata-fields.test.js`, `tests/unit/detector.test.js`, and
 `tests/unit/raw-video.test.js`. There are no dedicated npm scripts for those
 formats. If a fixture is unavailable (for example a licensed BRAW/R3D sample),
 report the case explicitly as `SKIP:` — a skip is **not** a pass.
+
+For the batch scheduler and worker pool, run:
+
+```bash
+node --test tests/unit/batch-scheduler.test.js tests/unit/batch-processor-scheduler.test.js tests/unit/worker-pool.test.js
+node tests/e2e/batch-scheduler.mjs
+node tests/e2e/batch-resilience.mjs
+node scripts/bench-batch.mjs --quick --out /tmp/opencode/bench.json
+```
+
+The unit suites cover weighted budgets, per-engine caps, exclusive video/large
+files, input-order finalization, cancellation, `maxFailures`, direct ZIP/low
+memory forcing sequential execution, lane recycling, and one-time retry on
+`WORKER_CRASH`/`WATCHDOG_TIMEOUT`. The E2E suite verifies the sequential default
+and multiple ExifTool lanes in Auto mode. See [BATCH-BENCH.md](BATCH-BENCH.md)
+for the full results and caveats.
 
 For the v2.1.4 editor/Office regression checks, run:
 

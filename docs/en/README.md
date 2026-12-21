@@ -24,7 +24,7 @@ New users should begin with the quick start and the supported-format table in
 [CONTRIBUTING.md](../../CONTRIBUTING.md) before opening a pull request. Maintainers
 use [RELEASING.md](RELEASING.md) for the version-sync checklist and
 [deployment.md](deployment.md) for host-specific headers. Current release:
-**v2.2.4** — see the [changelog](../../CHANGELOG.md#224--2026-12-15).
+**v2.2.5** — see the [changelog](../../CHANGELOG.md#225--2026-12-21).
 
 ### Document map
 
@@ -37,6 +37,7 @@ use [RELEASING.md](RELEASING.md) for the version-sync checklist and
 | [Security](security.md) | Everyone | EN | Verifying the no-upload claim. |
 | [Deployment](deployment.md) | Hosts, maintainers | EN | Host headers, service worker caching. |
 | [Testing](TESTING.md) | Contributors | EN | Test layers, commands, environment variables. |
+| [Batch benchmark](BATCH-BENCH.md) | Contributors | EN | Batch scheduler benchmark method, results, and caveats. |
 | [Release checklist](RELEASING.md) | Maintainers | EN | Version and cache sync, pre/post-release. |
 | [Architecture](ARCHITECTURE.md) | Contributors | EN | Modules, pipelines, offline strategy. |
 | [Limitations](LIMITATIONS.md) | Users, contributors | EN | Per-format limits and known losses. |

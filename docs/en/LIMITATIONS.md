@@ -64,8 +64,10 @@ combination.
   `assets/js/core/memory-estimate.js` warns at roughly 350 MB and blocks at
   roughly 900 MB estimated peak. Peak is computed from input + held output +
   cover bytes, a copy factor, and fixed engine overhead; WASM engines run in
-  workers and are disposed after batch processing, after ~8 minutes idle, and
-  on page close. Actual usage depends on the browser and device. The `?mem=1`
+  workers, stay warm between batch scan and apply, recycle a lane after bounded
+  work (52 requests or 128 MiB), and are disposed after batch apply, after ~8
+  minutes idle, and on page close. Actual usage depends on the browser and
+  device. The `?mem=1`
   query flag records the largest worker message/result payloads so the estimate
   can use an observed peak; it does not change processing. Payload buffers sent
   to workers are transferred rather than copied twice. The batch review dialog
@@ -394,6 +396,14 @@ is authoritative for each file. These are the known caveats:
   In the regular ZIP workflow, inclusion requires an explicit choice in file details.
 - Common fields map across format groups; fields a target format does not
   expose are skipped. Custom tags remain per format group.
+- **Processing modes** — **Sequential** is the default. **Auto** is opt-in and
+  schedules light formats within a weighted memory budget (default 256 MiB) and
+  per-engine lane caps; video and files ≥64 MiB stay exclusive, and low-memory
+  mode or direct ZIP forces sequential execution. Finalization and reports stay
+  in input order. `maxFailures` stops new scheduling and drains active jobs;
+  cancellation aborts active engines and drops uncommitted outputs. See
+  [BATCH-BENCH.md](BATCH-BENCH.md) for measured limits: the benchmark samples
+  main-thread JS heap only, not worker RSS/WASM memory.
 
 ## Compatibility-harness findings (context)
 

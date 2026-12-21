@@ -24,7 +24,7 @@ di [README.md](../../README.md). Kontributor perlu membaca aturan keras di
 [CONTRIBUTING.md](../../CONTRIBUTING.md) sebelum membuka pull request. Maintainer
 memakai [RELEASING.md](RELEASING.md) untuk checklist sinkronisasi versi dan
 [deployment.md](deployment.md) untuk header tiap host. Rilis saat ini:
-**v2.2.4** — lihat [changelog](../../CHANGELOG.md#224--2026-12-15).
+**v2.2.5** — lihat [changelog](../../CHANGELOG.md#225--2026-12-21).
 
 ### Peta dokumen
 
@@ -37,6 +37,7 @@ memakai [RELEASING.md](RELEASING.md) untuk checklist sinkronisasi versi dan
 | [Keamanan](security.md) | Semua orang | ID | Cara membuktikan klaim tanpa upload. |
 | [Deployment](deployment.md) | Host, maintainer | ID | Header host, cache service worker. |
 | [Pengujian](TESTING.md) | Kontributor | ID | Lapisan tes, perintah, variabel lingkungan. |
+| [Benchmark batch](BATCH-BENCH.md) | Kontributor | ID | Metode, hasil, dan batasan benchmark penjadwal batch. |
 | [Checklist rilis](RELEASING.md) | Maintainer | ID | Sinkronisasi versi/cache, pra- dan pasca-rilis. |
 | [Arsitektur](ARCHITECTURE.md) | Kontributor | ID | Modul, pipeline, strategi offline. |
 | [Keterbatasan](LIMITATIONS.md) | Pengguna, kontributor | ID | Batas per format dan kehilangan yang diketahui. |

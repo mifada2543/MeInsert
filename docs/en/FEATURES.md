@@ -51,6 +51,11 @@ yourself. Results are still reviewed and verified as usual.
   tags quickly.
 - **Undo/redo** — available in the single-file editor and, separately, per
   format group in batch mode.
+- **Batch processing mode** — **Sequential** is the default; **Auto** is opt-in
+  for light formats within a weighted memory budget and per-engine caps. Video,
+  large files (≥64 MiB), low-memory mode, and direct ZIP stay sequential. Results
+  finalize in input order; cancellation stops active workers, and `maxFailures`
+  stops new scheduling and drains active jobs. See [BATCH-BENCH.md](BATCH-BENCH.md).
 - **Office document preview** — see [Office documents](#office-documents).
 
 > [!NOTE]

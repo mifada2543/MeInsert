@@ -80,11 +80,17 @@ request browser lain selama penyuntingan.
 - `memory-meter.js` — instrumentasi opt-in (`?mem=1`) yang mencatat payload
   pesan/hasil terbesar yang melintas batas worker. Jalanan normal tidak melakukan
   apa-apa.
-- `worker-client.js` — `MetadataClient` dan `EngineWorker`: satu Worker modul per
-  engine (`exiftool`, `media`, `pdf`), request/response dengan pesan progres,
-  timeout per aksi yang diskalakan dengan ukuran berkas, watchdog inactivity
-  (setiap pesan progres memulai ulang hitungan) dengan restart untuk worker
-  crash/timeout, dan timer pembuangan idle (~8 menit). `ArrayBuffer` payload diklone dan **ditransfer**
+- `worker-client.js` — `MetadataClient`, `EngineWorker`, dan `EnginePool`: satu
+  pool per engine (`exiftool`, `media`, `pdf`, `office`, `document`) dengan satu
+  lane Worker modul secara default dan konkurensi per engine opsional untuk mode
+  Auto batch. Permintaan membawa pesan progres, timeout per aksi yang diskalakan
+  dengan ukuran berkas, dan watchdog inactivity (setiap pesan progres memulai
+  ulang hitungan). Lane yang crash/timeout diganti; `WORKER_CRASH` dan
+  `WATCHDOG_TIMEOUT` mendapat satu retry. Lane idle dibuang setelah ~8 menit,
+  dan lane didaur ulang setelah 52 permintaan atau 128 MiB untuk membatasi
+  pertumbuhan memori engine/WASM. `cancel(engine)` menghentikan semua lane
+  engine tersebut; `disposeAll()` mempertahankan klien terdaftar untuk event
+  retry sampai `dispose()`. `ArrayBuffer` payload diklone dan **ditransfer**
   (bukan disalin dua kali), sehingga state editor tidak pernah terlepas.
 - `pwa.js` / `build.js` / `reload-guard.js` — registrasi dan alur pembaruan service
   worker, penanda `CURRENT_VERSION` (harus sama dengan `CACHE_VERSION` shell di
@@ -216,10 +222,19 @@ performa browser masih diperlukan.
 pratinjau PDF di Single maupun Batch memakai viewer PDF native browser dalam
 iframe tanpa atribut `sandbox`. Keduanya memakai URL blob `application/pdf` dan
 menyediakan tautan "Buka di tab baru". `batch-limits.js` menegakkan batas per
-jenis; `batch-processor.js` dan `batch-save-flow.js` menggerakkan baca/tulis worker
-dan verifikasi; `batch-report.js` menyusun laporan JSON/CSV; `batch-zip.js`
-mengalirkan ZIP ke disk lewat File System Access API bila tersedia, jika tidak
-memakai memori (fflate).
+jenis; `batch-scheduler.js` adalah penjadwal murni yang dapat diinjeksi, dipakai
+`batch-processor.js` dan `batch-save-flow.js` untuk baca/tulis worker,
+verifikasi berurutan, dan finalisasi output. Mode Sekuensial adalah default;
+Otomatis opt-in dan memakai anggaran memori berbobot (`size * 2.3 + 32 MiB`,
+default 256 MiB), batas per engine, konkurensi adaptif yang mulai dari satu, dan
+eksekusi eksklusif untuk video serta berkas ≥64 MiB. Mode hemat memori dan ZIP
+langsung juga memaksa eksekusi sekuensial. Video dan berkas besar tidak pernah
+tumpang tindih dengan pekerjaan lain; hasil difinalisasi sesuai urutan input,
+`maxFailures` menghentikan penjadwalan dan menuntaskan pekerjaan aktif, dan
+pembatalan menghentikan engine aktif serta membuang hasil yang belum dikomit.
+`batch-report.js` menyusun laporan JSON/CSV; `batch-zip.js` mengalirkan ZIP ke
+disk lewat File System Access API bila tersedia, jika tidak memakai memori
+(fflate). Lihat [BATCH-BENCH.md](BATCH-BENCH.md) untuk trade-off terukur.
 
 Field kamera foto (`iso`, `shutter`, `fNumber`, `focalLength`,
 `exposureCompensation`, `flash`, `whiteBalance`) dibaca dari EXIF/XMP dan default
@@ -379,7 +394,7 @@ lalu merakit ZIP dan laporan JSON/CSV alih-alih satu unduhan.
 `sw.js` memperlakukan aplikasi sebagai PWA offline-first dengan precache dan
 **dua cache independen**:
 
-- **Cache shell** (`CACHE_VERSION`, saat ini `meinsert-v91`) menyimpan app shell
+- **Cache shell** (`CACHE_VERSION`, saat ini `meinsert-v92`) menyimpan app shell
   yang selalu dibutuhkan. **Cache engine** (`ENGINE_VERSION`, saat ini
   `meinsert-engine-v12`) menyimpan engine format opsional yang diunduh sesuai
   permintaan. Pemisahan berarti pembaruan shell tidak pernah membuang engine yang

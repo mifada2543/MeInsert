@@ -53,6 +53,12 @@ biasa.
   tag mentah dengan cepat.
 - **Undo/redo** — tersedia di editor satu file dan, terpisah, per grup format
   pada batch.
+- **Mode pemrosesan batch** — **Sekuensial** adalah default; **Otomatis**
+  opt-in untuk format ringan dalam anggaran memori berbobot dan batas per
+  engine. Video, berkas besar (≥64 MiB), mode hemat memori, dan ZIP langsung
+  tetap sekuensial. Hasil difinalisasi sesuai urutan input; pembatalan
+  menghentikan worker aktif, dan `maxFailures` menghentikan penjadwalan baru
+  serta menuntaskan pekerjaan aktif. Lihat [BATCH-BENCH.md](BATCH-BENCH.md).
 - **Pratinjau dokumen Office** — lihat [Dokumen Office](#dokumen-office).
 
 > [!NOTE]

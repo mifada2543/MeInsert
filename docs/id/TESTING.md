@@ -32,7 +32,7 @@ mengendarai Chrome/Chromium lewat CDP, dan sebagian memakai fixture nyata.
 
 | Lapisan | Perintah | Lingkup |
 |---|---|---|
-| Unit | `npm test` | Deteksi, change plan, integritas, adapter, i18n, manifest offline, parity README. |
+| Unit | `npm test` | Deteksi, change plan, integritas, adapter, i18n, manifest offline, parity README, penjadwal batch dan pool worker. |
 | Gate cepat | `npm run test:fast` | Unit, lint, CSS, kebijakan, dan aset tanpa browser. |
 | E2E satu suite | `npm run test:e2e` | Alur open, edit, save. |
 | E2E semua | `npm run test:e2e:all` | Semua suite dalam `tests/e2e/run-all.mjs`, satu proses Chrome bersama. |
@@ -61,6 +61,9 @@ npm run build:css         # regenerasi app.bundle.css
 npm run build:policies    # regenerasi halaman kebijakan dari Markdown
 npm run test:e2e          # smoke test browser, satu suite
 npm run test:e2e:all      # semua suite E2E, butuh Chrome
+node tests/e2e/batch-scheduler.mjs # suite Auto/lane penjadwal batch
+node tests/e2e/batch-resilience.mjs # batal/rusak/campuran/retry worker
+node scripts/bench-batch.mjs --quick # timing batch dan petunjuk heap
 npm run test:cut          # hanya suite potong audio/video
 npm run test:history      # hanya suite riwayat perubahan / rollback
 npm run test:timed-text   # hanya suite editor lirik/subtitle
@@ -92,12 +95,30 @@ npm run fixtures:generate # regenerasi fixture opsional
 | `npm run test:clean` · `npm run test:clean:batch` | Bersihkan metadata satu file dan batch. |
 | `npm run test:policy` | Pemberitahuan kebijakan. |
 | `npm run test:office` | Dokumen Office OOXML/ODF. |
+| `node tests/e2e/batch-scheduler.mjs` | Mode Auto batch, default sekuensial, beberapa lane engine. |
+| `node tests/e2e/batch-resilience.mjs` | Pembatalan, berkas rusak, campuran gambar+video, retry tulis setelah worker crash. |
 
 HEIC, gambar RAW, dan RAW video diuji lewat suite unit
 `tests/unit/image-metadata-fields.test.js`, `tests/unit/detector.test.js`, dan
 `tests/unit/raw-video.test.js`. Tidak ada skrip npm khusus untuk format tersebut.
 Bila fixture tidak tersedia (misalnya sampel BRAW/R3D berlisensi), laporkan kasus
 tersebut secara eksplisit sebagai `SKIP:` — skip **bukan** lulus.
+
+Untuk penjadwal batch dan pool worker, jalankan:
+
+```bash
+node --test tests/unit/batch-scheduler.test.js tests/unit/batch-processor-scheduler.test.js tests/unit/worker-pool.test.js
+node tests/e2e/batch-scheduler.mjs
+node tests/e2e/batch-resilience.mjs
+node scripts/bench-batch.mjs --quick --out /tmp/opencode/bench.json
+```
+
+Suite unit mencakup anggaran berbobot, batas per engine, video/berkas besar
+eksklusif, finalisasi urutan input, pembatalan, `maxFailures`, ZIP langsung/mode
+hemat memori yang memaksa eksekusi sekuensial, daur ulang lane, dan retry sekali
+untuk `WORKER_CRASH`/`WATCHDOG_TIMEOUT`. Suite E2E memeriksa default sekuensial
+dan beberapa lane ExifTool di mode Auto. Lihat [BATCH-BENCH.md](BATCH-BENCH.md)
+untuk hasil lengkap dan batasannya.
 
 Untuk regresi editor/Office v2.1.4, jalankan:
 
