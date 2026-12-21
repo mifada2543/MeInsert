@@ -16,6 +16,8 @@ const allSuites = [
   'i18n',
   'single-undo-redo',
   'batch-undo-redo',
+  'batch-scheduler',
+  'batch-resilience',
   'security',
   'engine-loading',
   'wasm-integrity',
