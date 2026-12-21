@@ -111,7 +111,7 @@ For the batch scheduler and worker pool, run:
 node --test tests/unit/batch-scheduler.test.js tests/unit/batch-processor-scheduler.test.js tests/unit/worker-pool.test.js
 node tests/e2e/batch-scheduler.mjs
 node tests/e2e/batch-resilience.mjs
-node scripts/bench-batch.mjs --quick --out /tmp/opencode/bench.json
+node scripts/bench-batch.mjs --quick --out /tmp/meinsert-bench.json
 ```
 
 The unit suites cover weighted budgets, per-engine caps, exclusive video/large

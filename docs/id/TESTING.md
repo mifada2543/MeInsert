@@ -110,7 +110,7 @@ Untuk penjadwal batch dan pool worker, jalankan:
 node --test tests/unit/batch-scheduler.test.js tests/unit/batch-processor-scheduler.test.js tests/unit/worker-pool.test.js
 node tests/e2e/batch-scheduler.mjs
 node tests/e2e/batch-resilience.mjs
-node scripts/bench-batch.mjs --quick --out /tmp/opencode/bench.json
+node scripts/bench-batch.mjs --quick --out /tmp/meinsert-bench.json
 ```
 
 Suite unit mencakup anggaran berbobot, batas per engine, video/berkas besar

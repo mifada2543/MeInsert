@@ -2,6 +2,7 @@
 /* Copyright (C) 2026 mifada2543 — MeInsert Source-Available License (see LICENSE) — Source: https://github.com/mifada2543/meinsert */
 /* reference build: MeInsert TWVJbnNlcnQ6bWlmYWRhMjU0MzoyMDI2 */
 import { cpSync, existsSync, mkdirSync, mkdtempSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { getBrowser } from '../tests/e2e/harness.mjs';
@@ -236,7 +237,7 @@ function printTable(results) {
   for (const row of rows) console.log(format(row));
 }
 const options = parseArgs(process.argv.slice(2));
-const tempRoot = mkdtempSync(join('/tmp/opencode', 'meinsert-bench-'));
+const tempRoot = mkdtempSync(join(tmpdir(), 'meinsert-bench-'));
 const server = await createStaticServer({ root, contentTypes, traversalStatus: 404 });
 let browser;
 const results = [];

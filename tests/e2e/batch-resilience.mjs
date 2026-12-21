@@ -3,6 +3,7 @@
 /* reference build: MeInsert TWVJbnNlcnQ6bWlmYWRhMjU0MzoyMDI2 */
 import assert from 'node:assert/strict';
 import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { getBrowser } from './harness.mjs';
@@ -25,7 +26,7 @@ const contentTypes = {
   '.mp4': 'video/mp4',
   '.woff2': 'font/woff2',
 };
-const temp = mkdtempSync(join('/tmp/opencode', 'meinsert-e2e-resilience-'));
+const temp = mkdtempSync(join(tmpdir(), 'meinsert-e2e-resilience-'));
 const goodJpeg = fixture('pattern.jpg');
 const corruptPdf = join(temp, 'corrupt.pdf');
 writeFileSync(corruptPdf, '%PDF-1.4\nthis is not a valid PDF document\n');

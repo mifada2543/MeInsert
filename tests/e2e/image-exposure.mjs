@@ -3,6 +3,7 @@
 /* reference build: MeInsert TWVJbnNlcnQ6bWlmYWRhMjU0MzoyMDI2 */
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { getBrowser } from './harness.mjs';
@@ -291,7 +292,7 @@ try {
     // Keep sticky preview/action controls outside the captured card on mobile.
     if (width < 700) await page.setViewportSize({ width, height: 1800 });
     await card.evaluate((node) => node.scrollIntoView({ block: 'center' }));
-    await card.screenshot({ path: `/tmp/opencode/image-exposure-${width}.png`, animations: 'disabled' });
+    await card.screenshot({ path: join(tmpdir(), `image-exposure-${width}.png`), animations: 'disabled' });
   }
   console.log('PASS: lirik panjang pada kartu editor desktop sempit/mobile; header, ekspor, dan tombol unduh benar');
 

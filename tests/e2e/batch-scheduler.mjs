@@ -3,6 +3,7 @@
 /* reference build: MeInsert TWVJbnNlcnQ6bWlmYWRhMjU0MzoyMDI2 */
 import assert from 'node:assert/strict';
 import { cpSync, mkdtempSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { getBrowser } from './harness.mjs';
@@ -19,7 +20,7 @@ const contentTypes = {
   '.pdf': 'application/pdf',
   '.woff2': 'font/woff2',
 };
-const temp = mkdtempSync(join('/tmp/opencode', 'meinsert-e2e-scheduler-'));
+const temp = mkdtempSync(join(tmpdir(), 'meinsert-e2e-scheduler-'));
 const files = Array.from({ length: 6 }, (_, index) => {
   const target = join(temp, `image-${index + 1}.jpg`);
   cpSync(join(root, 'tests/fixtures/pattern.jpg'), target);

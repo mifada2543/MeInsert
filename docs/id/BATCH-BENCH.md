@@ -14,7 +14,7 @@ di-commit dan tidak ada permintaan jaringan.
 ## Metode
 
 - Setiap skenario menyalin fixture yang di-commit ke direktori sementara baru di
-  `/tmp/opencode`; skrip tidak mengubah fixture repositori.
+  direktori sementara OS (`os.tmpdir()`); skrip tidak mengubah fixture repositori.
 - `--full` memakai 50 JPEG, 50 PDF, 20 Office (10 DOCX + 10 XLSX), 20 MP3, 16
   campuran (6 JPEG + 5 PDF + 5 MP3), dan 3 MP4. `--quick` memakai 12 JPEG, 12
   PDF, 6 Office, 6 MP3, 8 campuran, dan 2 MP4.
@@ -59,9 +59,9 @@ opt-in**.
 
 ```bash
 node scripts/bench-batch.mjs --quick
-node scripts/bench-batch.mjs --full --mode sequential --out /tmp/opencode/bench.json
+node scripts/bench-batch.mjs --full --mode sequential --out /tmp/meinsert-bench.json
 node scripts/bench-batch.mjs --quick --only jpeg --mode auto
-node scripts/bench-batch.mjs --quick --zip --out /tmp/opencode/bench-zip.json
+node scripts/bench-batch.mjs --quick --zip --out /tmp/meinsert-bench-zip.json
 ```
 
 Flag: `--quick` (skenario default penuh bila `--quick` tidak diberikan),

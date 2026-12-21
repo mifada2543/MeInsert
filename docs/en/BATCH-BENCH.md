@@ -14,7 +14,7 @@ committed and no network request is made.
 ## Method
 
 - Each scenario copies committed fixtures to a fresh temporary directory under
-  `/tmp/opencode`; the script never edits the repository fixtures.
+  the OS temporary directory (`os.tmpdir()`); the script never edits the repository fixtures.
 - `--full` uses 50 JPEG, 50 PDF, 20 Office (10 DOCX + 10 XLSX), 20 MP3, 16
   mixed (6 JPEG + 5 PDF + 5 MP3), and 3 MP4 files. `--quick` uses 12 JPEG, 12
   PDF, 6 Office, 6 MP3, 8 mixed, and 2 MP4 files.
@@ -57,9 +57,9 @@ worker RSS, **Sequential remains the default** and **Auto is opt-in**.
 
 ```bash
 node scripts/bench-batch.mjs --quick
-node scripts/bench-batch.mjs --full --mode sequential --out /tmp/opencode/bench.json
+node scripts/bench-batch.mjs --full --mode sequential --out /tmp/meinsert-bench.json
 node scripts/bench-batch.mjs --quick --only jpeg --mode auto
-node scripts/bench-batch.mjs --quick --zip --out /tmp/opencode/bench-zip.json
+node scripts/bench-batch.mjs --quick --zip --out /tmp/meinsert-bench-zip.json
 ```
 
 Flags: `--quick` (default scenarios are full unless `--quick` is passed),
