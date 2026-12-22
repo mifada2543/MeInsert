@@ -14,7 +14,6 @@ Baca dan tulis metadata gambar, PDF, audio, video, dan dokumen Office langsung d
 
 [![CI](https://github.com/mifada2543/meinsert/actions/workflows/ci.yml/badge.svg)](.github/workflows/ci.yml) [![Versi](https://img.shields.io/github/package-json/v/mifada2543/meinsert?style=flat-square&label=version)](package.json) [![Lisensi](https://img.shields.io/badge/license-Source--Available-orange?style=flat-square)](LICENSE)
 
-<!-- Sementara: ganti og-image.jpg dengan tangkapan layar alur kerja nyata; jangan memakai mockup. -->
 ![Pratinjau antarmuka MeInsert](assets/img/og-image.jpg)
 
 </div>

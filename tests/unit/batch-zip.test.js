@@ -62,11 +62,17 @@ test('Batch ZIP waits for disk writes and preserves all entries and the report',
   assert.equal(pickerOptions.suggestedName, 'batch.zip');
   assert.equal(closed, true);
   assert.equal(stream.locked, false);
-  assert.deepEqual(entriesAsText(new Uint8Array(await new Blob(chunks).arrayBuffer())), {
+  const archiveBytes = new Uint8Array(await new Blob(chunks).arrayBuffer());
+  assert.deepEqual(entriesAsText(archiveBytes), {
     'outputs/Audio-meinsert.txt': parts.join(''),
     'outputs/audio-meinsert (2).txt': 'second file',
     'laporan-meinsert.json': '{"count":2}',
   });
+  assert.deepEqual(Object.keys(unzipSync(archiveBytes)), [
+    'outputs/Audio-meinsert.txt',
+    'outputs/audio-meinsert (2).txt',
+    'laporan-meinsert.json',
+  ]);
 });
 
 test('Batch ZIP returns a valid Blob when the picker is unavailable', async (t) => {

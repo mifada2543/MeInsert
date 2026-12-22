@@ -183,6 +183,15 @@ is authoritative for each file. These are the known caveats:
   and read-back verification. Opening a supported image for full metadata
   inspection loads the engine on demand. This release does not add a separate
   native JavaScript image metadata writer.
+- The vendored ExifTool wrapper reuses one WASM/Perl instance per worker, but
+  each `parseMetadata`/`writeMetadata` call resets the interpreter and invokes
+  `/exiftool` for one file. A JPEG edit performs scan read, write, and
+  verification read (three calls). Local profiling on 2026-12-22 measured about
+  0.17–0.19 s per warm read, 0.37–0.49 s per write, and 0.15–0.17 s for the
+  verification read (~0.74 s total per JPEG), versus about 0.02 s per PDF
+  through the JavaScript `pdf-lib` engine. The public wrapper exposes no
+  multi-file execution; processing several files in one call would require an
+  engine/vendor API change.
 
 ### HEIC/HEIF
 
@@ -399,9 +408,14 @@ is authoritative for each file. These are the known caveats:
 - **Processing modes** — **Sequential** is the default. **Auto** is opt-in and
   schedules light formats within a weighted memory budget (default 256 MiB) and
   per-engine lane caps; video and files ≥64 MiB stay exclusive, and low-memory
-  mode or direct ZIP forces sequential execution. Finalization and reports stay
-  in input order. `maxFailures` stops new scheduling and drains active jobs;
-  cancellation aborts active engines and drops uncommitted outputs. See
+  mode or direct ZIP forces sequential execution. Finalization, reports, and
+  ZIP entries stay in input order. `maxFailures` stops new scheduling and drains
+  active jobs; cancellation aborts active engines and drops uncommitted outputs.
+  In the 2026-12-22 benchmark, Auto lookahead did not improve the 48-file
+  Lookahead scenario: one full run was +1.9% slower and a three-run median was
+  +14.1% slower than v2.2.5. The memory-pressure signal remains an internal
+  scheduler estimate, job cost is still dominated by the fixed 32 MiB engine
+  overhead, and `engineOrder()` still preserves input order. See
   [BATCH-BENCH.md](BATCH-BENCH.md) for measured limits: the benchmark samples
   main-thread JS heap only, not worker RSS/WASM memory.
 

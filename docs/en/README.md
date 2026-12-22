@@ -24,7 +24,7 @@ New users should begin with the quick start and the supported-format table in
 [CONTRIBUTING.md](../../CONTRIBUTING.md) before opening a pull request. Maintainers
 use [RELEASING.md](RELEASING.md) for the version-sync checklist and
 [deployment.md](deployment.md) for host-specific headers. Current release:
-**v2.2.5** — see the [changelog](../../CHANGELOG.md#225--2026-12-21).
+**v2.2.6** — see the [changelog](../../CHANGELOG.md#226--2026-12-22).
 
 ### Document map
 

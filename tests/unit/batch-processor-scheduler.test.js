@@ -6,6 +6,7 @@ import assert from 'node:assert/strict';
 import { BatchProcessor } from '../../assets/js/batch/batch-processor.js';
 import { buildChangePlan } from '../../assets/js/core/change-plan.js';
 import { createSnapshot } from '../../assets/js/core/metadata-snapshot.js';
+import { makeJsonReport } from '../../assets/js/batch/batch-report.js';
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 function makeScanItem(index, overrides = {}) {
   return {
@@ -197,4 +198,29 @@ test('direct ZIP and low-memory output stay sequential even in auto mode', async
   assert.equal(maxActive, 1);
   assert.deepEqual(client.concurrency, [['exiftool', 1]]);
   assert.deepEqual(outputs, ['item-0', 'item-1', 'item-2']);
+});
+test('mixed engines finalize processed list and report in input order', async () => {
+  const client = fakeClient();
+  const cases = Array.from({ length: 6 }, (_, index) => makeApplyCase(index));
+  const engines = ['exiftool', 'exiftool', 'pdf', 'pdf', 'office', 'office'];
+  cases.forEach((entry, index) => { entry.item.adapter.meta.engine = engines[index]; });
+  const processor = new BatchProcessor(client);
+  const completionOrder = [];
+  processor.writeItem = async (item, payload) => {
+    const index = Number(item.id.split('-')[1]);
+    await wait((6 - index) * 4);
+    completionOrder.push(item.id);
+    return { blob: item.file, fields: { title: payload.set.title }, raw: [] };
+  };
+  const result = await processor.applyPlans(cases.map((entry) => entry.plan), [], null, {
+    mode: 'auto',
+    hardwareConcurrency: 8,
+  });
+  assert.equal(result.ok, true);
+  assert.deepEqual(result.processed.map((item) => item.id), cases.map((entry) => entry.item.id));
+  assert.deepEqual(cases.map((entry) => entry.item.status), Array(6).fill('done'));
+  const report = JSON.parse(makeJsonReport(cases.map((entry) => entry.item)));
+  assert.deepEqual(report.files.map((file) => file.name), cases.map((entry) => entry.item.file.name));
+  assert.equal(client.disposed, 1);
+  assert.ok(completionOrder.length === 6);
 });

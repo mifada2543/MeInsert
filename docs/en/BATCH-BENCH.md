@@ -7,17 +7,23 @@
 [Bahasa Indonesia](../id/BATCH-BENCH.md)
 
 `scripts/bench-batch.mjs` drives the real `batch.html` page in headless
-Chromium, copies small fixtures into a temporary directory, fills a title field,
-and applies the batch through the production review flow. No large fixtures are
-committed and no network request is made.
+Chromium, materializes small fixtures in a temporary directory, fills a title
+field, and applies the batch through the production review flow. No large
+fixtures are committed and no network request is made.
 
 ## Method
 
-- Each scenario copies committed fixtures to a fresh temporary directory under
-  the OS temporary directory (`os.tmpdir()`); the script never edits the repository fixtures.
+- Each scenario generates a fresh set of **distinct** files under the OS
+  temporary directory (`os.tmpdir()`); the script never edits repository
+  fixtures. JPEG files cycle the committed `pattern.jpg`, `clean-gps.jpg`, and
+  `gps-iptc.jpg` bases and add a unique, varying-length COM segment. PDFs add a
+  unique trailing comment; Office files are re-zipped with a unique extra entry;
+  MP3s append a unique ID3v1 tag; MP4s append a unique `free` box. Files therefore
+  differ in bytes and size instead of being byte-identical copies.
 - `--full` uses 50 JPEG, 50 PDF, 20 Office (10 DOCX + 10 XLSX), 20 MP3, 16
-  mixed (6 JPEG + 5 PDF + 5 MP3), and 3 MP4 files. `--quick` uses 12 JPEG, 12
-  PDF, 6 Office, 6 MP3, 8 mixed, and 2 MP4 files.
+  mixed (6 JPEG + 5 PDF + 5 MP3), 48 lookahead (16 JPEG + 12 PDF + 6 DOCX + 6
+  XLSX + 8 MP3 in 4-file engine chunks), and 3 MP4 files. `--quick` uses 12 JPEG,
+  12 PDF, 6 Office, 6 MP3, 8 mixed, 17 lookahead, and 2 MP4 files.
 - `scanMs` runs from file selection until every file is ready; `applyMs` runs
   from the apply click through review confirmation until the status reports
   completion. `totalMs` is their sum.
@@ -30,28 +36,32 @@ committed and no network request is made.
   logical cores and 16 GB `deviceMemory`; absolute numbers will differ on other
   hardware.
 
-## Results (2026-12-21)
+## Results (2026-12-22)
 
-Baseline is v2.2.4 (`meinsert-v91`); after is v2.2.5 (`meinsert-v92`) with the
-same fixtures and browser. ZIP timing is not included in this table; pass
-`--zip` to measure it separately.
+Baseline is v2.2.5 (`meinsert-v92`) before the scheduler patch; after is v2.2.6
+(`meinsert-v93`) with the same generated fixtures, browser, and `--full` single
+run. Negative deltas are faster; positive deltas are slower. ZIP timing is not
+included in this table; pass `--zip` to measure it separately.
 
-| Scenario | Files | Baseline seq total (ms) | v2.2.5 seq total (ms) | v2.2.5 auto total (ms) | Peak heap base / seq / auto (MB) | Worker starts base / seq / auto |
-|---|---:|---:|---:|---:|---|---|
-| JPEG | 50 | 42630 | 36864 | 22089 | 7.64 / 7.77 / 8.19 | 2 / 2 / 3 |
-| PDF | 50 | 951 | 936 | 801 | 8.25 / 8.42 / 8.41 | 2 / 2 / 3 |
-| Office | 20 | 770 | 741 | 681 | 8.63 / 9.11 / 9.26 | 2 / 1 / 2 |
-| Audio | 20 | 730 | 745 | 665 | 7.76 / 8.07 / 7.76 | 2 / 1 / 1 |
-| Mixed | 16 | 7017 | 5910 | 5028 | 8.43 / 8.41 / 8.42 | 6 / 3 / 5 |
-| Video | 3 | 4819 | 4374 | 4389 | 7.24 / 7.29 / 7.37 | 2 / 1 / 1 |
+| Scenario | Files | v2.2.5 seq total (ms) | v2.2.5 auto total (ms) | v2.2.6 seq total (ms) | v2.2.6 auto total (ms) | Δ seq / auto | Peak heap seq/auto MB (before → after) | Worker starts seq/auto (before → after) |
+|---|---:|---:|---:|---:|---:|---|---|---|
+| JPEG | 50 | 43517 | 25628 | 42823 | 22960 | -1.6% / -10.4% | 9.22/9.48 → 9.65/9.45 | 2/3 → 2/2 |
+| PDF | 50 | 913 | 799 | 756 | 763 | -17.2% / -4.5% | 8.19/8.40 → 8.64/8.68 | 2/3 → 2/3 |
+| Office | 20 | 722 | 677 | 687 | 679 | -4.8% / +0.3% | 9.44/9.28 → 9.21/9.10 | 1/2 → 1/2 |
+| Audio | 20 | 625 | 705 | 614 | 639 | -1.8% / -9.4% | 7.92/7.96 → 7.86/8.04 | 1/1 → 1/1 |
+| Mixed | 16 | 6519 | 5597 | 5494 | 4651 | -15.7% / -16.9% | 8.34/8.65 → 8.36/8.48 | 3/5 → 3/5 |
+| Lookahead | 48 | 15315 | 9939 | 13672 | 10129 | -10.7% / +1.9% | 10.36/10.46 → 10.49/10.52 | 4/7 → 4/7 |
+| Video | 3 | 4023 | 4563 | 3548 | 3956 | -11.8% / -13.3% | 7.37/7.30 → 7.36/7.37 | 1/1 → 1/1 |
 
-The scan/apply split and per-run details are stored by `--out`. Auto mode helps
-the parallelizable JPEG, PDF, Office, and mixed scenarios; media engines are
-capped at one lane, and video stays exclusive, so those scenarios do not gain
-from parallel lanes. Sequential mode already benefits from warm engines and
-fewer worker starts on Office, audio, video, and mixed batches. Because the
-gains are not consistent for every format and peak memory does not include
-worker RSS, **Sequential remains the default** and **Auto is opt-in**.
+The Lookahead scenario is the one designed to expose the engine-cap
+head-of-line skipping effect. In this single full run its Auto total was 1.9%
+slower than v2.2.5 (scan 3764 → 3382 ms, apply 6175 → 6747 ms). A separate
+three-run check of Lookahead Auto gave median totals of 9434 ms before and
+10768 ms after (+14.1%), so the patch does **not** demonstrate an Auto
+lookahead speedup. The Mixed scenario did improve in both modes. The workload is
+small-file and noisy; treat individual deltas as directional, not guarantees.
+Because the gains are not consistent for every format and peak memory does not
+include worker RSS, **Sequential remains the default** and **Auto is opt-in**.
 
 ## Usage
 
@@ -59,6 +69,7 @@ worker RSS, **Sequential remains the default** and **Auto is opt-in**.
 node scripts/bench-batch.mjs --quick
 node scripts/bench-batch.mjs --full --mode sequential --out /tmp/meinsert-bench.json
 node scripts/bench-batch.mjs --quick --only jpeg --mode auto
+node scripts/bench-batch.mjs --full --only lookahead --mode auto --out /tmp/meinsert-bench-lookahead.json
 node scripts/bench-batch.mjs --quick --zip --out /tmp/meinsert-bench-zip.json
 ```
 
@@ -69,8 +80,8 @@ Flags: `--quick` (default scenarios are full unless `--quick` is passed),
 
 ## Limits
 
-- The fixtures are small and deterministic; large videos and device-specific
-  memory pressure are not represented by this table.
+- The fixtures are distinct and deterministic but still small; large videos and
+  device-specific memory pressure are not represented by this table.
 - Worker RSS and WASM heap are not exposed by the browser benchmark; the
   memory-budget scheduler is covered by unit tests instead.
 - Direct ZIP, cancellation, corrupt files, and worker restarts are verified by

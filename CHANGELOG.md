@@ -10,6 +10,7 @@ mengikuti [Semantic Versioning](https://semver.org/lang/id/).
 
 ## Daftar isi
 
+- [2.2.6 — 2026-12-22](#226--2026-12-22)
 - [2.2.5 — 2026-12-21](#225--2026-12-21)
 - [2.2.4 — 2026-12-15](#224--2026-12-15)
 - [2.2.3 — 2026-12-15](#223--2026-12-15)
@@ -28,6 +29,49 @@ mengikuti [Semantic Versioning](https://semver.org/lang/id/).
 - [1.4.1 — 2026-11-21](#141--2026-11-21)
 - [1.4.0 — 2026-11-21](#140--2026-11-21)
 - [1.3.0 — 2026-11-18](#130--2026-11-18)
+
+## [2.2.6] — 2026-12-22
+
+### Added
+
+- Lookahead di penjadwal batch: `startNext()` melewati job yang hanya terhalang
+  batas per engine (8 job di mode Otomatis, 1 di Sekuensial) sementara batas
+  konkurensi global, anggaran memori, dan job eksklusif tetap menjadi
+  penghalang. Job urutan-input berikutnya dikecualikan dari jendela hasil agar
+  tidak deadlock setelah lookahead.
+- Mode Sekuensial non-hemat-memori memakai jendela hasil 2 sehingga penulisan
+  file berikutnya dapat tumpang tindih dengan finalisasi file sebelumnya; mode
+  hemat memori dan ZIP langsung tetap 1. Job eksklusif menunggu semua hasil
+  sebelumnya selesai difinalisasi.
+- Pilihan mode pemrosesan batch disimpan di `localStorage` dengan kunci
+  `meinsert.batchProcessingMode` (fallback Sekuensial) dan diuji di E2E.
+- Generator fixture benchmark yang membuat berkas berbeda per file (bukan
+  salinan identik), skenario `lookahead` 48 berkas kecil dari engine berbeda,
+  serta tes race untuk pembatalan, `stop()` dengan job yang dilewati lookahead,
+  crash worker tanpa deadlock, urutan laporan, dan urutan entri ZIP.
+
+### Changed
+
+- Adaptasi konkurensi memakai throughput agregat berbasis waktu dinding dan
+  menurunkan konkurensi satu langkah saat throughput <70% jendela sebelumnya.
+- Dokumentasi benchmark EN/ID diperbarui dengan angka v2.2.5 vs v2.2.6,
+  kenaikan versi ke **2.2.6**, cache shell `meinsert-v93`, dan cache engine tetap
+  `meinsert-engine-v12`.
+
+### Notes
+
+- Benchmark `--full` 2026-12-22: sebagian besar skenario membaik atau setara,
+  tetapi skenario Lookahead Auto **tidak** menunjukkan percepatan: satu run
+  penuh +1,9% lebih lambat dan median tiga run +14,1% lebih lambat daripada
+  v2.2.5. **Sekuensial tetap default** dan **Otomatis tetap opt-in**.
+- Profiling ExifTool WASM: instance WASM/Perl sudah dipakai ulang per worker,
+  tetapi setiap baca/tulis mereset interpreter dan menjalankan `/exiftool`
+  untuk satu berkas; satu edit JPEG memakai tiga panggilan (~0,74 dtk total).
+  Tidak ada perubahan kode engine pada rilis ini; eksekusi banyak berkas per
+  panggilan memerlukan perubahan API vendor/engine.
+- Sinyal tekanan memori penjadwal masih estimasi internal (belum memakai
+  `observedPeakMb`), `engineOrder()` masih mempertahankan urutan input, dan
+  pembobotan biaya job masih didominasi overhead tetap 32 MiB.
 
 ## [2.2.5] — 2026-12-21
 

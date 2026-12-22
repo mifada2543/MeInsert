@@ -259,3 +259,260 @@ test('cost includes copy factor and per-engine overhead', () => {
   assert.equal(jobExclusive({ category: 'image', size: 64 * 1024 * 1024 }, config), true);
   assert.equal(jobExclusive({ category: 'image', size: 1000 }, config), false);
 });
+test('engine-capped jobs are skipped so other engines keep running', async () => {
+  const jobs = [
+    { index: 0, engine: 'exiftool', category: 'image', size: 1000 },
+    { index: 1, engine: 'exiftool', category: 'image', size: 1000 },
+    { index: 2, engine: 'exiftool', category: 'image', size: 1000 },
+    { index: 3, engine: 'pdf', category: 'light', size: 1000 },
+  ];
+  const started = [];
+  const scheduler = new BatchScheduler(jobs, {
+    mode: 'auto',
+    maxConcurrency: 3,
+    initialConcurrency: 3,
+    perEngineConcurrency: { exiftool: 1, pdf: 1 },
+    budgetBytes: 1024 * 1024 * 1024,
+    resultWindow: 4,
+    lookahead: 8,
+    adaptive: false,
+    onStart: (job) => started.push(job.index),
+  });
+  const promises = scheduler.start(async (job) => {
+    await wait(10);
+    return job.index;
+  });
+  await wait(2);
+  assert.deepEqual(started, [0, 3]);
+  await drainInOrder(scheduler, promises, jobs);
+  assert.deepEqual(started, [0, 3, 1, 2]);
+});
+test('lookahead of one keeps strict input order', async () => {
+  const jobs = [
+    { index: 0, engine: 'exiftool', category: 'image', size: 1000 },
+    { index: 1, engine: 'exiftool', category: 'image', size: 1000 },
+    { index: 2, engine: 'pdf', category: 'light', size: 1000 },
+  ];
+  const started = [];
+  const scheduler = new BatchScheduler(jobs, {
+    mode: 'auto',
+    maxConcurrency: 3,
+    initialConcurrency: 3,
+    perEngineConcurrency: { exiftool: 1, pdf: 1 },
+    budgetBytes: 1024 * 1024 * 1024,
+    resultWindow: 4,
+    lookahead: 1,
+    adaptive: false,
+    onStart: (job) => started.push(job.index),
+  });
+  const promises = scheduler.start(async (job) => {
+    await wait(10);
+    return job.index;
+  });
+  await wait(2);
+  assert.deepEqual(started, [0]);
+  await drainInOrder(scheduler, promises, jobs);
+  assert.deepEqual(started, [0, 1, 2]);
+});
+test('skipped job is never starved by the result window', async () => {
+  const jobs = [
+    { index: 0, engine: 'exiftool', category: 'image', size: 1000 },
+    { index: 1, engine: 'exiftool', category: 'image', size: 1000 },
+    { index: 2, engine: 'pdf', category: 'light', size: 1000 },
+    { index: 3, engine: 'pdf', category: 'light', size: 1000 },
+    { index: 4, engine: 'pdf', category: 'light', size: 1000 },
+  ];
+  const scheduler = new BatchScheduler(jobs, {
+    mode: 'auto',
+    maxConcurrency: 2,
+    initialConcurrency: 2,
+    perEngineConcurrency: { exiftool: 1, pdf: 1 },
+    budgetBytes: 1024 * 1024 * 1024,
+    resultWindow: 2,
+    lookahead: 8,
+    adaptive: false,
+  });
+  const promises = scheduler.start(async (job) => {
+    await wait(job.index === 0 ? 40 : 2);
+    return job.index;
+  });
+  const results = await Promise.race([
+    drainInOrder(scheduler, promises, jobs),
+    wait(2000).then(() => 'deadlock'),
+  ]);
+  assert.notEqual(results, 'deadlock');
+  assert.deepEqual(results.map((outcome) => outcome.result), [0, 1, 2, 3, 4]);
+});
+test('non-lowMemory sequential overlaps the next job with finalization', async () => {
+  const config = createSchedulerConfig({ mode: 'sequential', lowMemory: false });
+  assert.equal(config.resultWindow, 2);
+  assert.equal(createSchedulerConfig({ mode: 'sequential', lowMemory: true }).resultWindow, 1);
+  const jobs = makeJobs(3);
+  const started = [];
+  const scheduler = new BatchScheduler(jobs, { ...config, onStart: (job) => started.push(job.index) });
+  const promises = scheduler.start(async (job) => {
+    await wait(5);
+    return job.index;
+  });
+  await wait(20);
+  assert.deepEqual(started, [0, 1]);
+  await drainInOrder(scheduler, promises, jobs);
+  assert.deepEqual(started, [0, 1, 2]);
+});
+test('exclusive jobs wait until earlier results are finalized', async () => {
+  const jobs = [
+    { index: 0, engine: 'exiftool', category: 'image', size: 1000 },
+    { index: 1, engine: 'exiftool', category: 'video', size: 1000 },
+  ];
+  const started = [];
+  const scheduler = new BatchScheduler(jobs, {
+    mode: 'auto',
+    maxConcurrency: 2,
+    initialConcurrency: 2,
+    perEngineConcurrency: { exiftool: 2 },
+    budgetBytes: 1024 * 1024 * 1024,
+    resultWindow: 2,
+    adaptive: false,
+    onStart: (job) => started.push(job.index),
+  });
+  const promises = scheduler.start(async (job) => {
+    await wait(5);
+    return job.index;
+  });
+  await promises[0];
+  await wait(10);
+  assert.deepEqual(started, [0]);
+  scheduler.ack(jobs[0]);
+  await wait(2);
+  assert.deepEqual(started, [0, 1]);
+  await promises[1];
+  scheduler.ack(jobs[1]);
+  await scheduler.drain();
+});
+test('adaptive concurrency steps down when aggregate throughput collapses', () => {
+  const adaptive = new AdaptiveConcurrency({ initial: 3, max: 4, budgetBytes: 1024 * 1024 });
+  adaptive.record({ durationMs: 10, cost: 100, peakCost: 100 });
+  adaptive.record({ durationMs: 10, cost: 100, peakCost: 100 });
+  assert.equal(adaptive.limit, 4);
+  adaptive.record({ durationMs: 100, cost: 100, peakCost: 100 });
+  adaptive.record({ durationMs: 100, cost: 100, peakCost: 100 });
+  assert.equal(adaptive.limit, 3);
+});
+test('cancel rejects lookahead-skipped jobs and aborts only active work', async () => {
+  const jobs = [
+    { index: 0, engine: 'exiftool', category: 'image', size: 1000 },
+    { index: 1, engine: 'exiftool', category: 'image', size: 1000 },
+    { index: 2, engine: 'pdf', category: 'light', size: 1000 },
+    { index: 3, engine: 'pdf', category: 'light', size: 1000 },
+  ];
+  const started = [];
+  const aborted = [];
+  const scheduler = new BatchScheduler(jobs, {
+    mode: 'auto',
+    maxConcurrency: 2,
+    initialConcurrency: 2,
+    perEngineConcurrency: { exiftool: 1, pdf: 1 },
+    budgetBytes: 1024 * 1024 * 1024,
+    resultWindow: 2,
+    lookahead: 8,
+    adaptive: false,
+    onStart: (job) => started.push(job.index),
+  });
+  const promises = scheduler.start((job, { signal }) => new Promise((_resolve, reject) => {
+    signal.addEventListener('abort', () => {
+      aborted.push(job.index);
+      reject(Object.assign(new Error('aborted'), { code: 'CANCELLED' }));
+    }, { once: true });
+  }));
+  const outcomes = promises.map((promise) => promise.then(
+    (result) => ({ ok: true, result }),
+    (error) => ({ ok: false, error }),
+  ));
+  await wait(5);
+  assert.deepEqual(started, [0, 2]);
+  scheduler.cancel();
+  scheduler.cancel();
+  const settled = await Promise.all(outcomes);
+  await scheduler.drain();
+  assert.deepEqual([...aborted].sort((a, b) => a - b), [0, 2]);
+  assert.deepEqual(settled.map((outcome) => outcome.error?.code), Array(4).fill('CANCELLED'));
+  assert.deepEqual(started, [0, 2]);
+});
+test('stop rejects lookahead-skipped queued jobs while an active sibling finishes', async () => {
+  const jobs = [
+    { index: 0, engine: 'exiftool', category: 'image', size: 1000 },
+    { index: 1, engine: 'exiftool', category: 'image', size: 1000 },
+    { index: 2, engine: 'pdf', category: 'light', size: 1000 },
+    { index: 3, engine: 'pdf', category: 'light', size: 1000 },
+  ];
+  const started = [];
+  const scheduler = new BatchScheduler(jobs, {
+    mode: 'auto',
+    maxConcurrency: 2,
+    initialConcurrency: 2,
+    perEngineConcurrency: { exiftool: 1, pdf: 1 },
+    budgetBytes: 1024 * 1024 * 1024,
+    resultWindow: 2,
+    lookahead: 8,
+    adaptive: false,
+    onStart: (job) => started.push(job.index),
+    onSettled: (_job, error) => {
+      if (error?.code === 'WORKER_ERROR') scheduler.stop('Dihentikan setelah 1 kegagalan.');
+    },
+  });
+  const promises = scheduler.start(async (job) => {
+    if (job.index === 2) {
+      await wait(5);
+      throw Object.assign(new Error('boom'), { code: 'WORKER_ERROR' });
+    }
+    await wait(30);
+    return job.index;
+  });
+  const outcomes = promises.map((promise) => promise.then(
+    (result) => ({ ok: true, result }),
+    (error) => ({ ok: false, error }),
+  ));
+  const settled = await Promise.all(outcomes);
+  await scheduler.drain();
+  assert.deepEqual(started, [0, 2]);
+  assert.equal(settled[0].ok, true);
+  assert.equal(settled[0].result, 0);
+  assert.equal(settled[1].error?.code, BATCH_STOPPED);
+  assert.equal(settled[2].error?.code, 'WORKER_ERROR');
+  assert.equal(settled[3].error?.code, BATCH_STOPPED);
+  scheduler.stop('lagi');
+});
+test('a worker crash does not deadlock lookahead work or change outcome order', async () => {
+  const jobs = [
+    { index: 0, engine: 'exiftool', category: 'image', size: 1000 },
+    { index: 1, engine: 'exiftool', category: 'image', size: 1000 },
+    { index: 2, engine: 'pdf', category: 'light', size: 1000 },
+    { index: 3, engine: 'pdf', category: 'light', size: 1000 },
+    { index: 4, engine: 'exiftool', category: 'image', size: 1000 },
+  ];
+  const scheduler = new BatchScheduler(jobs, {
+    mode: 'auto',
+    maxConcurrency: 2,
+    initialConcurrency: 2,
+    perEngineConcurrency: { exiftool: 1, pdf: 1 },
+    budgetBytes: 1024 * 1024 * 1024,
+    resultWindow: 2,
+    lookahead: 8,
+    adaptive: false,
+  });
+  const promises = scheduler.start(async (job) => {
+    if (job.index === 0) {
+      await wait(5);
+      throw Object.assign(new Error('crash'), { code: 'WORKER_CRASH' });
+    }
+    await wait(job.index === 2 ? 25 : 5);
+    return job.index;
+  });
+  const results = await Promise.race([
+    drainInOrder(scheduler, promises, jobs),
+    wait(2000).then(() => 'deadlock'),
+  ]);
+  assert.notEqual(results, 'deadlock');
+  assert.equal(results[0].error?.code, 'WORKER_CRASH');
+  assert.deepEqual(results.slice(1).map((outcome) => outcome.result), [1, 2, 3, 4]);
+});

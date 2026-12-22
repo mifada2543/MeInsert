@@ -11,6 +11,7 @@ export const BATCH_SCHEDULER_DEFAULTS = Object.freeze({
   largeFileBytes: 64 * MIB,
   maxConcurrency: 4,
   initialConcurrency: 1,
+  lookahead: 8,
   perEngineConcurrency: Object.freeze({ exiftool: 2, media: 1, pdf: 2, office: 2, document: 2 }),
 });
 const MEMORY_CODES = new Set(['OOM', 'OUT_OF_MEMORY', 'ALLOCATION_FAILED', 'RANGE_ERROR', 'MEMORY_LIMIT']);
@@ -56,7 +57,11 @@ export function createSchedulerConfig({
     maxConcurrency,
     initialConcurrency: auto ? Math.min(BATCH_SCHEDULER_DEFAULTS.initialConcurrency, maxConcurrency) : 1,
     perEngineConcurrency: perEngine,
-    resultWindow: auto ? Math.max(1, maxConcurrency) : 1,
+    // Sequential keeps one job running, but a non-streaming run may start the next
+    // job while the previous result is verified/finalized (outputs are held anyway).
+    // Low-memory and direct-ZIP runs stay strictly one result in flight.
+    resultWindow: auto ? Math.max(1, maxConcurrency) : (lowMemory ? 1 : 2),
+    lookahead: auto ? BATCH_SCHEDULER_DEFAULTS.lookahead : 1,
     adaptive: auto,
   };
 }
@@ -112,9 +117,14 @@ export class AdaptiveConcurrency {
     this.windowCount += 1;
     if (this.windowCount < 2) return this.limit;
     const throughput = this.windowMs > 0 ? this.windowCost / this.windowMs : 0;
+    // durationMs is wall-clock time covered by the window (see BatchScheduler.settle),
+    // so throughput is aggregate cost per millisecond across all lanes.
     const stable = this.previousThroughput === 0 || throughput >= this.previousThroughput * 0.9;
+    const collapsed = this.previousThroughput > 0 && throughput < this.previousThroughput * 0.7;
     if (throughput > 0 && stable && this.limit < this.max) {
       this.limit += 1;
+    } else if (collapsed && this.limit > this.min) {
+      this.limit -= 1;
     }
     this.previousThroughput = throughput;
     this.resetWindow();
@@ -134,10 +144,15 @@ export class BatchScheduler {
       return entry;
     });
     this.order = engineOrder(this.jobs, this.config);
+    this.queue = this.order.slice();
+    this.position = new Map(this.jobs.map((job, index) => [job, index]));
+    this.ackedJobs = new Set();
+    this.ackFloor = 0;
+    this.lookahead = Math.max(1, Math.floor(Number(this.config.lookahead) || 1));
+    this.lastTick = 0;
     this.deferred = new Map();
     this.controllers = new Map();
     this.execute = null;
-    this.cursor = 0;
     this.active = 0;
     this.activeCost = 0;
     this.peakCost = 0;
@@ -178,13 +193,16 @@ export class BatchScheduler {
   }
   start(execute) {
     this.execute = execute;
+    this.lastTick = Date.now();
     this.pump();
     return this.promises;
   }
   ack(job) {
     const entry = this.deferred.get(job);
-    if (!entry?.settled) return;
+    if (!entry?.settled || this.ackedJobs.has(job)) return;
+    this.ackedJobs.add(job);
     this.acked += 1;
+    while (this.ackFloor < this.jobs.length && this.ackedJobs.has(this.jobs[this.ackFloor])) this.ackFloor += 1;
     this.pump();
   }
   setLimit(limit) {
@@ -196,7 +214,7 @@ export class BatchScheduler {
   cancel() {
     if (this.cancelled) return;
     this.cancelled = true;
-    for (const job of this.order.slice(this.cursor)) this.rejectJob(job, 'CANCELLED', 'Dibatalkan.');
+    for (const job of this.queue.splice(0)) this.rejectJob(job, 'CANCELLED', 'Dibatalkan.');
     for (const [job, controller] of this.controllers) {
       controller.abort();
       this.rejectJob(job, 'CANCELLED', 'Dibatalkan.', false);
@@ -207,7 +225,7 @@ export class BatchScheduler {
     if (this.stopped || this.cancelled) return;
     this.stopped = true;
     this.stoppedReason = reason;
-    for (const job of this.order.slice(this.cursor)) {
+    for (const job of this.queue.splice(0)) {
       if (this.deferred.get(job).settled) continue;
       this.rejectJob(job, BATCH_STOPPED, reason);
     }
@@ -228,27 +246,39 @@ export class BatchScheduler {
   }
   pump() {
     if (!this.execute || this.cancelled || this.stopped || this.exclusiveActive) return;
-    while (this.cursor < this.order.length) {
-      if (this.completed - this.acked >= this.resultWindow) break;
-      const job = this.order[this.cursor];
-      const exclusive = jobExclusive(job, this.config);
-      if (exclusive) {
-        if (this.active > 0) break;
+    while (this.queue.length && !this.exclusiveActive) {
+      if (!this.startNext()) break;
+    }
+  }
+  // Starts at most one job. Returns false when nothing can start right now.
+  // Jobs blocked only by their engine cap are skipped (bounded lookahead) so other
+  // engines keep working; the global limit, the memory budget and exclusive jobs
+  // act as barriers so large or expensive jobs are never starved or overtaken.
+  startNext() {
+    const window = Math.min(this.lookahead, this.queue.length);
+    for (let i = 0; i < window; i += 1) {
+      const job = this.queue[i];
+      const unacked = this.completed - this.acked;
+      // The job the in-order consumer may be waiting on is never held back by the
+      // result window, otherwise a skipped job could deadlock behind later results.
+      const needed = this.position.get(job) === this.ackFloor;
+      if (!needed && unacked >= this.resultWindow) return false;
+      if (jobExclusive(job, this.config)) {
+        if (i !== 0 || this.active > 0 || unacked > 0) return false;
+        this.queue.shift();
         this.startJob(job, true);
-        this.cursor += 1;
-        break;
+        return true;
       }
-      if (this.active >= this.limit) break;
-      if (this.active > 0) {
-        const cost = jobCost(job, this.config);
-        if (this.activeCost + cost > this.config.budgetBytes) break;
-      }
+      if (this.active >= this.limit) return false;
+      if (this.active > 0 && this.activeCost + jobCost(job, this.config) > this.config.budgetBytes) return false;
       const engine = String(job.engine || 'unknown');
       const engineLimit = Math.max(1, Number(this.config.perEngineConcurrency?.[engine]) || 1);
-      if ((this.activeByEngine.get(engine) || 0) >= engineLimit) break;
+      if ((this.activeByEngine.get(engine) || 0) >= engineLimit) continue;
+      this.queue.splice(i, 1);
       this.startJob(job, false);
-      this.cursor += 1;
+      return true;
     }
+    return false;
   }
   startJob(job, exclusive) {
     const controller = new AbortController();
@@ -262,16 +292,20 @@ export class BatchScheduler {
     this.windowPeakCost = Math.max(this.windowPeakCost, this.activeCost);
     this.activeByEngine.set(engine, (this.activeByEngine.get(engine) || 0) + 1);
     this.config.onStart?.(job);
-    const started = Date.now();
     Promise.resolve()
       .then(() => this.execute(job, { signal: controller.signal, exclusive }))
       .then(
-        (result) => this.settle(job, null, result, Date.now() - started),
-        (error) => this.settle(job, error, null, Date.now() - started),
+        (result) => this.settle(job, null, result),
+        (error) => this.settle(job, error, null),
       );
   }
-  settle(job, error, result, durationMs) {
+  settle(job, error, result) {
     if (!this.controllers.has(job)) return;
+    // Wall-clock time since the previous completion: summed over a window this is
+    // the elapsed time of all lanes together, so cost/time is aggregate throughput.
+    const now = Date.now();
+    const durationMs = Math.max(0, now - this.lastTick);
+    this.lastTick = now;
     const cost = jobCost(job, this.config);
     const engine = String(job.engine || 'unknown');
     this.controllers.delete(job);

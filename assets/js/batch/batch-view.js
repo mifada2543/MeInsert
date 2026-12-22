@@ -19,6 +19,17 @@ import { bindFolderDropCopy, collectDroppedFiles } from './batch-folder-drop.js'
 import { mountBatchCleanAction } from '../ui/batch-clean.js';
 import { mountBatchTools } from '../ui/batch-tools.js';
 import { initBatchActionBar } from '../ui/batch-action-bar.js';
+const PROCESSING_MODE_KEY = 'meinsert.batchProcessingMode';
+function loadProcessingMode() {
+  try {
+    return globalThis.localStorage?.getItem(PROCESSING_MODE_KEY) === 'auto' ? 'auto' : 'sequential';
+  } catch {
+    return 'sequential';
+  }
+}
+function saveProcessingMode(mode) {
+  try { globalThis.localStorage?.setItem(PROCESSING_MODE_KEY, mode); } catch { /* preferensi bersifat opsional */ }
+}
 export class BatchController {
   constructor(client) {
     this.client = client;
@@ -30,7 +41,7 @@ export class BatchController {
     this.applying = false;
     this.scanning = false;
     this.adding = false;
-    this.processingMode = 'sequential';
+    this.processingMode = loadProcessingMode();
     this.previewItemId = null;
     this.previewUrl = null;
     this.previewCoverUrl = null;
@@ -135,8 +146,10 @@ export class BatchController {
     els.batchApplyBtn.addEventListener('click', () => this.handleApplyClick());
     els.batchZipBtn.addEventListener('click', () => this.downloadZip());
     els.batchRetryBtn?.addEventListener('click', () => this.retryFailed());
+    if (els.batchProcessingMode) els.batchProcessingMode.value = this.processingMode;
     els.batchProcessingMode?.addEventListener('change', () => {
       this.processingMode = els.batchProcessingMode.value === 'auto' ? 'auto' : 'sequential';
+      saveProcessingMode(this.processingMode);
     });
     els.batchReportJsonBtn.addEventListener('click', () => this.downloadReport('json'));
     els.batchReportCsvBtn.addEventListener('click', () => this.downloadReport('csv'));

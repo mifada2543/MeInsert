@@ -65,8 +65,16 @@ try {
     && /^6 selesai · 0 gagal/.test(document.querySelector('#batchStatus').textContent.trim()), null, { timeout: 120000 });
   const workerCount = await page.evaluate(() => window.__schedulerWorkers.filter((url) => url.includes('exiftool.worker.js')).length);
   assert.ok(workerCount >= 2, `expected at least two exiftool lanes, got ${workerCount}`);
+  const storedMode = await page.evaluate(() => ({
+    stored: localStorage.getItem('meinsert.batchProcessingMode'),
+    value: document.querySelector('#batchProcessingMode').value,
+  }));
+  assert.deepEqual(storedMode, { stored: 'auto', value: 'auto' });
+  await page.reload({ waitUntil: 'domcontentloaded', timeout: 60000 });
+  await page.waitForFunction(() => Boolean(document.querySelector('#batchOptions')), null, { timeout: 30000 });
+  assert.equal(await page.locator('#batchProcessingMode').inputValue(), 'auto');
   assert.deepEqual(errors, [], 'no page errors');
-  console.log('PASS: auto mode uses multiple exiftool lanes and completes all files');
+  console.log('PASS: auto mode uses multiple exiftool lanes, persists preference, and completes all files');
 } catch (error) {
   if (page) console.error('Current UI:', (await page.locator('body').innerText()).slice(-3000));
   throw error;

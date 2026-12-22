@@ -227,11 +227,19 @@ jenis; `batch-scheduler.js` adalah penjadwal murni yang dapat diinjeksi, dipakai
 verifikasi berurutan, dan finalisasi output. Mode Sekuensial adalah default;
 Otomatis opt-in dan memakai anggaran memori berbobot (`size * 2.3 + 32 MiB`,
 default 256 MiB), batas per engine, konkurensi adaptif yang mulai dari satu, dan
-eksekusi eksklusif untuk video serta berkas ≥64 MiB. Mode hemat memori dan ZIP
-langsung juga memaksa eksekusi sekuensial. Video dan berkas besar tidak pernah
-tumpang tindih dengan pekerjaan lain; hasil difinalisasi sesuai urutan input,
-`maxFailures` menghentikan penjadwalan dan menuntaskan pekerjaan aktif, dan
-pembatalan menghentikan engine aktif serta membuang hasil yang belum dikomit.
+eksekusi eksklusif untuk video serta berkas ≥64 MiB. `startNext()` melihat ke
+depan (8 job di Otomatis, 1 di Sekuensial) untuk melewati job yang hanya
+terhalang batas engine sambil mempertahankan batas global, anggaran memori, dan
+job eksklusif sebagai penghalang. Sekuensial non-hemat-memori memakai jendela
+hasil 2 agar job berikutnya bisa tumpang tindih dengan finalisasi hasil
+sebelumnya; mode hemat memori dan ZIP langsung tetap 1. Job urutan-input
+berikutnya dikecualikan dari jendela hasil setelah lompatan lookahead agar tidak
+deadlock. Video dan berkas besar tidak pernah tumpang tindih dengan pekerjaan
+lain; hasil, laporan, dan entri ZIP tetap sesuai urutan input, `maxFailures`
+menghentikan penjadwalan dan menuntaskan pekerjaan aktif, pembatalan menghentikan
+engine aktif serta membuang hasil yang belum dikomit, dan mode pemrosesan yang
+dipilih disimpan di `localStorage` dengan kunci `meinsert.batchProcessingMode`
+(fallback Sekuensial).
 `batch-report.js` menyusun laporan JSON/CSV; `batch-zip.js` mengalirkan ZIP ke
 disk lewat File System Access API bila tersedia, jika tidak memakai memori
 (fflate). Lihat [BATCH-BENCH.md](BATCH-BENCH.md) untuk trade-off terukur.
@@ -394,7 +402,7 @@ lalu merakit ZIP dan laporan JSON/CSV alih-alih satu unduhan.
 `sw.js` memperlakukan aplikasi sebagai PWA offline-first dengan precache dan
 **dua cache independen**:
 
-- **Cache shell** (`CACHE_VERSION`, saat ini `meinsert-v92`) menyimpan app shell
+- **Cache shell** (`CACHE_VERSION`, saat ini `meinsert-v93`) menyimpan app shell
   yang selalu dibutuhkan. **Cache engine** (`ENGINE_VERSION`, saat ini
   `meinsert-engine-v12`) menyimpan engine format opsional yang diunduh sesuai
   permintaan. Pemisahan berarti pembaruan shell tidak pernah membuang engine yang

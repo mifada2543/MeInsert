@@ -14,7 +14,6 @@ Read and write image, PDF, audio, video, and Office document metadata directly o
 
 [![CI](https://github.com/mifada2543/meinsert/actions/workflows/ci.yml/badge.svg)](.github/workflows/ci.yml) [![Version](https://img.shields.io/github/package-json/v/mifada2543/meinsert?style=flat-square&label=version)](package.json) [![License](https://img.shields.io/badge/license-Source--Available-orange?style=flat-square)](LICENSE)
 
-<!-- Temporary: replace og-image.jpg with a real workflow screenshot; do not use mockups. -->
 ![MeInsert interface preview](assets/img/og-image.jpg)
 
 </div>

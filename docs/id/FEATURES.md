@@ -56,9 +56,11 @@ biasa.
 - **Mode pemrosesan batch** — **Sekuensial** adalah default; **Otomatis**
   opt-in untuk format ringan dalam anggaran memori berbobot dan batas per
   engine. Video, berkas besar (≥64 MiB), mode hemat memori, dan ZIP langsung
-  tetap sekuensial. Hasil difinalisasi sesuai urutan input; pembatalan
-  menghentikan worker aktif, dan `maxFailures` menghentikan penjadwalan baru
-  serta menuntaskan pekerjaan aktif. Lihat [BATCH-BENCH.md](BATCH-BENCH.md).
+  tetap sekuensial. Lookahead melewati job yang hanya terhalang batas engine, dan
+  mode yang dipilih disimpan di `localStorage` (fallback Sekuensial). Hasil,
+  laporan, dan entri ZIP tetap sesuai urutan input; pembatalan menghentikan
+  worker aktif, dan `maxFailures` menghentikan penjadwalan baru serta menuntaskan
+  pekerjaan aktif. Lihat [BATCH-BENCH.md](BATCH-BENCH.md).
 - **Pratinjau dokumen Office** — lihat [Dokumen Office](#dokumen-office).
 
 > [!NOTE]

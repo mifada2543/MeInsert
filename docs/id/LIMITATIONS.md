@@ -183,6 +183,15 @@ acuan tiap berkas. Catatan yang diketahui:
   ExifTool dan verifikasi baca-ulang. Membuka gambar yang didukung untuk inspeksi
   penuh memuat engine sesuai permintaan. Rilis ini tidak menambahkan writer
   metadata gambar JavaScript native terpisah.
+- Pembungkus ExifTool bawaan memakai ulang satu instance WASM/Perl per worker,
+  tetapi setiap panggilan `parseMetadata`/`writeMetadata` mereset interpreter dan
+  menjalankan `/exiftool` untuk satu berkas. Edit JPEG melakukan baca scan, tulis,
+  dan baca verifikasi (tiga panggilan). Profiling lokal pada 2026-12-22 mengukur
+  sekitar 0,17–0,19 dtk per baca hangat, 0,37–0,49 dtk per tulis, dan 0,15–0,17
+  dtk untuk baca verifikasi (~0,74 dtk total per JPEG), dibanding sekitar 0,02
+  dtk per PDF lewat engine JavaScript `pdf-lib`. API publik tidak menyediakan
+  eksekusi banyak berkas; memproses beberapa berkas dalam satu panggilan
+  memerlukan perubahan API engine/vendor.
 
 ### HEIC/HEIF
 
@@ -399,10 +408,15 @@ acuan tiap berkas. Catatan yang diketahui:
 - **Mode pemrosesan** — **Sekuensial** adalah default. **Otomatis** opt-in dan
   menjadwalkan format ringan dalam anggaran memori berbobot (default 256 MiB)
   serta batas lane per engine; video dan berkas ≥64 MiB tetap eksklusif, dan
-  mode hemat memori atau ZIP langsung memaksa eksekusi sekuensial. Finalisasi
-  dan laporan tetap mengikuti urutan input. `maxFailures` menghentikan
+  mode hemat memori atau ZIP langsung memaksa eksekusi sekuensial. Finalisasi,
+  laporan, dan entri ZIP tetap mengikuti urutan input. `maxFailures` menghentikan
   penjadwalan baru dan menuntaskan pekerjaan aktif; pembatalan menghentikan
-  engine aktif dan membuang output yang belum dikomit. Lihat
+  engine aktif dan membuang output yang belum dikomit. Dalam benchmark
+  2026-12-22, lookahead Auto tidak meningkatkan skenario Lookahead 48 berkas:
+  satu run penuh +1,9% lebih lambat dan median tiga run +14,1% lebih lambat
+  daripada v2.2.5. Sinyal tekanan memori masih berupa estimasi internal
+  penjadwal, biaya job masih didominasi overhead engine tetap 32 MiB, dan
+  `engineOrder()` masih mempertahankan urutan input. Lihat
   [BATCH-BENCH.md](BATCH-BENCH.md) untuk batas terukur: benchmark hanya
   mengambil sampel heap JS thread utama, bukan RSS/WASM worker.
 

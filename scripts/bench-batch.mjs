@@ -1,10 +1,11 @@
 /* MeInsert — Edit metadata file tanpa upload, 100% di browser. */
 /* Copyright (C) 2026 mifada2543 — MeInsert Source-Available License (see LICENSE) — Source: https://github.com/mifada2543/meinsert */
 /* reference build: MeInsert TWVJbnNlcnQ6bWlmYWRhMjU0MzoyMDI2 */
-import { cpSync, existsSync, mkdirSync, mkdtempSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { strToU8, unzipSync, zipSync } from '../assets/vendor/fflate.mjs';
 import { getBrowser } from '../tests/e2e/harness.mjs';
 import { createStaticServer } from '../tests/e2e/server.mjs';
 const root = fileURLToPath(new URL('..', import.meta.url));
@@ -27,6 +28,11 @@ const fixturePaths = {
   mp3: 'tests/fixtures/tone.mp3',
   mp4: 'tests/fixtures/clip.mp4',
 };
+const jpegBases = [
+  'tests/fixtures/pattern.jpg',
+  'tests/fixtures/clean-gps.jpg',
+  'tests/fixtures/gps-iptc.jpg',
+];
 function parseArgs(argv) {
   const options = { quick: false, zip: false, modes: ['sequential', 'auto'], out: '', only: '' };
   for (let index = 0; index < argv.length; index += 1) {
@@ -45,6 +51,26 @@ function scenarioSpecs(quick) {
     type,
     name: `${type}-${String(index + 1).padStart(3, '0')}.${extension}`,
   }));
+  const chunkedRoundRobin = (chunkSize, ...groups) => {
+    const out = [];
+    const offsets = groups.map(() => 0);
+    let remaining = groups.some((group) => group.length > 0);
+    while (remaining) {
+      remaining = false;
+      for (let groupIndex = 0; groupIndex < groups.length; groupIndex += 1) {
+        const group = groups[groupIndex];
+        for (let count = 0; count < chunkSize && offsets[groupIndex] < group.length; count += 1) {
+          out.push(group[offsets[groupIndex]]);
+          offsets[groupIndex] += 1;
+          remaining = true;
+        }
+      }
+    }
+    return out;
+  };
+  const docx = repeat('docx', quick ? 2 : 6, 'docx');
+  const xlsx = repeat('xlsx', quick ? 2 : 6, 'xlsx');
+  const office = docx.flatMap((item, index) => (xlsx[index] ? [item, xlsx[index]] : [item]));
   return [
     { name: 'jpeg', files: repeat('jpg', quick ? 12 : 50, 'jpg') },
     { name: 'pdf', files: repeat('pdf', quick ? 12 : 50, 'pdf') },
@@ -64,17 +90,92 @@ function scenarioSpecs(quick) {
         ...repeat('mp3', quick ? 2 : 5, 'mp3'),
       ],
     },
+    {
+      name: 'lookahead',
+      files: chunkedRoundRobin(
+        4,
+        repeat('jpg', quick ? 6 : 16, 'jpg'),
+        repeat('pdf', quick ? 4 : 12, 'pdf'),
+        office,
+        repeat('mp3', quick ? 3 : 8, 'mp3'),
+      ),
+    },
     { name: 'video', files: repeat('mp4', quick ? 2 : 3, 'mp4') },
   ];
+}
+function uniquePayload(label, index, length) {
+  let state = ((index + 1) * 2654435761) >>> 0;
+  let out = '';
+  while (out.length < length) {
+    state = (Math.imul(state, 1664525) + 1013904223) >>> 0;
+    out += `${label}:${index}:${state.toString(36)};`;
+  }
+  return out.slice(0, length);
+}
+function jpegVariant(base, entry, index) {
+  const comment = Buffer.from(uniquePayload(entry.name, index, 48 + (index % 6) * 48), 'latin1');
+  const length = Buffer.alloc(2);
+  length.writeUInt16BE(comment.length + 2);
+  return Buffer.concat([base.subarray(0, 2), Buffer.from([0xff, 0xfe]), length, comment, base.subarray(2)]);
+}
+function pdfVariant(base, entry, index) {
+  const comment = Buffer.from(`\n% ${uniquePayload(entry.name, index, 32 + (index % 4) * 32)}\n`, 'latin1');
+  return Buffer.concat([base, comment]);
+}
+function officeVariant(base, entry, index) {
+  const entries = unzipSync(base);
+  const extra = `meinsert-bench/${entry.name}-${index}.txt`;
+  entries[extra] = strToU8(uniquePayload(entry.name, index, 64 + (index % 5) * 32));
+  return Buffer.from(zipSync(entries));
+}
+function mp3Variant(base, entry, index) {
+  const tag = Buffer.alloc(128, 0);
+  tag.write('TAG', 0, 'latin1');
+  tag.write(uniquePayload(entry.name, index, 30), 3, 'latin1');
+  tag.write(uniquePayload(`artist-${entry.name}`, index, 30), 33, 'latin1');
+  tag.write(uniquePayload(`album-${entry.name}`, index, 30), 63, 'latin1');
+  tag.write('2026', 93, 'latin1');
+  tag[126] = index % 256;
+  return Buffer.concat([base, tag]);
+}
+function mp4Variant(base, entry, index) {
+  const payload = Buffer.from(uniquePayload(entry.name, index, 64 + (index % 4) * 64), 'latin1');
+  const box = Buffer.alloc(8);
+  box.writeUInt32BE(8 + payload.length, 0);
+  box.write('free', 4, 'latin1');
+  return Buffer.concat([base, box, payload]);
+}
+const sourceCache = new Map();
+function sourceBytes(relativePath) {
+  if (!sourceCache.has(relativePath)) {
+    const source = join(root, relativePath);
+    if (!existsSync(source)) throw new Error(`Fixture not found: ${source}`);
+    sourceCache.set(relativePath, readFileSync(source));
+  }
+  return sourceCache.get(relativePath);
 }
 function materialize(tempRoot, scenario) {
   const dir = join(tempRoot, scenario.name);
   mkdirSync(dir, { recursive: true });
+  const counters = new Map();
   return scenario.files.map((entry) => {
-    const source = join(root, fixturePaths[entry.type]);
-    if (!existsSync(source)) throw new Error(`Fixture not found: ${source}`);
+    const typeIndex = counters.get(entry.type) || 0;
+    counters.set(entry.type, typeIndex + 1);
+    const basePath = entry.type === 'jpg'
+      ? jpegBases[typeIndex % jpegBases.length]
+      : fixturePaths[entry.type];
+    const base = sourceBytes(basePath);
+    const variants = {
+      jpg: jpegVariant,
+      pdf: pdfVariant,
+      docx: officeVariant,
+      xlsx: officeVariant,
+      mp3: mp3Variant,
+      mp4: mp4Variant,
+    };
+    const bytes = variants[entry.type](base, entry, typeIndex);
     const target = join(dir, entry.name);
-    cpSync(source, target);
+    writeFileSync(target, bytes);
     return target;
   });
 }

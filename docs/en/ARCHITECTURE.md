@@ -225,10 +225,17 @@ Both views use an `application/pdf` blob URL and offer an “Open in a new tab�
   Sequential mode is the default; Auto is opt-in and uses a weighted memory
   budget (`size * 2.3 + 32 MiB`, default 256 MiB), per-engine caps, adaptive
   concurrency starting at one, and exclusive execution for video and files
-  ≥64 MiB. Low-memory mode and direct ZIP also force sequential execution.
-  Video and large files never overlap other work; results are finalized in input
-  order, `maxFailures` stops scheduling and drains active jobs, and
-  cancellation aborts active engines and drops uncommitted results.
+  ≥64 MiB. `startNext()` looks ahead (8 jobs in Auto, 1 in Sequential) to skip
+  jobs blocked only by their per-engine cap while keeping the global limit,
+  memory budget, and exclusive jobs as barriers. Non-low-memory Sequential uses
+  a result window of 2 so the next job may overlap finalization of the previous
+  result; low-memory mode and direct ZIP stay at 1. The next input-order job is
+  exempt from the result window after lookahead skips, preventing deadlock.
+  Video and large files never overlap other work; results, reports, and ZIP
+  entries stay in input order, `maxFailures` stops scheduling and drains active
+  jobs, cancellation aborts active engines and drops uncommitted results, and
+  the chosen processing mode persists in `localStorage` under
+  `meinsert.batchProcessingMode` (Sequential fallback).
   `batch-report.js` builds JSON/CSV reports; `batch-zip.js` streams a ZIP to disk
   via the File System Access API when available, otherwise in memory (fflate).
   See [BATCH-BENCH.md](BATCH-BENCH.md) for the measured trade-offs.
@@ -390,7 +397,7 @@ assembles a ZIP and JSON/CSV report instead of a single download.
 `sw.js` treats the app as a precached, offline-first PWA with **two independent
 caches**:
 
-- **Shell cache** (`CACHE_VERSION`, currently `meinsert-v92`) holds the always-needed
+- **Shell cache** (`CACHE_VERSION`, currently `meinsert-v93`) holds the always-needed
   app shell. **Engine cache** (`ENGINE_VERSION`, currently `meinsert-engine-v12`) holds
   the optional format engines downloaded on demand. Separating them means a
   shell update never discards engines the user already paid to download, and
